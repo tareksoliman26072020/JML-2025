@@ -1,4 +1,4 @@
-module SymbolicExecution.TargetState (target) where
+module TargetState (target) where
 
 import Prelude hiding (id, replicate, tail, sqrt)
 import qualified Data.Map as Map
