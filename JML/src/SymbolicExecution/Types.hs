@@ -190,6 +190,7 @@ data SymExpr =
   | SymReturnVoid
   | SymContinue
   | SymBreak
+  | SymPreScope CFGT.ScopeRange (SymType,String) -- ^ Value of the expression prior to a scope.
   deriving (Eq,Show)
 
 -- declared for the sake of `SymVar` in `SymExpr`
@@ -301,7 +302,7 @@ data CounterPattern
 
 data BoundPattern
   = StableBound SymExpr
-  | MovingBound
+  | MovingBound String
   | GuardlessWithInternalExit SymExpr
   deriving (Eq, Show)
 
