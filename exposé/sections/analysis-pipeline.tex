@@ -1,0 +1,248 @@
+\subsection{Analysis Pipeline}
+The prototype takes a collection of Java-like method declarations and generates candidate JML annotations for a selected method. Figure~\ref{fig:pipeline} shows the representations passed between the modules and how information about loops contributes to method contracts. The pretty-printer combines the inferred annotations with the selected method's CFG [2].
+
+\begin{figure}[!htbp]
+  \centering
+  \input{figures/analysis-pipeline}
+  \caption{Data flow of the JML inference prototype. The symbolic environment carries method facts and, for summarized loops, loop summaries and recognized patterns. Selected loop templates also inform method cases [2].}
+  \label{fig:pipeline}
+\end{figure}
+
+\begin{enumerate}
+\item \textbf{Parsing (\texttt{Parser}).} The parser converts each method declaration into an abstract syntax tree (AST) representing its signature, statements, and expressions.
+
+\item \textbf{Control-flow graph construction (\texttt{CFG}).} The CFG module builds a directed graph for each method. Nodes represent statements, conditions, joins, and entry and exit points. Ordinary and exit nodes carry identifiers and a parent identifier, which records the enclosing construct used to build that part of the graph. The entry node serves as the root and has logical identifier~0. Parent identifiers encode nesting, while edges identify stored successors [2].
+
+Listings~\ref{lst:branch} and~\ref{lst:contains} illustrate a branch and a loop from \texttt{test1.java} [2].
+
+\begin{lstlisting}[style=pipeline,language=Java,caption={Branch in \texttt{boo28\_6\_6\_2}.},label={lst:branch}]
+public static int boo28_6_6_2(int i) {
+    int x = 1;
+    if (i >= 0) {
+        x = 0;
+    } else {
+        x++;
+    }
+    return i + x;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=pipeline,language=Java,caption={Array search in \texttt{contains}.},label={lst:contains}]
+public static boolean contains(int[] a, int x) {
+    int i = 0;
+    while (i < a.length) {
+        if (a[i] == x) {
+            return true;
+        }
+        i++;
+    }
+    return false;
+}
+\end{lstlisting}
+
+In \texttt{boo28\_6\_6\_2} (Figure~\ref{fig:cfg-branch}), condition node~2 has successors~3 and~4. Both branch nodes have parent~2 and lead to the join at node~5. The join is at method scope and has parent~0. Its immediate predecessors are nodes~3 and~4.
+
+In \texttt{contains} (Figure~\ref{fig:cfg-contains}), the edge from node~6 to node~2 leads back to the loop guard. If the guard is false, control passes through node~7 to \texttt{return false}. The graph also stores an edge from \texttt{return true} at node~4 to the \texttt{if} join at node~5. The figure marks this edge with a dashed line because the return transfers control to the caller [9].
+
+\begin{figure}[!htbp]
+  \centering
+  \captionsetup[subfigure]{hypcap=true}
+  \begin{subfigure}[b]{.25\linewidth}
+    \centering
+    \includegraphics[height=8cm]{figures/cfg-boo28_6_6_2.pdf}
+    \caption{}
+    \label{fig:cfg-branch}
+  \end{subfigure}
+  \qquad
+  \begin{subfigure}[b]{.62\linewidth}
+    \centering
+    \includegraphics[height=8cm]{figures/cfg-contains.pdf}
+    \caption{}
+    \label{fig:cfg-contains}
+  \end{subfigure}
+  \caption{Control-flow graphs for \texttt{boo28\_6\_6\_2} (a) and \texttt{contains} (b), redrawn from the prototype's graphs [2]. Diamonds mark conditions. The dashed edge in (b) connects the early return to its stored successor.}
+  \label{fig:cfg-comparison}
+\end{figure}
+
+\item \textbf{Symbolic execution and summarization (\texttt{SymbolicExecution}).} The analyzer traverses the CFG and updates a symbolic environment that associates variables with values or expressions [3]. An assignment can propagate a symbol or evaluate an expression using the current bindings. Listing~\ref{lst:boo33-methods} shows two methods from \texttt{test1.java} that illustrate both operations [2].
+
+\begin{lstlisting}[style=pipeline,language=Java,caption={Assignments in \texttt{boo33\_5} and \texttt{boo33\_6}.},label={lst:boo33-methods}]
+public double boo33_5(String str) {
+    double x = 1;
+    int y;
+    z = t;
+    x = x + 0.1;
+    return x;
+}
+
+public double boo33_6(String str) {
+    double x = 1;
+    int y;
+    z = t;
+    x = x + 0.1;
+    z = 1;
+    return x;
+}
+\end{lstlisting}
+
+Figure~\ref{fig:cfg-boo33} shows the common sequence and the additional assignment at node~5 in \texttt{boo33\_6}. At node~3 in both methods, the analyzer encounters the unqualified names \texttt{z} and \texttt{t} without corresponding local declarations or formal parameters. It records both in \texttt{GlobalVars}. A surrounding Java class would supply their declarations and types. The assignment \texttt{z = t} binds \texttt{z} to the symbol for \texttt{t} [2].
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.53\linewidth]{figures/cfg-boo33_5-and-boo33_6.pdf}
+  \caption{Control-flow graphs for \texttt{boo33\_5} (a) and \texttt{boo33\_6} (b). Each ordinary and exit node has parent identifier~0 [2].}
+  \label{fig:cfg-boo33}
+\end{figure}
+
+In \texttt{boo33\_5}, the binding of \texttt{z} persists through the end of the method, and the symbol for \texttt{t} has type \texttt{UnknownGlobalVarSymType}. In \texttt{boo33\_6}, node~5 overwrites the binding of \texttt{z} with \texttt{SymNum 1.0}. The final environment still represents \texttt{t} symbolically, with type \texttt{UnknownNumSymType}. The assignment history retains the earlier assignment of the symbol for \texttt{t} to \texttt{z}. Figure~\ref{fig:symbolic-z-comparison} compares the final bindings [2].
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.62\linewidth]{figures/symbolic-binding-z-comparison.pdf}
+  \caption{Final symbolic bindings of \texttt{z}. The additional assignment in \texttt{boo33\_6} supplies a numeric value for \texttt{z} [2].}
+  \label{fig:symbolic-z-comparison}
+\end{figure}
+
+The trace for \texttt{boo33\_5} (Figure~\ref{fig:symbolic-trace}) also shows a numeric update. At node~4, the analyzer evaluates \texttt{x + 0.1} using the current binding of \texttt{x} and records \texttt{1.1}. At node~5, the return reads that binding. Checking the floating-point result requires specifying the arithmetic semantics used in verification.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.51\linewidth]{figures/symbolic-trace-boo33_5.pdf}
+  \caption{Selected symbolic environment updates for \texttt{boo33\_5}, reconstructed from the state recorded in \texttt{test1.java} [2]. The notation \(t_0\) denotes the unresolved value of \texttt{t}. The analyzer reports \texttt{1.1} for the updated binding of \texttt{x} and the return value.}
+  \label{fig:symbolic-trace}
+\end{figure}
+
+The environment also records method information, variable declarations, assignment sites, and facts about branches and exits. For loops it summarizes, the analyzer stores a \texttt{LoopSummary} with the loop form, guard, initialization facts, read-only variables, potential writes, counter updates, and exit conditions. For \texttt{contains} (Listing~\ref{lst:contains}), the summary records that \texttt{i} starts at zero and increases by one on continuing iterations. It also records that a match can trigger an early return [2]. The proposed name \texttt{MethodSummary} reflects the stage's broader role in collecting structural and data-flow facts.
+
+\item \textbf{Loop pattern recognition (within \texttt{SymbolicExecution}).} The analyzer uses facts from \texttt{LoopSummary} to recognize loop patterns. The symbolic environment stores the summary, all recognized patterns for the loop, and the summary fields that support each classification. Listing~\ref{lst:halving} shows \texttt{halving} from \texttt{test3.java}, where both operands of the loop guard change [2].
+
+\begin{lstlisting}[style=pipeline,language=Java,caption={Moving loop bounds in \texttt{halving}.},label={lst:halving}]
+int halving(int n) {
+    int i = 0;
+    while (i < n) {
+        n--;
+        i++;
+    }
+    return i;
+}
+\end{lstlisting}
+
+\begin{itemize}
+\item \textbf{Counter movement.} The recorded \texttt{loopCounters} field lists \texttt{i} and \texttt{n}. The field \texttt{loopFrameTargetsDevelopmentTrajectory} records that \texttt{i} increases by one and \texttt{n} decreases by one per continuing iteration. The analyzer produces \texttt{CounterPattern (CountingUp "i")} and \texttt{CounterPattern (CountingDown "n")}.
+
+\item \textbf{Moving bounds.} In the guard \texttt{i < n}, the bound \texttt{n} decreases for the increasing counter \texttt{i}, and the bound \texttt{i} increases for the decreasing counter \texttt{n}. The field \texttt{loopBoundStabilityFacts} records those trajectories. The analyzer produces \texttt{BoundPattern (MovingBound "n")} and \texttt{BoundPattern (MovingBound "i")}. A candidate invariant involving these variables must also hold at the guard check after the final continuing iteration.
+\end{itemize}
+
+The search in \texttt{contains} (Listing~\ref{lst:contains}) gives rise to three further patterns [2].
+
+\begin{itemize}
+\item \textbf{Array traversal.} The summary records \texttt{i} as a counter and records that node~3 accesses \texttt{a} at index \texttt{i}. The array traversal rule consults \texttt{dynamicallyAccessedArrays} and the index variable's trajectory. It recognizes the increasing index and emits \texttt{TraversalPattern (ArrayScan ("a", ["i"]))}.
+
+\item \textbf{Linear search.} The summary's \texttt{loopExitViaReturnFacts} links the condition \texttt{a[i] == x} at node~3 to \texttt{return true} at node~4. The linear search rule finds that the return condition refers to a dynamically accessed array and emits \texttt{SearchPattern (LinearSearch ...)}, carrying the recorded condition and return information.
+
+\item \textbf{Early return.} The \texttt{ControlFlowPattern (EarlyReturn ...)} records an exit from within the loop body. The rule uses the same return fact as the search rule. The two patterns carry the same condition and outcome, which the JML stage uses to select the search exclusion template.
+\end{itemize}
+
+\item \textbf{Specification inference (\texttt{JML}).} The JML module visits the symbolic environment and uses the recorded facts to construct candidate normal and exceptional specification cases. Branch conditions can inform preconditions, return values can inform postconditions, and writes can contribute both frame clauses and postconditions about the resulting state [2].
+
+\paragraph{Branch conditions and nullness in \texttt{elemAt}.}
+Listing~\ref{lst:elemat} shows a method from \texttt{test1.java} that either explicitly throws an exception or falls through to an array access [2].
+
+\begin{lstlisting}[style=pipeline,language=Java,caption={Array access and explicit exception in \texttt{elemAt}.},label={lst:elemat}]
+public int elemAt(int[] arr, int pos) throws Exception {
+    if (arr.length <= pos) {
+        throw new Exception("not found");
+    }
+    return arr[pos];
+}
+\end{lstlisting}
+
+Figure~\ref{fig:cfg-elemat} shows the explicit throw at node~2 and the fall-through from the guard at node~1 via node~3 to the return at node~4. The dashed edge from node~2 to node~3 is present in the stored graph. The explicit throw completes the method abruptly [9].
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.60\linewidth]{figures/cfg-elemAt.pdf}
+  \caption{Control-flow graph for \texttt{elemAt}. The dashed edge records a stored successor after the explicit throw [2].}
+  \label{fig:cfg-elemat}
+\end{figure}
+
+The JML module recursively analyzes the symbolic environment of the \texttt{if} body. The throw yields a candidate exceptional case with the exception name and an empty write frame. The enclosing analysis combines this case with the guard \texttt{arr.length <= pos} and adds \texttt{arr != null} for the dereference. The \texttt{if} body ends with a throw and has no explicit \texttt{else}. The fall-through uses the negated guard, \texttt{arr.length > pos}, and the return analysis adds a non-nullness condition for the array read [2]. Listing~\ref{lst:elemat-candidate} reproduces the candidate saved in \texttt{test1.java} [2].
+
+\begin{lstlisting}[style=pipeline,language=Java,caption={Recorded candidate clauses for \texttt{elemAt}.},label={lst:elemat-candidate}]
+/*@ exceptional_behavior
+  @   requires (arr != null) && (arr.length <= pos);
+  @   signals Exception;
+  @   assignable \nothing;
+  @ also
+  @ normal_behavior
+  @   requires (arr != null) && (arr.length > pos);
+  @   assignable \nothing;
+  @   ensures \result == arr[pos];
+  @*/
+\end{lstlisting}
+
+The normal case admits negative indices. For example, a non-null array of length one and \texttt{pos == -1} satisfy the precondition. The read then throws \texttt{ArrayIndexOutOfBoundsException} [9]. A normal case for the successful read needs \texttt{arr != null}, \texttt{0 <= pos}, and \texttt{pos < arr.length}. Null arrays fall outside both recorded cases. The saved line \texttt{signals Exception;} also needs a syntax repair. A \texttt{signals\_only Exception;} clause can express the permitted exception type [1].
+
+\paragraph{Clause accumulation and behavior construction in \texttt{boo33\_5}.}
+The JML state stores \texttt{jmlStack}, a list of clause groups. A group can carry a scope and a precondition alongside intermediate facts used to construct a specification case. Listing~\ref{lst:boo33-environment} reconstructs the recorded symbolic environment in the current constructors, abbreviating the repeated scope coordinates [2].
+
+\begin{lstlisting}[style=pipeline,language=Haskell,caption={Symbolic environment for \texttt{boo33\_5} with abbreviated coordinates.},label={lst:boo33-environment}]
+let at node = Node_Coor node (SR 0 5)
+in fromList
+  [ (MethodHandle, SMethodHandle Double "boo33_5")
+  , (GlobalVars, SGlobalVars ["z", "t"])
+  , (FormalParms, SFormalParms ["str"])
+  , (VarBindings, SVarBindings (fromList [("x", at 1), ("y", at 2)]))
+  , (VarAssignments, SVarAssignments
+      [ ("x", (SymDouble 1.0, at 1))
+      , ("z", (SymVar UnknownGlobalVarSymType "t" [], at 3))
+      , ("x", (SymDouble 1.1, at 4))
+      ])
+  , (VarName "str", SymVar String "str" [])
+  , (VarName "t", SymVar UnknownGlobalVarSymType "t" [])
+  , (VarName "x", SymDouble 1.1)
+  , (VarName "y", SymVar Int "y" [])
+  , (VarName "z", SymVar UnknownGlobalVarSymType "t" [])
+  , (Return, SymDouble 1.1)
+  ]
+\end{lstlisting}
+
+The following steps track the default clause group, which starts empty in \texttt{jmlStack} [2].
+
+\begin{enumerate}
+\renewcommand{\labelenumii}{\arabic{enumii}.}
+\item \textbf{Method identity and variable metadata.} \texttt{runSE} uses \texttt{MethodHandle} to initialize the method name and excludes that key from entry traversal. \texttt{GlobalVars}, \texttt{FormalParms}, \texttt{VarBindings}, and \texttt{VarAssignments} populate variable and assignment metadata. The default group still has no clauses.
+
+\item \textbf{Entries for \texttt{str} and \texttt{t}.} The parameter \texttt{str} retains its original binding, and \texttt{t} remains bound to itself as an unresolved symbol. The group has no assignment clause for either entry.
+
+\item \textbf{Entry for \texttt{x}.} \texttt{addToDefaultClause} records an intermediate fact about the local variable, \texttt{VarAssignment (Double\_Type, "x", JMLDouble 1.1)}.
+
+\item \textbf{Entry for \texttt{y}.} The local declaration has no assignment, so its entry adds no clause.
+
+\item \textbf{Entry for \texttt{z}.} The analyzer treats \texttt{z} as a reassigned global variable. Its handler adds \texttt{Assignable ["z"]}, an assignment fact recording the symbol for \texttt{t}, and a candidate \texttt{Ensures} expressing \texttt{z == t}. The symbol for \texttt{t} still has an unresolved type.
+
+\item \textbf{Return entry.} \texttt{addBehaviorViaReturn} constructs the candidate result postcondition from \texttt{SymDouble 1.1} and combines it with the frame and postcondition in the clause group. The resulting case records the result and the effect on \texttt{z}. The assignment to the local variable \texttt{x} serves as an intermediate fact.
+\end{enumerate}
+
+\texttt{addToDefaultClause} and \texttt{addBehaviorViaReturn} are functions in \texttt{JMLMonad}. The return handler reads the groups and appends the derived cases. Conditional processing also rebuilds the groups when combining paths with their respective conditions [2].
+
+\begin{lstlisting}[style=pipeline,language=Java,caption={Candidate for \texttt{boo33\_5} with the behavior keyword standardized.},label={lst:boo33-candidate}]
+/*@ normal_behavior
+  @   requires true;
+  @   assignable z;
+  @   ensures \result == 1.1;
+  @   ensures z == t;
+  @*/
+\end{lstlisting}
+
+Checking the candidate in Listing~\ref{lst:boo33-candidate} with OpenJML requires a Java class that declares \texttt{z} and \texttt{t}, as well as documented arithmetic settings.
+
+\paragraph{From loop facts to candidates in \texttt{contains}.}
+For summarized loops, the JML module derives candidate invariants, loop frame clauses, and termination measures. For \texttt{contains} (Listing~\ref{lst:contains}), the recognized linear search and early return share a match condition. \texttt{SearchExclusionTemplate} uses it to construct a universally quantified invariant candidate stating that every element in the scanned prefix differs from \texttt{x}. The template also contributes a candidate method postcondition in which the existence of a match implies a return value of \texttt{true} [2]. The evaluation described in \emph{\nameref{sec:evaluation-corpus}} will examine whether the rendered clauses are valid in their respective scopes and sufficient to characterize the method's behavior.
+
+\end{enumerate}
+
+\begin{samepage}
+The entry point \texttt{printJMLMethod0} found in the main module takes an input file, a method name, and a flag for diagnostic logs. The call \texttt{printJMLMethod "contains" False} selects \texttt{contains} from \texttt{test1.java} and suppresses those logs. Reproducing a benchmark example requires recording the input file or harness [2].
+\par
+\end{samepage}
