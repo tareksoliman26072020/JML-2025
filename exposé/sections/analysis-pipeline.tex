@@ -11,7 +11,7 @@ The prototype takes a collection of Java-like method declarations and generates 
 \begin{enumerate}
 \item \textbf{Parsing (\texttt{Parser}).} The parser converts each method declaration into an abstract syntax tree (AST) representing its signature, statements, and expressions.
 
-\item \textbf{Control-flow graph construction (\texttt{CFG}).} The CFG module builds a directed graph for each method. Nodes represent statements, conditions, joins, and entry and exit points. Ordinary and exit nodes carry identifiers and a parent identifier, which records the enclosing construct used to build that part of the graph. The entry node serves as the root and has logical identifier~0. Parent identifiers encode nesting, while edges identify stored successors [2].
+\item \textbf{Control-flow graph construction (\texttt{CFG}).} The CFG module builds a directed graph for each method. Nodes represent statements, conditions, joins, and entry and exit points. Ordinary and exit nodes carry their own identifier and a parent identifier. The parent identifies the enclosing construct used to build that part of the graph. The entry node serves as the root and has logical identifier~0. Parent identifiers encode nesting, while edges identify stored successors [2].
 
 Listings~\ref{lst:branch} and~\ref{lst:contains} illustrate a branch and a loop from \texttt{test1.java} [2].
 
@@ -64,7 +64,7 @@ In \texttt{contains} (Figure~\ref{fig:cfg-contains}), the edge from node~6 to no
   \label{fig:cfg-comparison}
 \end{figure}
 
-\item \textbf{Symbolic execution and summarization (\texttt{SymbolicExecution}).} The analyzer traverses the CFG and updates a symbolic environment that associates variables with values or expressions [3]. An assignment can propagate a symbol or evaluate an expression using the current bindings. Listing~\ref{lst:boo33-methods} shows two methods from \texttt{test1.java} that illustrate both operations [2].
+\item \textbf{Symbolic execution and summarization (\texttt{SymbolicExecution}).} The analyzer traverses the CFG and updates a symbolic environment that associates variables with values or expressions [3]. An assignment can propagate a symbol or evaluate an expression using the current bindings. The two examples in Listing~\ref{lst:boo33-methods} illustrate what the symbolic interpreter can infer about values and types from assignments [2].
 
 \begin{lstlisting}[style=pipeline,language=Java,caption={Assignments in \texttt{boo33\_5} and \texttt{boo33\_6}.},label={lst:boo33-methods}]
 public double boo33_5(String str) {
@@ -85,7 +85,7 @@ public double boo33_6(String str) {
 }
 \end{lstlisting}
 
-Figure~\ref{fig:cfg-boo33} shows the common sequence and the additional assignment at node~5 in \texttt{boo33\_6}. At node~3 in both methods, the analyzer encounters the unqualified names \texttt{z} and \texttt{t} without corresponding local declarations or formal parameters. It records both in \texttt{GlobalVars}. A surrounding Java class would supply their declarations and types. The assignment \texttt{z = t} binds \texttt{z} to the symbol for \texttt{t} [2].
+Figure~\ref{fig:cfg-boo33} shows the common sequence and the additional assignment at node~5 in \texttt{boo33\_6}. At node~3 in both methods, the analyzer encounters the unqualified names \texttt{z} and \texttt{t} without corresponding local declarations or formal parameters. It records both in \texttt{GlobalVars} as references to state outside the method's local scope. A surrounding Java class would supply the actual field declarations and types. The assignment \texttt{z = t} binds \texttt{z} to the symbol for \texttt{t} [2].
 
 \begin{figure}[!htbp]
   \centering
@@ -94,7 +94,12 @@ Figure~\ref{fig:cfg-boo33} shows the common sequence and the additional assignme
   \label{fig:cfg-boo33}
 \end{figure}
 
-In \texttt{boo33\_5}, the binding of \texttt{z} persists through the end of the method, and the symbol for \texttt{t} has type \texttt{UnknownGlobalVarSymType}. In \texttt{boo33\_6}, node~5 overwrites the binding of \texttt{z} with \texttt{SymNum 1.0}. The final environment still represents \texttt{t} symbolically, with type \texttt{UnknownNumSymType}. The assignment history retains the earlier assignment of the symbol for \texttt{t} to \texttt{z}. Figure~\ref{fig:symbolic-z-comparison} compares the final bindings [2].
+\begin{samepage}
+These examples differ by one assignment, which makes the effect of the additional type evidence visible. \texttt{UnknownGlobalVarSymType} is the analyzer's most general type for a name classified as global when its type is unresolved. \texttt{UnknownNumSymType} records that an expression is numeric while its specific type remains unresolved. Further evidence can refine that type to \texttt{Int}, \texttt{Double}, or \texttt{Float} [2].
+\par
+\end{samepage}
+
+In \texttt{boo33\_5}, \texttt{z} stays bound to the symbol for \texttt{t}, whose type is \texttt{UnknownGlobalVarSymType}. In \texttt{boo33\_6}, the assignment \texttt{z = 1} at node~5 supplies numeric type evidence. The handler stores \texttt{SymNum 1.0}, an expression of type \texttt{UnknownNumSymType}, as the final binding of \texttt{z}. It calls \texttt{inferGlobalVarType}, a function in \texttt{SymbolicExecutionMonad}, to propagate the numeric type through the previous binding of \texttt{z} to \texttt{t}. The final environment records \texttt{t} as a symbol of type \texttt{UnknownNumSymType}, and the assignment history retains the earlier binding of \texttt{z} to that symbol. Figure~\ref{fig:symbolic-z-comparison} compares the final bindings [2].
 
 \begin{figure}[!htbp]
   \centering
@@ -181,10 +186,12 @@ The JML module recursively analyzes the symbolic environment of the \texttt{if} 
   @*/
 \end{lstlisting}
 
-The normal case admits negative indices. For example, a non-null array of length one and \texttt{pos == -1} satisfy the precondition. The read then throws \texttt{ArrayIndexOutOfBoundsException} [9]. A normal case for the successful read needs \texttt{arr != null}, \texttt{0 <= pos}, and \texttt{pos < arr.length}. Null arrays fall outside both recorded cases. The saved line \texttt{signals Exception;} also needs a syntax repair. A \texttt{signals\_only Exception;} clause can express the permitted exception type [1].
+The normal case admits negative indices. For example, a non-null array of length one and \texttt{pos == -1} satisfy the precondition. The read throws \texttt{ArrayIndexOutOfBoundsException}~[9]. A~normal case for the successful read needs \texttt{arr != null}, \texttt{0 <= pos}, and \texttt{pos < arr.length}. Null arrays fall outside both recorded cases. The saved line \texttt{signals Exception;} also needs a syntax repair. A \texttt{signals\_only Exception;} clause can express the permitted exception type [1].
 
 \paragraph{Clause accumulation and behavior construction in \texttt{boo33\_5}.}
-The JML state stores \texttt{jmlStack}, a list of clause groups. A group can carry a scope and a precondition alongside intermediate facts used to construct a specification case. Listing~\ref{lst:boo33-environment} reconstructs the recorded symbolic environment in the current constructors, abbreviating the repeated scope coordinates [2].
+The JML state stores \texttt{jmlStack}, a clauses buffer whose entries can carry a scope, a precondition, and intermediate facts used to construct a specification case. As the analyzer visits the entries of the symbolic environment, it extends the buffer with facts that contribute clauses and updates its variable metadata where applicable. When it processes a return or an exceptional outcome, the function \texttt{addBehaviorViaReturn} reads the applicable entries in the buffer, combines their clauses with the outcome, and appends the resulting normal or exceptional specification cases to the method. The clauses remain in the buffer after case construction. Conditional processing can rebuild the buffer as it combines paths with their respective conditions [2].
+
+Listing~\ref{lst:boo33-environment} reconstructs the recorded symbolic environment in the current constructors, abbreviating the repeated scope coordinates [2].
 
 \begin{lstlisting}[style=pipeline,language=Haskell,caption={Symbolic environment for \texttt{boo33\_5} with abbreviated coordinates.},label={lst:boo33-environment}]
 let at node = Node_Coor node (SR 0 5)
@@ -207,24 +214,22 @@ in fromList
   ]
 \end{lstlisting}
 
-The following steps track the default clause group, which starts empty in \texttt{jmlStack} [2].
+The following steps track the contents of the clauses buffer. Its default entry starts with an empty list of clauses [2].
 
 \begin{enumerate}
 \renewcommand{\labelenumii}{\arabic{enumii}.}
-\item \textbf{Method identity and variable metadata.} \texttt{runSE} uses \texttt{MethodHandle} to initialize the method name and excludes that key from entry traversal. \texttt{GlobalVars}, \texttt{FormalParms}, \texttt{VarBindings}, and \texttt{VarAssignments} populate variable and assignment metadata. The default group still has no clauses.
+\item \textbf{Method identity and variable metadata.} \texttt{runSE} uses \texttt{MethodHandle} to initialize the method name and excludes that key from entry traversal. \texttt{GlobalVars}, \texttt{FormalParms}, \texttt{VarBindings}, and \texttt{VarAssignments} populate variable and assignment metadata. At this stage, the clauses buffer contains no clauses.
 
-\item \textbf{Entries for \texttt{str} and \texttt{t}.} The parameter \texttt{str} retains its original binding, and \texttt{t} remains bound to itself as an unresolved symbol. The group has no assignment clause for either entry.
+\item \textbf{Entries for \texttt{str} and \texttt{t}.} The parameter \texttt{str} retains its original binding, and \texttt{t} remains bound to itself as an unresolved symbol. These entries add no assignment clause to the buffer.
 
-\item \textbf{Entry for \texttt{x}.} \texttt{addToDefaultClause} records an intermediate fact about the local variable, \texttt{VarAssignment (Double\_Type, "x", JMLDouble 1.1)}.
+\item \textbf{Entry for \texttt{x}.} \texttt{addToDefaultClause} is the function that adds the assignment record \texttt{VarAssignment (Double\_Type, "x", JMLDouble 1.1)} to the clauses buffer. This record captures an intermediate fact about the local variable.
 
-\item \textbf{Entry for \texttt{y}.} The local declaration has no assignment, so its entry adds no clause.
+\item \textbf{Entry for \texttt{y}.} The local declaration has no assignment, so its entry adds no clause to the buffer.
 
-\item \textbf{Entry for \texttt{z}.} The analyzer treats \texttt{z} as a reassigned global variable. Its handler adds \texttt{Assignable ["z"]}, an assignment fact recording the symbol for \texttt{t}, and a candidate \texttt{Ensures} expressing \texttt{z == t}. The symbol for \texttt{t} still has an unresolved type.
+\item \textbf{Entry for \texttt{z}.} The analyzer treats \texttt{z} as a reassigned global variable. Its handler adds \texttt{Assignable ["z"]} to the clauses buffer and, as for \texttt{x}, stores a record of the reassignment. Both of these tasks are carried on by \texttt{addToDefaultClause}. The record binds \texttt{z} to the symbol for \texttt{t}, whose type remains unresolved. Because \texttt{z} denotes state outside the method's local scope, the handler also adds a candidate \texttt{Ensures} clause for \texttt{z == t} to the buffer.
 
-\item \textbf{Return entry.} \texttt{addBehaviorViaReturn} constructs the candidate result postcondition from \texttt{SymDouble 1.1} and combines it with the frame and postcondition in the clause group. The resulting case records the result and the effect on \texttt{z}. The assignment to the local variable \texttt{x} serves as an intermediate fact.
+\item \textbf{Return entry.} \texttt{addBehaviorViaReturn} is the function that constructs the candidate result postcondition from \texttt{SymDouble 1.1} and combines it with the frame and postcondition in the clauses buffer. The resulting case records the result and the effect on \texttt{z}. The assignment to the local variable \texttt{x} serves as an intermediate fact.
 \end{enumerate}
-
-\texttt{addToDefaultClause} and \texttt{addBehaviorViaReturn} are functions in \texttt{JMLMonad}. The return handler reads the groups and appends the derived cases. Conditional processing also rebuilds the groups when combining paths with their respective conditions [2].
 
 \begin{lstlisting}[style=pipeline,language=Java,caption={Candidate for \texttt{boo33\_5} with the behavior keyword standardized.},label={lst:boo33-candidate}]
 /*@ normal_behavior
@@ -238,7 +243,7 @@ The following steps track the default clause group, which starts empty in \textt
 Checking the candidate in Listing~\ref{lst:boo33-candidate} with OpenJML requires a Java class that declares \texttt{z} and \texttt{t}, as well as documented arithmetic settings.
 
 \paragraph{From loop facts to candidates in \texttt{contains}.}
-For summarized loops, the JML module derives candidate invariants, loop frame clauses, and termination measures. For \texttt{contains} (Listing~\ref{lst:contains}), the recognized linear search and early return share a match condition. \texttt{SearchExclusionTemplate} uses it to construct a universally quantified invariant candidate stating that every element in the scanned prefix differs from \texttt{x}. The template also contributes a candidate method postcondition in which the existence of a match implies a return value of \texttt{true} [2]. The evaluation described in \emph{\nameref{sec:evaluation-corpus}} will examine whether the rendered clauses are valid in their respective scopes and sufficient to characterize the method's behavior.
+The JML module uses loop summaries to derive candidate invariants, loop frame clauses, and termination measures. \texttt{SearchExclusionTemplate} is a loop invariant template. The analyzer uses it when the recognized linear search and early return patterns refer to the same match condition and return outcome. In \texttt{contains} (Listing~\ref{lst:contains}), that condition is \texttt{a[i] == x} and the outcome is \texttt{return true}. The template represents a universally quantified invariant candidate stating that every element in the scanned prefix differs from \texttt{x}. It also contributes a candidate method postcondition in which the existence of a match implies a return value of \texttt{true} [2]. The evaluation described in \emph{\nameref{sec:evaluation-corpus}} will examine whether the rendered clauses are valid in their respective scopes and sufficient to characterize the method's behavior.
 
 \end{enumerate}
 
