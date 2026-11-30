@@ -2,14 +2,26 @@
 % Replace bracketed metadata and milestones before submission.
 % With a university class, retain the body and adapt the title block and preamble.
 \documentclass[11pt,a4paper]{article}
+% The vector figure assets use PDF 1.7.
+\pdfminorversion=7
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage[margin=23mm]{geometry}
 \usepackage{graphicx}
 \usepackage{subcaption}
 \usepackage{array,tabularx}
+\usepackage{listings}
 \usepackage{tikz}
 \usepackage[hidelinks]{hyperref}
+\lstdefinestyle{pipeline}{
+  basicstyle=\small\ttfamily,
+  commentstyle=\ttfamily,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  captionpos=t,
+  xleftmargin=1em
+}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
 \setcounter{secnumdepth}{0}
@@ -55,59 +67,7 @@ The research consequently addresses both annotation inference and the software a
 The thesis focuses on method specification cases and loop annotations. Normal and exceptional behavior cases can contain multiple clauses. A loop specification can include an invariant, a write frame\footnote{A write frame encompasses targeted variables in a loop}, and a termination measure, each with its own proof obligation. For verification with OpenJML, standalone method declarations will be placed in an explicitly documented Java context. The evaluation will make any class context (such as class members), callee contracts (called methods with actual parameters), nullness assumptions and arithmetic settings needed for verification explicit.
 
 \section{Implementation}
-\subsection{Analysis Pipeline}
-The prototype takes a collection of Java-like method declarations and generates candidate JML annotations for a selected method. Figure~\ref{fig:pipeline} shows the intermediate representations and how loop information contributes to method contracts [2].
-
-\begin{figure}[!htbp]
-  \centering
-  \input{figures/analysis-pipeline}
-  \caption{Data flow of the JML inference prototype. The symbolic environment carries method facts and, for summarized loops, loop summaries and recognized patterns. Selected loop templates also inform method cases. The pretty-printer combines the inferred annotations with the selected method's CFG [2].}
-  \label{fig:pipeline}
-\end{figure}
-
-\begin{enumerate}
-\item \textbf{Parsing (\texttt{Parser}).} The parser converts each method declaration into an abstract syntax tree (AST) representing its signature, statements, and expressions.
-
-\item \textbf{Control-flow graph construction (\texttt{CFG}).} The CFG module builds a directed graph for each method. Nodes represent statements, conditions, joins, and entry and exit points. Stored edges identify successors, while parent identifiers record enclosing constructs. In Figure~\ref{fig:cfg-branch}, the condition at node~2 has successors~3 and~4. Both have parent identifier~2 and reach the final return through the join at node~5. In Figure~\ref{fig:cfg-contains}, the edge from node~6 to node~2 leads from the loop increment back to the guard. When the guard is false, control reaches \texttt{return false} through node~7. The dashed edge from node~4 to node~5 is a stored successor edge. On that path, \texttt{return true} returns control to the caller [9].
-
-\item \textbf{Symbolic execution and summarization (\texttt{SymbolicExecution}).} The analyzer traverses the CFG and updates a symbolic environment that associates program variables with values or symbolic expressions [3]. Figure~\ref{fig:symbolic-trace} shows selected updates for \texttt{boo33\_5}. At node~3, the analyzer binds \texttt{z} to a symbol representing the unresolved value of \texttt{t}. At node~4, it evaluates \texttt{x + 0.1} using the current binding of \texttt{x}, recording \texttt{1.1}. The return at node~5 reads that binding. The environment also records variable declarations, assignment sites, and facts about branches and exits. When the analyzer summarizes a loop, it stores a \texttt{LoopSummary}. For \texttt{contains}, the summary records that \texttt{i} starts at zero, increases by one on continuing iterations, and that a match can trigger an early return [2].
-
-\item \textbf{Loop pattern recognition (within \texttt{SymbolicExecution}).} The analyzer uses the summary to recognize patterns such as increasing or decreasing counters, stable or moving bounds, array traversal, linear search, and early return. A loop can match multiple patterns. Its entry in the symbolic environment contains both the summary and the recognized \texttt{LoopPattern} values with the summary fields that support them.
-
-\item \textbf{Specification inference (\texttt{JML}).} The module uses the symbolic environment to construct candidate normal and exceptional specification cases. Branch conditions can inform preconditions, while return values and writes inform postconditions and frame clauses. For summarized loops, the module also infers candidate invariants, loop frame clauses, and termination measures. In the saved \texttt{contains} example, the recognized linear search and early return give rise to a \texttt{SearchExclusionTemplate} [2]. Its universally quantified candidate invariant states that every element in the scanned prefix differs from \texttt{x}. The same template contributes a candidate method postcondition in which the existence of a match implies a return value of \texttt{true}. The evaluation described in \emph{\nameref{sec:evaluation-corpus}} will examine whether the rendered clauses are valid in their respective scopes and sufficient to characterize the method's behavior.
-\end{enumerate}
-
-\begin{figure}[!htbp]
-  \centering
-  \captionsetup[subfigure]{hypcap=true}
-  \begin{subfigure}[b]{.25\linewidth}
-    \centering
-    \includegraphics[height=8cm]{figures/cfg-boo28_6_6_2.pdf}
-    \caption{}
-    \label{fig:cfg-branch}
-  \end{subfigure}
-  \qquad
-  \begin{subfigure}[b]{.62\linewidth}
-    \centering
-    \includegraphics[height=8cm]{figures/cfg-contains.pdf}
-    \caption{}
-    \label{fig:cfg-contains}
-  \end{subfigure}
-  \caption{Control-flow graphs for \texttt{boo28\_6\_6\_2} (a) and \texttt{contains} (b), redrawn from the prototype's graphs [2]. Diamonds mark conditions. The dashed edge in (b) marks a successor stored in the graph. On that path, \texttt{return true} returns control to the caller [9].}
-  \label{fig:cfg-comparison}
-\end{figure}
-
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=.51\linewidth]{figures/symbolic-trace-boo33_5.pdf}
-  \caption{Selected symbolic environment updates for \texttt{boo33\_5}, reconstructed from the state recorded in \texttt{test1.java} [2]. The notation \(t_0\) denotes the unresolved value of \texttt{t}. The analyzer reports \texttt{1.1} for the updated binding of \texttt{x} and the return value.}
-  \label{fig:symbolic-trace}
-\end{figure}
-
-\begin{samepage}
-The entry point \texttt{printJMLMethod0} takes an input file, a method name, and a flag for diagnostic logs. The call \texttt{printJMLMethod "contains" False} selects \texttt{contains} from \texttt{test1.java} and suppresses those logs. Reproducing a benchmark example requires recording the input file or harness [2].
-\par
-\end{samepage}
+\input{sections/analysis-pipeline}
 
 \subsection{Monad Transformers}
 The two analysis stages use the same transformer structure with different environments, log types and states. The type aliases below come from \texttt{SymbolicExecution.Types} and \texttt{JML.Types} [2].
@@ -201,7 +161,7 @@ The work will proceed through four milestones. Freeze the baseline commit and co
 \section{References}
 \begingroup
 \setlength{\parskip}{1pt}
-{\small [1] OpenJML. JML Tutorial, especially Specifying Loops.\ \href{https://www.openjml.org/tutorial/Loops}{Source}\par}
+{\small [1] OpenJML. JML Tutorial. \href{https://www.openjml.org/tutorial/Loops}{Specifying Loops} and \href{https://www.openjml.org/tutorial/SpecifyingExceptions}{Specifying Exceptions}.\par}
 
 {\small [2] Soliman, T. JML-2025. Source and benchmark snapshots, commit 32a899e.\ \href{https://github.com/tareksoliman26072020/JML-2025/tree/32a899eabe502f8d795b091f286a096fdf2326f4}{Source}\par}
 
@@ -217,7 +177,7 @@ The work will proceed through four milestones. Freeze the baseline commit and co
 
 {\small [8] Marlow, S. (Ed.). (2010). Haskell 2010 Language Report, especially Section~3.14 (Do Expressions) and Section~4.2.1 (Algebraic Datatype Declarations).\ \href{https://www.haskell.org/onlinereport/haskell2010/}{Source}\par}
 
-{\small [9] Oracle. The Java Language Specification, Java SE 21 Edition, Section~14.17.\ \href{https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html\#jls-14.17}{Source}\par}
+{\small [9] Oracle. The Java Language Specification, Java SE 21 Edition. Sections~\href{https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html\#jls-14.17}{14.17}, \href{https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html\#jls-14.18}{14.18}, and \href{https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html\#jls-15.10.4}{15.10.4}.\par}
 \endgroup
 
 
