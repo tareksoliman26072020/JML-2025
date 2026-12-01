@@ -517,8 +517,6 @@ LoopInvariants:
 
 /*@ normal_behavior
   @   requires a != null;
-  @   requires (0 <= a.length) && (a.length < a.length);
-  @   requires (0 <= 0) && (0 < a.length);
   @   assignable \nothing;
   @   ensures ((\\forall int k1;
         0 <= k1 && k1 < i && k1 < a.length;
