@@ -67,24 +67,8 @@ The research consequently addresses both annotation inference and the software a
 The thesis focuses on method specification cases and loop annotations. Normal and exceptional behavior cases can contain multiple clauses. A loop specification can include an invariant, a write frame\footnote{A write frame encompasses targeted variables in a loop}, and a termination measure, each with its own proof obligation. For verification with OpenJML, standalone method declarations will be placed in an explicitly documented Java context. The evaluation will make any class context (such as class members), callee contracts (called methods with actual parameters), nullness assumptions and arithmetic settings needed for verification explicit.
 
 \section{Implementation}
-\input{sections/analysis-pipeline}
-
-\subsection{Monad Transformers}
-The two analysis stages use the same transformer structure with different environments, log types and states. The type aliases below come from \texttt{SymbolicExecution.Types} and \texttt{JML.Types} [2].
-
-\begin{samepage}
-\small
-\begin{verbatim}
-type SymbolicExecutionMonad =
-  ExceptT String (ReaderT (Config,[CFGT.CFG])
-    (WriterT [Log.Log] (State SymState)))
-
-type JMLMonad =
-  ExceptT String (ReaderT (Map.Map String SYT.SymbolicExecution)
-    (WriterT [Log.Log] (State JMLState)))
-\end{verbatim}
-\end{samepage}
-\texttt{ReaderT} provides configuration and available CFGs to symbolic execution, and a map of symbolic environments to JML generation. State carries evolving analysis data. \texttt{WriterT} records diagnostics, and \texttt{ExceptT} propagates analysis errors represented as strings. The runners unpack the result, diagnostics and final state. The printed output is produced by an I/O wrapper around these computations. The thesis will trace a method through both stacks and show which effects are used at each step, including which diagnostic and state information remains available after an error. A Java exception modelled by the analysis is a program outcome. An error propagated by \texttt{ExceptT} is an outcome of the analyser.
+\input{sections/Implementation/analysis-pipeline}
+\input{sections/Implementation/monad-transformers}
 
 \section{Benchmark and Correctness}
 \subsection{Baseline and Evaluation Corpus}
