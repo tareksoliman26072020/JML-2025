@@ -243,7 +243,53 @@ The following steps track the contents of the clauses buffer. Its default entry 
 Checking the candidate in Listing~\ref{lst:boo33-candidate} with OpenJML requires a Java class that declares \texttt{z} and \texttt{t}, as well as documented arithmetic settings.
 
 \paragraph{From loop facts to candidates in \texttt{contains}.}
-The JML module uses loop summaries to derive candidate invariants, loop frame clauses, and termination measures. \texttt{SearchExclusionTemplate} is a loop invariant template. The analyzer uses it when the recognized linear search and early return patterns refer to the same match condition and return outcome. In \texttt{contains} (Listing~\ref{lst:contains}), that condition is \texttt{a[i] == x} and the outcome is \texttt{return true}. The template represents a universally quantified invariant candidate stating that every element in the scanned prefix differs from \texttt{x}. It also contributes a candidate method postcondition in which the existence of a match implies a return value of \texttt{true} [2]. The evaluation described in \emph{\nameref{sec:evaluation-corpus}} will examine whether the rendered clauses are valid in their respective scopes and sufficient to characterize the method's behavior.
+The JML module uses loop summaries and loop patterns to derive candidate invariants, loop frame clauses, and termination measures. The recorded analysis of \texttt{contains} (Listing~\ref{lst:contains}) illustrates four rules that turn the facts collected during symbolic execution into loop annotations [2].
+
+\begin{enumerate}
+\renewcommand{\labelenumii}{\arabic{enumii}.}
+\item \textbf{\texttt{CounterBoundsTemplate}.} The recognized \texttt{CounterPattern (CountingUp "i")} carries the \texttt{LoopCountersBounds} tag, which enables this rule. Each entry in the summary field \texttt{loopCountersBounds} contains a lower bound, a typed counter name, and an upper bound. The rule converts each entry into a \texttt{maintaining} clause that bounds the counter on both sides. For \texttt{contains}, the entry gives \texttt{0}, \texttt{i}, and \texttt{a.length}, yielding \verb|//@ maintaining 0 <= i && i <= a.length;|. For a non-null array, initialization establishes the bounds at \texttt{i = 0}. On a continuing iteration, the guard gives \texttt{i < a.length}, so the increment stays within the inclusive upper bound and the Java \texttt{int} range. At the final guard check after exhaustion, \texttt{i} can equal \texttt{a.length}.
+
+\item \textbf{\texttt{LoopAssigns}.} The frame rule reads \texttt{loopFrameTargets} and wraps the recorded targets in a \texttt{LoopFrameTemplate}. The body updates only the local counter \texttt{i}, which is declared before the loop. The field therefore yields \verb|//@ loop_assigns i;|. This clause limits the writes within the loop. The local update is compatible with the method-level frame \texttt{assignable \textbackslash{}nothing} because the method leaves the pre-existing heap unchanged.
+
+\item \textbf{\texttt{DecreasesTemplate}.} The JML stage reads \texttt{loopDecreasesCandidate} and emits one \texttt{decreases} clause per expression. The symbolic execution stage builds this list using \texttt{loopCountersBounds} for counter bounds, \texttt{loopFrameTargetsDevelopmentTrajectory} for counter updates, and \texttt{loopBoundStabilityFacts} for bound trajectories. It filters out bounds that are atomic (for instance the literal \texttt{0}). A symbolic bound such as \texttt{a.length} remains eligible and can be stable across iterations. An increasing counter with a stable upper bound yields the upper bound minus the counter. A decreasing counter with a stable lower bound yields the counter minus the lower bound. The rule also compares movement when the bound changes. If the bound and counter move in the same direction by the same step, the gap stays constant and the rule produces no candidate for that pair.
+
+In \texttt{contains}, \texttt{i} increases by one and the summary classifies the upper bound \texttt{a.length} as \texttt{ReadOnly}, yielding \verb|//@ decreases a.length - i;|. For a non-null array, this measure is nonnegative under the counter bounds and decreases by one on each iteration that returns to the guard. The early return exits the method directly.
+
+\item \textbf{\texttt{SearchExclusionTemplate}.} This loop invariant template applies when \texttt{LinearSearch} and \texttt{EarlyReturn} carry the same condition and return information. In \texttt{contains}, both refer to the test \texttt{a[i] == x} and the outcome \texttt{return true}. The rule selects counters that occur in the recorded condition and have bounds and update information in the loop summary. It substitutes a quantified index for each selected counter and negates the resulting condition. For \texttt{i}, this gives the predicate \texttt{a[k1] != x} over the range \verb|0 <= k1 && k1 < i && k1 < a.length|. The universally quantified invariant states that every element in the prefix already examined differs from \texttt{x}. The prefix is empty at initialization. A continuing iteration has just found that \texttt{a[i] != x}, so incrementing \texttt{i} extends the prefix by one element and preserves the property.
+
+The JML stage derives the antecedents of two candidate method postconditions from this template. For the ordinary \texttt{return false}, it retains the universal exclusion predicate. For the early \texttt{return true}, it negates that predicate by changing the quantifier to an existential quantifier and replacing \texttt{a[k1] != x} with \texttt{a[k1] == x}. Both implications retain the prefix range from the loop invariant.
+\end{enumerate}
+
+Listing~\ref{lst:contains-candidate} reproduces the annotated method recorded in \texttt{test3.java}, including the original rendering of the quantifiers and the loop annotation [2].
+
+\begin{lstlisting}[style=pipeline,language=Java,caption={Recorded candidate JML clauses and loop annotations for \texttt{contains}.},label={lst:contains-candidate}]
+/*@ normal_behavior
+  @   requires a != null;
+  @   assignable \nothing;
+  @   ensures ((\\forall int k1;
+        0 <= k1 && k1 < i && k1 < a.length;
+          a[k1] != x) ==> \result == false);
+  @   ensures ((\\exists int k1;
+        0 <= k1 && k1 < i && k1 < a.length;
+          a[k1] == x) ==> \result == true);
+  @*/
+boolean contains (int[] a, int x) {
+  int i = 0;
+  //@ maintaining 0 <= i && i <= a.length;
+  //@ maintaining (\\forall int k1;
+  //    0 <= k1 && k1 < i && k1 < a.length;
+  //      a[k1] != x);
+  //@ loop_assigns i;
+  //@ decreases a.length - i;
+  while(i<a.length) {
+    if(a[i]==x) {
+      return true;
+    }
+    i++;
+  }
+  return false;
+}
+\end{lstlisting}
 
 \end{enumerate}
 
