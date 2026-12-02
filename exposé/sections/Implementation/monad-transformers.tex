@@ -1,16 +1,200 @@
 \subsection{Monad Transformers}
-The two analysis stages use the same transformer structure with different environments, log types and states. The type aliases below come from \texttt{SymbolicExecution.Types} and \texttt{JML.Types} [2].
+\label{sec:monad-transformers}
 
-\begin{samepage}
-\small
-\begin{verbatim}
+The type aliases \texttt{SymbolicExecutionMonad} and \texttt{JMLMonad} specify how the two stages of the analysis sequence their computations. Both use the stacked monad transformers \(\texttt{ExceptT} \to \texttt{ReaderT} \to \texttt{WriterT} \to \texttt{State}\), from outermost to innermost. Symbolic execution reads the configuration and available CFGs. Its \texttt{SymState} holds the evolving symbolic environment and intermediate execution results. JML generation reads a map of symbolic environments. Its \texttt{JMLState} holds the candidate method specification, a buffer for clauses, and variable metadata. Both stages accumulate structured diagnostics and propagate analysis errors as strings. Their runners retain diagnostics and state alongside the outcome. The symbolic-execution entry point exposes the symbolic environment from that state, while the JML entry point returns its full state. The calling I/O code handles printing. A Java exception modeled by the analyzer is a possible outcome of the input program. An error propagated by \texttt{ExceptT} is an outcome of the analysis itself [2].
+
+\begin{lstlisting}[style=pipelinehaskell]
 type SymbolicExecutionMonad =
   ExceptT String (ReaderT (Config,[CFGT.CFG])
-    (WriterT [Log.Log] (State SymState)))
+                          (WriterT [Log.Log] (State SymState)))
 
 type JMLMonad =
   ExceptT String (ReaderT (Map.Map String SYT.SymbolicExecution)
-    (WriterT [Log.Log] (State JMLState)))
-\end{verbatim}
-\end{samepage}
-\texttt{ReaderT} provides configuration and available CFGs to symbolic execution, and a map of symbolic environments to JML generation. State carries evolving analysis data. \texttt{WriterT} records diagnostics, and \texttt{ExceptT} propagates analysis errors represented as strings. The runners unpack the result, diagnostics and final state. The printed output is produced by an I/O wrapper around these computations. The thesis will trace a method through both stacks and show which effects are used at each step, including which diagnostic and state information remains available after an error. A Java exception modelled by the analysis is a program outcome. An error propagated by \texttt{ExceptT} is an outcome of the analyser.
+                          (WriterT [Log.Log] (State JMLState)))
+\end{lstlisting}
+
+\subsubsection{Monads as a Model of Computation}
+
+In category theory, a monad on a category \(\mathcal{C}\) consists of an endofunctor \(T:\mathcal{C}\to\mathcal{C}\) together with two natural transformations. The unit is \(\eta:\mathrm{Id}_{\mathcal{C}}\Rightarrow T\) and the multiplication is \(\mu:T^2\Rightarrow T\). The unit supplies a morphism \(A\to TA\) for each object \(A\), and the multiplication collapses two layers into one. At each object \(A\), the unit and multiplication satisfy two unit laws and an associativity law.
+\[
+  \mu_A \circ T(\eta_A) = \mu_A \circ \eta_{TA} = \mathrm{id}_{TA},
+  \qquad
+  \mu_A \circ T(\mu_A) = \mu_A \circ \mu_{TA}.
+\]
+Given a computation \(f:A\to TB\), its Kleisli extension \(f^\ast=\mu_B\circ T(f)\) has type \(TA\to TB\). It applies \(f\) within an existing computation and flattens the result. Moggi [10] uses this distinction between values of type \(A\) and computations of type \(TA\) to model programming-language effects. Wadler [11] applies monads to structuring functional interpreters.
+
+In Haskell, \texttt{Monad} is a type class for type constructors \texttt{m} that map a result type \texttt{a} to a computation type \texttt{m a}, with \texttt{fmap} applying the functor to functions. The unit is \texttt{pure}, traditionally written \texttt{return}. Multiplication corresponds to \texttt{join}, which turns \texttt{m (m a)} into \texttt{m a}. The bind operator \lstinline[style=pipelinehaskell]|>>=| implements the Kleisli extension in the form \lstinline[style=pipelinehaskell]|m a -> (a -> m b) -> m b|. Equivalently, binding a computation \texttt{ma} to \texttt{f} is \lstinline[style=pipelinehaskell]|join (fmap f ma)|. The unit and associativity laws correspond to the Haskell monad laws. The type checker checks the operation types, while lawfulness is a requirement on the instance [11,13,15].
+
+\begin{lstlisting}[style=pipelinehaskell]
+pure   :: Applicative m => a -> m a
+join   :: Monad m => m (m a) -> m a
+(>>=)  :: Monad m => m a -> (a -> m b) -> m b
+\end{lstlisting}
+
+A function of type \lstinline[style=pipelinehaskell]|a -> m b| returns a monadic computation. Its available effects depend on \texttt{m}. State is one such effect. A monad transformer adds a layer to an underlying monad. For example, \texttt{StateT s m} adds state of type \texttt{s} to \texttt{m}, and \texttt{State s} specializes \texttt{StateT s} to the base monad \texttt{Identity}. The \texttt{lift} operation embeds a computation from the underlying monad into the transformed one and is distinct from \texttt{pure}, which embeds an ordinary value [7,15,16].
+
+\subsubsection{State, Diagnostics, and Configuration}
+
+A computation of type \texttt{State s a} takes an initial state of type \texttt{s} and yields a result of type \texttt{a} together with the final state. For example, \lstinline[style=pipelinehaskell]|return 5 :: State [Int] Int| yields \texttt{5} and leaves the input list unchanged. In Listing~\ref{lst:monad-state}, \texttt{modify} prepends a number to the list and yields the unit value \texttt{()}. The first definition ignores that value in the continuation after \lstinline[style=pipelinehaskell]|>>=|. The sequencing operator \lstinline[style=pipelinehaskell]|>>| expresses the same operation here. In the corresponding \texttt{do} block, the first action could also be written as \lstinline[style=pipelinehaskell]|_ <- modify (num :)|. The notation makes the sequencing explicit without changing the state-threading semantics [8, Section~3.14] [15].
+
+\begin{lstlisting}[style=pipelinehaskell,caption={Updating a state and returning the inserted value.},label={lst:monad-state}]
+storeAndReportBackBind :: Int -> State [Int] Int
+storeAndReportBackBind num =
+  modify (num :) >>= \_ -> return num
+
+storeAndReportBackThen :: Int -> State [Int] Int
+storeAndReportBackThen num = modify (num :) >> return num
+
+storeAndReportBack :: Int -> State [Int] Int
+storeAndReportBack num = do
+  modify (num :)
+  return num
+
+-- runState (mapM storeAndReportBack [6, 88, 7]) []
+-- ([6,88,7],[7,88,6])
+\end{lstlisting}
+
+The results follow the input order, while the stored list is reversed because each update prepends one element. This distinction becomes useful when adding \texttt{WriterT}. Whereas \texttt{State} threads a value that the computation can read and replace, \texttt{WriterT w m} accumulates output of a monoid type \texttt{w}. With a list of strings, \texttt{tell} contributes messages that concatenate in the order of the actions. Listing~\ref{lst:monad-writer} logs each insertion before updating the state. Starting with an empty state, the final sum for inputs \texttt{[6,88,7]} is \texttt{101}, the state is \texttt{[7,88,6]}, and the log describes the insertions in the order \texttt{6}, \texttt{88}, \texttt{7}. In the prototype, this separation lets the analyzer expose both the facts it has computed and the sequence of steps that produced them [2,14--16].
+
+\begin{lstlisting}[style=pipelinehaskell,caption={Recording diagnostics separately from the evolving state.},label={lst:monad-writer}]
+incrementThenSum :: Int -> WriterT [String] (State [Int]) Int
+incrementThenSum num = do
+  tell ["Number to be stored: " ++ show num]
+  modify (num :)
+  numbers <- get
+  pure (sum numbers)
+\end{lstlisting}
+
+Lazy output accumulation and state updates can retain unevaluated expressions that are held in the memory until the very end, which can cause severe memory bloat the bigger the chained expressions become. Strict transformers change the evaluation of sequencing or accumulation is the better practice in real-world applications. For state updates, \texttt{modify'} forces the updated state to weak head normal form. Likewise the writer monad provides its own strict \texttt{tell} located in distrinct module(s) [16].
+
+\texttt{ReaderT r m} provides a read-only environment of type \texttt{r} that the runner supplies and \texttt{ask} retrieves. In Listing~\ref{lst:monad-reader}, the environment is a predicate. The function logs every input and uses \texttt{modify} to prepend the accepted number to the numbers storage before they get summed. A rejected number leaves the list unchanged. Starting with an empty list, \texttt{even} yields the sums \texttt{[6,10,10,98]} on inputs \texttt{[6,4,7,88]} and leaves \texttt{[88,4,6]} as the final state [15,16].
+
+\begin{lstlisting}[style=pipelinehaskell,breaklines=true,caption={Using a read-only predicate to guide state updates.},label={lst:monad-reader}]
+conditionallyIncrementThenSum :: Int -> ReaderT (Int -> Bool) (WriterT [String] (State [Int])) Int
+conditionallyIncrementThenSum num = do
+  let log1 = "Inputted number: " ++ show num
+  tell [log1]
+  predicate <- ask
+  if predicate num
+    then do let log2 = "Number to be stored: " ++ show num
+            tell [log2]
+            modify (num :)
+    else return ()
+  internalState <- get
+  return (sum internalState)
+\end{lstlisting}
+
+\subsubsection{Errors and the Order of the Transformers}
+
+A real-world computation can fail, and a well-thought implementation should enable debugging the errors and auditing the traces and logs. The exception monad \texttt{ExceptT e m} represents the outcome as \texttt{Either e a} inside the underlying monad. The \texttt{MonadFail} operation \texttt{fail} is the flipside of the \texttt{Monad} operation \texttt{return}. \texttt{MonadFail} handles failures such as a refutable pattern match in a \texttt{do} block or an explicitly thrown error via \texttt{throwError} [15].
+
+Listing~\ref{lst:monad-error-state} contrasts three versions of the same state update. The state pairs the rejected inputs with the sum of accepted inputs. The first version records a rejection and continues. The other versions record the rejection and then raise an error. For \texttt{even}, initial state \texttt{([],0)}, and inputs \texttt{[6,4,7,88]}, the first version reaches \texttt{([7],98)}. The second version returns \lstinline[style=pipelinehaskell]|Left "Predicate rejected 7"| with no final state in the result. The third returns the same error together with \texttt{([7],10)} because \texttt{ExceptT} provides short-circuiting error propagation while remaining composable with other computational effects, unlike the approach of encoding errors in the internal state of \texttt{StateT} using \texttt{Either String}. Omitting that update in the error branch would leave \texttt{([],10)}. Notice also how \texttt{StateT} allows the stateful computation to be combined with an underlying monad that represents both success and failure, such as \texttt{Either String}, whereas \texttt{State} specializes \texttt{StateT} to the \texttt{Identity} monad [16], which provides no inherent mechanism for error representation or propagation. In both failing runs, the action for \texttt{88} is skipped. The two error-bearing arrangements illustrate the effect interaction discussed by Jaskelioff [12, p.~57].
+
+\begin{lstlisting}[style=pipelinehaskell,caption={Changing whether a failed result carries the final state.},label={lst:monad-error-state}]
+type SumState = ([Int], Int)
+
+addToSum :: Int -> SumState -> SumState
+addToSum num (rejected, total) = (rejected, total + num)
+
+recordRejection :: Int -> SumState -> SumState
+recordRejection num (rejected, total) = (num : rejected, total)
+
+conditionalSum1 :: (Int -> Bool) -> Int -> State SumState ()
+conditionalSum1 predicate num =
+  if predicate num
+    then modify (addToSum num)
+    else modify (recordRejection num)
+
+conditionalSum2
+  :: (Int -> Bool) -> Int -> StateT SumState (Either String) ()
+conditionalSum2 predicate num =
+  if predicate num
+    then modify (addToSum num)
+    else do
+      modify (recordRejection num)
+      fail ("Predicate rejected " ++ show num)
+
+conditionalSum3 :: (Int -> Bool) -> Int -> ExceptT String (State SumState) ()
+conditionalSum3 predicate num = do
+  if predicate num
+    then do
+      modify (addToSum num)
+    else do
+      modify (recordRejection num)
+      throwError $ "predate is not met: " ++ show num
+\end{lstlisting}
+
+The stack in Listing~\ref{lst:monad-combined} combines the same four layers as the prototype. Its log records both whether an input was seen and whether it was stored. Only the successful branch inserts an input. An unsuccessful branch records the rejection and short-circuits the sequence. The runners unwrap the stack from the outermost layer inwards. \texttt{runExceptT} exposes the \texttt{Either} outcome inside the remaining monads. \texttt{runReaderT} supplies the predicate, \texttt{runWriterT} pairs the outcome with the log, and \texttt{runState} supplies the initial state and returns the final state alongside that pair [12, p.~57].
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=pipelinehaskell,caption={Combining configuration, diagnostics, state, and typed errors.},label={lst:monad-combined}]
+type Example a =
+  ExceptT String (ReaderT (Int -> Bool)
+    (WriterT [String] (State [Int]))) a
+
+conditionallyIncrementThenSum2 :: Int -> Example Int
+conditionallyIncrementThenSum2 num = do
+  tell ["Input number: " ++ show num]
+  predicate <- ask
+  if predicate num
+    then do
+      tell ["Number to be stored: " ++ show num]
+      modify (num :)
+      sum <$> get
+    else do
+      tell ["Number rejected: " ++ show num]
+      throwError ("Short-circuiting number: " ++ show num)
+
+exampleResult :: ((Either String [Int], [String]), [Int])
+exampleResult =
+  runState
+    (runWriterT
+      (runReaderT
+        (runExceptT (mapM conditionallyIncrementThenSum2 [6, 4, 7, 88]))
+        even))
+    []
+\end{lstlisting}
+\end{minipage}
+
+The result is \lstinline[style=pipelinehaskell]|Left "Short-circuiting number: 7"|, together with the state \texttt{[4,6]} and the following log.
+
+\begin{lstlisting}[style=pipelinehaskell]
+[ "Input number: 6", "Number to be stored: 6"
+, "Input number: 4", "Number to be stored: 4"
+, "Input number: 7", "Number rejected: 7"
+]
+\end{lstlisting}
+
+The partial sums \texttt{6} and \texttt{10} were success values of individual actions. The failed run returns no list of success values. Here the retained list of inputs is enough to reconstruct the partial sum. An analysis that needs to inspect a partial aggregate directly can record it in the state or diagnostics before raising an error.
+
+\paragraph{Effect interaction}
+Liang, Hudak and Jones [7] show that reordering transformers can change the semantics of a modular interpreter. Schrijvers et al.\ [13, Section~4] distinguish a computation's effect capabilities from their interpretation. The results of a computation are obtained by successively unwrapping the monad transformer stack, starting with the outermost transformer and proceeding inwards. The ordering of the transformers determines both how the results of their respective computational effects are nested and how these effects interact. Consequently, interchanging the positions of the error and state monad transformers can alter the semantics of the overall computation, particularly with respect to the availability of the resulting state in the event of a failure. Table~\ref{tab:transformer-order} derives the result types after supplying the environment and initial state. The \texttt{Right} branch contains the successful result of type \texttt{a}, possibly paired with other outputs. The \texttt{Left} branch contains an error of type \texttt{e}. The positions of the log type \texttt{w} and state type \texttt{s} relative to \texttt{Either} determine which remain available on a propagated error. The writer-only distinction also appears in O'Sullivan, Goerzen and Stewart [14, Chapter~18]. The transformer ordering in \texttt{case A} is preferable for the purposes of this implementation, as it allows both the accumulated log \texttt{w} and the resulting internal state \texttt{s} to remain accessible even when an error is thrown. By contrast, in the absence of errors, all the considered configurations yield equivalent computational results, up to differences in their structural representation, since no short-circuiting of the computation occurs.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\small
+\captionsetup{hypcap=false}
+\renewcommand{\arraystretch}{1.15}
+\captionof{table}{Results and retained outputs when an error reaches the runner. Stack order is written from outermost to innermost.}
+\label{tab:transformer-order}
+\begin{tabularx}{\linewidth}{@{}p{.46\linewidth}Xll@{}}
+\hline
+Stack order & Result type & Log & State \\
+\hline
+A. \texttt{ExceptT} \(\to\) \texttt{ReaderT} \(\to\) \texttt{WriterT} \(\to\) \texttt{State}
+  & \texttt{((Either e a, w), s)} & Yes & Yes \\
+B. \texttt{ReaderT} \(\to\) \texttt{WriterT} \(\to\) \texttt{ExceptT} \(\to\) \texttt{State}
+  & \texttt{(Either e (a, w), s)} & No & Yes \\
+C. \texttt{ReaderT} \(\to\) \texttt{StateT} \(\to\) \texttt{ExceptT} \(\to\) \texttt{Writer}
+  & \texttt{(Either e (a, s), w)} & Yes & No \\
+D. \texttt{ReaderT} \(\to\) \texttt{WriterT} \(\to\) \texttt{StateT} \(\to\) \texttt{Except}
+  & \texttt{Either e ((a, w), s)} & No & No \\
+\hline
+\end{tabularx}
+\end{minipage}
+\end{center}
+
+\paragraph{Commuting layers and the prototype's choice}
+Running either \texttt{ReaderT r (ExceptT e m) a} or \texttt{ExceptT e (ReaderT r m) a} gives the representation \lstinline[style=pipelinehaskell]|r -> m (Either e a)| because swapping them preserves the computation under an isomorphism that respects their operations. However, swapping these two adjacent layers in case~A therefore preserves the result, diagnostics, and state under the standard operations. Swapping state and error layers changes whether an error carries the state, as cases~A and~C illustrate. Commutativity is a property of the particular effects and their operations [13,15].
+
+Both analysis stages use case~A. When an error reaches the runner, the accumulated diagnostics and the state reached at the point of failure remain available alongside it. This supports inspecting a failed CFG traversal or clause derivation at the point where it stopped. The retained state is a snapshot of the interrupted analysis and may be incomplete. The thesis will trace a method through both stages and identify which operations produce the diagnostic and state information available at each step [2].

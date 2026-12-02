@@ -10,17 +10,39 @@
 \usepackage{graphicx}
 \usepackage{subcaption}
 \usepackage{array,tabularx}
+\usepackage{xcolor}
 \usepackage{listings}
 \usepackage{tikz}
 \usepackage[hidelinks]{hyperref}
+\definecolor{codeKeyword}{HTML}{17468C}
+\definecolor{codeType}{HTML}{68418C}
+\definecolor{codeString}{HTML}{8F3F25}
+\definecolor{codeComment}{HTML}{42664C}
+\definecolor{codeJML}{HTML}{0B6466}
+
 \lstdefinestyle{pipeline}{
   basicstyle=\small\ttfamily,
-  commentstyle=\ttfamily,
+  keywordstyle=\color{codeKeyword}\bfseries,
+  stringstyle=\color{codeString},
+  commentstyle=\color{codeComment}\ttfamily,
   columns=fullflexible,
   keepspaces=true,
   showstringspaces=false,
   captionpos=t,
   xleftmargin=1em
+}
+\lstdefinestyle{pipelinehaskell}{
+  style=pipeline,
+  language=Haskell,
+  morekeywords=[2]{Applicative,Monad,State,StateT,Writer,WriterT,ReaderT,
+    Except,ExceptT,Either,Left,Right,Identity,Int,String,Bool},
+  keywordstyle=[2]\color{codeType}
+}
+\lstdefinestyle{pipelinejava}{
+  style=pipeline,
+  language=Java,
+  morecomment=[l][\color{codeJML}]{//@},
+  morecomment=[s][\color{codeJML}]{/*@}{*/}
 }
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
@@ -97,8 +119,7 @@ The saved \texttt{halving} invariant i \textless{}= n fails after the first iter
 The following hand-derived annotation for \texttt{idByLoop} keeps all Java int inputs in scope and replaces the unconditional upper bound with guarded cases.
 
 \begin{samepage}
-\small
-\begin{verbatim}
+\begin{lstlisting}[style=pipelinejava]
 /*@ normal_behavior
   @   requires true;
   @   assignable \nothing;
@@ -116,7 +137,7 @@ int idByLoop(int n) {
     }
     return i;
 }
-\end{verbatim}
+\end{lstlisting}
 \end{samepage}
 Initialization establishes each invariant at i = 0. If the guard is true, then 0 \textless{}= i \textless{} n, so incrementing i is safe for Java int arithmetic and preserves i \textless{}= n. The body writes only i. For every executing iteration the variant n - i is positive before the increment and decreases by one. At normal loop exit, i \textgreater{}= n. For n \textgreater{}= 0 this yields i = n together with the invariant. For n \textless{} 0, the loop is skipped and i = 0. These steps establish the stated result and explain which parts of the annotation support the proof.
 
@@ -162,6 +183,19 @@ The work will proceed through four milestones. Freeze the baseline commit and co
 {\small [8] Marlow, S. (Ed.). (2010). Haskell 2010 Language Report, especially Section~3.14 (Do Expressions) and Section~4.2.1 (Algebraic Datatype Declarations).\ \href{https://www.haskell.org/onlinereport/haskell2010/}{Source}\par}
 
 {\small [9] Oracle. The Java Language Specification, Java SE 21 Edition. Sections~\href{https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html\#jls-14.17}{14.17}, \href{https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html\#jls-14.18}{14.18}, and \href{https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html\#jls-15.10.4}{15.10.4}.\par}
+{\small [10] Moggi, E. (1991). Notions of computation and monads. Information and Computation, 93(1), 55--92.\ \href{https://doi.org/10.1016/0890-5401(91)90052-4}{Source}\par}
+
+{\small [11] Wadler, P. (1992). The essence of functional programming. POPL '92, 1--14.\ \href{https://doi.org/10.1145/143165.143169}{Source}\par}
+
+{\small [12] Jaskelioff, M. (2009). Lifting of Operations in Modular Monadic Semantics. PhD thesis, University of Nottingham. See \emph{Running Effects}, p.~57.\ \href{https://fceia.unr.edu.ar/~mauro/pubs/Thesis.pdf\#page=63}{Source}\par}
+
+{\small [13] Schrijvers, T., Pir\'og, M., Wu, N., and Jaskelioff, M. (2019). Monad Transformers and Modular Algebraic Effects: What Binds Them Together. Haskell '19, 98--113. See Section~4.\ \href{https://doi.org/10.1145/3331545.3342595}{Source}\par}
+
+{\small [14] O'Sullivan, B., Goerzen, J., and Stewart, D. (2008). Real World Haskell. O'Reilly Media. Chapter~18, \emph{Monad transformers}.\ \href{https://jaror.codeberg.page/real-world-haskell/18-monad-transformers.html}{Chapter}\par}
+
+{\small [15] Haskell Libraries. \texttt{mtl} 2.3.2 and \texttt{base} library documentation.\ \href{https://hackage.haskell.org/package/mtl-2.3.2}{mtl}\quad \href{https://hackage.haskell.org/package/base/docs/Control-Monad-Fail.html}{MonadFail}\par}
+
+{\small [16] Haskell Libraries. \texttt{transformers} 0.6.1.1 library documentation.\ \href{https://hackage-content.haskell.org/package/transformers-0.6.1.1/docs/Control-Monad-Trans-Writer-Strict.html}{Strict WriterT}\quad \href{https://hackage-content.haskell.org/package/transformers-0.6.1.1/docs/Control-Monad-Trans-Writer-CPS.html}{CPS WriterT}\quad \href{https://hackage.haskell.org/package/transformers-0.6.1.1/docs/Control-Monad-Trans-State-Strict.html}{StateT}\quad \href{https://hackage.haskell.org/package/transformers-0.6.1.1/docs/Control-Monad-Trans-Class.html}{MonadTrans}\par}
 \endgroup
 
 

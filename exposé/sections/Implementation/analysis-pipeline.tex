@@ -15,7 +15,7 @@ The prototype takes a collection of Java-like method declarations and generates 
 
 Listings~\ref{lst:branch} and~\ref{lst:contains} illustrate a branch and a loop from \texttt{test1.java} [2].
 
-\begin{lstlisting}[style=pipeline,language=Java,caption={Branch in \texttt{boo28\_6\_6\_2}.},label={lst:branch}]
+\begin{lstlisting}[style=pipelinejava,caption={Branch in \texttt{boo28\_6\_6\_2}.},label={lst:branch}]
 public static int boo28_6_6_2(int i) {
     int x = 1;
     if (i >= 0) {
@@ -27,7 +27,7 @@ public static int boo28_6_6_2(int i) {
 }
 \end{lstlisting}
 
-\begin{lstlisting}[style=pipeline,language=Java,caption={Array search in \texttt{contains}.},label={lst:contains}]
+\begin{lstlisting}[style=pipelinejava,caption={Array search in \texttt{contains}.},label={lst:contains}]
 public static boolean contains(int[] a, int x) {
     int i = 0;
     while (i < a.length) {
@@ -66,7 +66,7 @@ In \texttt{contains} (Figure~\ref{fig:cfg-contains}), the edge from node~6 to no
 
 \item \textbf{Symbolic execution and summarization (\texttt{SymbolicExecution}).} The analyzer traverses the CFG and updates a symbolic environment that associates variables with values or expressions [3]. An assignment can propagate a symbol or evaluate an expression using the current bindings. The two examples in Listing~\ref{lst:boo33-methods} illustrate what the symbolic interpreter can infer about values and types from assignments [2].
 
-\begin{lstlisting}[style=pipeline,language=Java,caption={Assignments in \texttt{boo33\_5} and \texttt{boo33\_6}.},label={lst:boo33-methods}]
+\begin{lstlisting}[style=pipelinejava,caption={Assignments in \texttt{boo33\_5} and \texttt{boo33\_6}.},label={lst:boo33-methods}]
 public double boo33_5(String str) {
     double x = 1;
     int y;
@@ -121,7 +121,7 @@ The environment also records method information, variable declarations, assignme
 
 \item \textbf{Loop pattern recognition (within \texttt{SymbolicExecution}).} The analyzer uses facts from \texttt{LoopSummary} to recognize loop patterns. The symbolic environment stores the summary, all recognized patterns for the loop, and the summary fields that support each classification. Listing~\ref{lst:halving} shows \texttt{halving} from \texttt{test3.java}, where both operands of the loop guard change [2].
 
-\begin{lstlisting}[style=pipeline,language=Java,caption={Moving loop bounds in \texttt{halving}.},label={lst:halving}]
+\begin{lstlisting}[style=pipelinejava,caption={Moving loop bounds in \texttt{halving}.},label={lst:halving}]
 int halving(int n) {
     int i = 0;
     while (i < n) {
@@ -153,7 +153,7 @@ The search in \texttt{contains} (Listing~\ref{lst:contains}) gives rise to three
 \paragraph{Branch conditions and nullness in \texttt{elemAt}.}
 Listing~\ref{lst:elemat} shows a method from \texttt{test1.java} that either explicitly throws an exception or falls through to an array access [2].
 
-\begin{lstlisting}[style=pipeline,language=Java,caption={Array access and explicit exception in \texttt{elemAt}.},label={lst:elemat}]
+\begin{lstlisting}[style=pipelinejava,caption={Array access and explicit exception in \texttt{elemAt}.},label={lst:elemat}]
 public int elemAt(int[] arr, int pos) throws Exception {
     if (arr.length <= pos) {
         throw new Exception("not found");
@@ -173,7 +173,7 @@ Figure~\ref{fig:cfg-elemat} shows the explicit throw at node~2 and the fall-thro
 
 The JML module recursively analyzes the symbolic environment of the \texttt{if} body. The throw yields a candidate exceptional case with the exception name and an empty write frame. The enclosing analysis combines this case with the guard \texttt{arr.length <= pos} and adds \texttt{arr != null} for the dereference. The \texttt{if} body ends with a throw and has no explicit \texttt{else}. The fall-through uses the negated guard, \texttt{arr.length > pos}, and the return analysis adds a non-nullness condition for the array read [2]. Listing~\ref{lst:elemat-candidate} reproduces the candidate saved in \texttt{test1.java} [2].
 
-\begin{lstlisting}[style=pipeline,language=Java,caption={Recorded candidate clauses for \texttt{elemAt}.},label={lst:elemat-candidate}]
+\begin{lstlisting}[style=pipelinejava,caption={Recorded candidate clauses for \texttt{elemAt}.},label={lst:elemat-candidate}]
 /*@ exceptional_behavior
   @   requires (arr != null) && (arr.length <= pos);
   @   signals Exception;
@@ -193,7 +193,7 @@ The JML state stores \texttt{jmlStack}, a clauses buffer whose entries can carry
 
 Listing~\ref{lst:boo33-environment} reconstructs the recorded symbolic environment in the current constructors, abbreviating the repeated scope coordinates [2].
 
-\begin{lstlisting}[style=pipeline,language=Haskell,caption={Symbolic environment for \texttt{boo33\_5} with abbreviated coordinates.},label={lst:boo33-environment}]
+\begin{lstlisting}[style=pipelinehaskell,caption={Symbolic environment for \texttt{boo33\_5} with abbreviated coordinates.},label={lst:boo33-environment}]
 let at node = Node_Coor node (SR 0 5)
 in fromList
   [ (MethodHandle, SMethodHandle Double "boo33_5")
@@ -231,7 +231,7 @@ The following steps track the contents of the clauses buffer. Its default entry 
 \item \textbf{Return entry.} \texttt{addBehaviorViaReturn} is the function that constructs the candidate result postcondition from \texttt{SymDouble 1.1} and combines it with the frame and postcondition in the clauses buffer. The resulting case records the result and the effect on \texttt{z}. The assignment to the local variable \texttt{x} serves as an intermediate fact.
 \end{enumerate}
 
-\begin{lstlisting}[style=pipeline,language=Java,caption={Candidate for \texttt{boo33\_5} with the behavior keyword standardized.},label={lst:boo33-candidate}]
+\begin{lstlisting}[style=pipelinejava,caption={Candidate for \texttt{boo33\_5} with the behavior keyword standardized.},label={lst:boo33-candidate}]
 /*@ normal_behavior
   @   requires true;
   @   assignable z;
@@ -247,22 +247,22 @@ The JML module uses loop summaries and loop patterns to derive candidate invaria
 
 \begin{enumerate}
 \renewcommand{\labelenumii}{\arabic{enumii}.}
-\item \textbf{\texttt{CounterBoundsTemplate}.} The recognized \texttt{CounterPattern (CountingUp "i")} carries the \texttt{LoopCountersBounds} tag, which enables this rule. Each entry in the summary field \texttt{loopCountersBounds} contains a lower bound, a typed counter name, and an upper bound. The rule converts each entry into a \texttt{maintaining} clause that bounds the counter on both sides. For \texttt{contains}, the entry gives \texttt{0}, \texttt{i}, and \texttt{a.length}, yielding \verb|//@ maintaining 0 <= i && i <= a.length;|. For a non-null array, initialization establishes the bounds at \texttt{i = 0}. On a continuing iteration, the guard gives \texttt{i < a.length}, so the increment stays within the inclusive upper bound and the Java \texttt{int} range. At the final guard check after exhaustion, \texttt{i} can equal \texttt{a.length}.
+\item \textbf{\texttt{CounterBoundsTemplate}.} The recognized \texttt{CounterPattern (CountingUp "i")} carries the \texttt{LoopCountersBounds} tag, which enables this rule. Each entry in the summary field \texttt{loopCountersBounds} contains a lower bound, a typed counter name, and an upper bound. The rule converts each entry into a \texttt{maintaining} clause that bounds the counter on both sides. For \texttt{contains}, the entry gives \texttt{0}, \texttt{i}, and \texttt{a.length}, yielding \lstinline[style=pipelinejava]|//@ maintaining 0 <= i && i <= a.length;|. For a non-null array, initialization establishes the bounds at \texttt{i = 0}. On a continuing iteration, the guard gives \texttt{i < a.length}, so the increment stays within the inclusive upper bound and the Java \texttt{int} range. At the final guard check after exhaustion, \texttt{i} can equal \texttt{a.length}.
 
-\item \textbf{\texttt{LoopAssigns}.} The frame rule reads \texttt{loopFrameTargets} and wraps the recorded targets in a \texttt{LoopFrameTemplate}. The body updates only the local counter \texttt{i}, which is declared before the loop. The field therefore yields \verb|//@ loop_assigns i;|. This clause limits the writes within the loop. The local update is compatible with the method-level frame \texttt{assignable \textbackslash{}nothing} because the method leaves the pre-existing heap unchanged.
+\item \textbf{\texttt{LoopAssigns}.} The frame rule reads \texttt{loopFrameTargets} and wraps the recorded targets in a \texttt{LoopFrameTemplate}. The body updates only the local counter \texttt{i}, which is declared before the loop. The field therefore yields \lstinline[style=pipelinejava]|//@ loop_assigns i;|. This clause limits the writes within the loop. The local update is compatible with the method-level frame \texttt{assignable \textbackslash{}nothing} because the method leaves the pre-existing heap unchanged.
 
 \item \textbf{\texttt{DecreasesTemplate}.} The JML stage reads \texttt{loopDecreasesCandidate} and emits one \texttt{decreases} clause per expression. The symbolic execution stage builds this list using \texttt{loopCountersBounds} for counter bounds, \texttt{loopFrameTargetsDevelopmentTrajectory} for counter updates, and \texttt{loopBoundStabilityFacts} for bound trajectories. It filters out bounds that are atomic (for instance the literal \texttt{0}). A symbolic bound such as \texttt{a.length} remains eligible and can be stable across iterations. An increasing counter with a stable upper bound yields the upper bound minus the counter. A decreasing counter with a stable lower bound yields the counter minus the lower bound. The rule also compares movement when the bound changes. If the bound and counter move in the same direction by the same step, the gap stays constant and the rule produces no candidate for that pair.
 
-In \texttt{contains}, \texttt{i} increases by one and the summary classifies the upper bound \texttt{a.length} as \texttt{ReadOnly}, yielding \verb|//@ decreases a.length - i;|. For a non-null array, this measure is nonnegative under the counter bounds and decreases by one on each iteration that returns to the guard. The early return exits the method directly.
+In \texttt{contains}, \texttt{i} increases by one and the summary classifies the upper bound \texttt{a.length} as \texttt{ReadOnly}, yielding \lstinline[style=pipelinejava]|//@ decreases a.length - i;|. For a non-null array, this measure is nonnegative under the counter bounds and decreases by one on each iteration that returns to the guard. The early return exits the method directly.
 
-\item \textbf{\texttt{SearchExclusionTemplate}.} This loop invariant template applies when \texttt{LinearSearch} and \texttt{EarlyReturn} carry the same condition and return information. In \texttt{contains}, both refer to the test \texttt{a[i] == x} and the outcome \texttt{return true}. The rule selects counters that occur in the recorded condition and have bounds and update information in the loop summary. It substitutes a quantified index for each selected counter and negates the resulting condition. For \texttt{i}, this gives the predicate \texttt{a[k1] != x} over the range \verb|0 <= k1 && k1 < i && k1 < a.length|. The universally quantified invariant states that every element in the prefix already examined differs from \texttt{x}. The prefix is empty at initialization. A continuing iteration has just found that \texttt{a[i] != x}, so incrementing \texttt{i} extends the prefix by one element and preserves the property.
+\item \textbf{\texttt{SearchExclusionTemplate}.} This loop invariant template applies when \texttt{LinearSearch} and \texttt{EarlyReturn} carry the same condition and return information. In \texttt{contains}, both refer to the test \texttt{a[i] == x} and the outcome \texttt{return true}. The rule selects counters that occur in the recorded condition and have bounds and update information in the loop summary. It substitutes a quantified index for each selected counter and negates the resulting condition. For \texttt{i}, this gives the predicate \texttt{a[k1] != x} over the range \lstinline[style=pipelinejava]|0 <= k1 && k1 < i && k1 < a.length|. The universally quantified invariant states that every element in the prefix already examined differs from \texttt{x}. The prefix is empty at initialization. A continuing iteration has just found that \texttt{a[i] != x}, so incrementing \texttt{i} extends the prefix by one element and preserves the property.
 
 The JML stage derives the antecedents of two candidate method postconditions from this template. For the ordinary \texttt{return false}, it retains the universal exclusion predicate. For the early \texttt{return true}, it negates that predicate by changing the quantifier to an existential quantifier and replacing \texttt{a[k1] != x} with \texttt{a[k1] == x}. Both implications retain the prefix range from the loop invariant.
 \end{enumerate}
 
 Listing~\ref{lst:contains-candidate} reproduces the annotated method recorded in \texttt{test3.java}, including the original rendering of the quantifiers and the loop annotation [2].
 
-\begin{lstlisting}[style=pipeline,language=Java,caption={Recorded candidate JML clauses and loop annotations for \texttt{contains}.},label={lst:contains-candidate}]
+\begin{lstlisting}[style=pipelinejava,caption={Recorded candidate JML clauses and loop annotations for \texttt{contains}.},label={lst:contains-candidate}]
 /*@ normal_behavior
   @   requires a != null;
   @   assignable \nothing;
