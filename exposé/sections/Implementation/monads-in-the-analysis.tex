@@ -1,5 +1,13 @@
-\subsection{Monad Transformers}
-\label{sec:monad-transformers}
+\subsection{Monads in the Analysis}
+\label{sec:monads-in-the-analysis}
+
+When the symbolic interpreter processes an assignment, it updates its knowledge of the assigned variable. The next step uses that updated information. A single step can also record a diagnostic message or encounter an error that prevents the analysis from continuing. The implementation needs a way to sequence these steps and determine what passes from one step to the next.
+
+A monad provides a way to sequence computations that carry such effects. For example, the state monad passes the updated analysis state from one step to the next. In an error-handling monad, a step can return a result that the next step uses, or report an error that stops the sequence. In the following examples, \texttt{return} makes an ordinary value available as the result of a monadic computation. In the state example, it leaves the current state unchanged [11,15].
+
+A monad transformer adds one kind of effect to an existing monad. For example, adding a writer layer to a state computation lets it accumulate diagnostic messages alongside its state updates. The prototype combines several such layers. The examples below begin with state updates and build up to the stack used in the analysis [7].
+
+\subsubsection{Monad Transformers}
 
 The type aliases \texttt{SymbolicExecutionMonad} and \texttt{JMLMonad} specify how the two stages of the analysis sequence their computations. Both use the stacked monad transformers \(\texttt{ExceptT} \to \texttt{ReaderT} \to \texttt{WriterT} \to \texttt{State}\), from outermost to innermost. Symbolic execution reads the configuration and available CFGs. Its \texttt{SymState} holds the evolving symbolic environment and intermediate execution results. JML generation reads a map of symbolic environments. Its \texttt{JMLState} holds the candidate method specification, a buffer for clauses, and variable metadata. Both stages accumulate structured diagnostics and propagate analysis errors as strings. Their runners retain diagnostics and state alongside the outcome. The symbolic-execution entry point exposes the symbolic environment from that state, while the JML entry point returns its full state. The calling I/O code handles printing. A Java exception modeled by the analyzer is a possible outcome of the input program. An error propagated by \texttt{ExceptT} is an outcome of the analysis itself [2].
 
@@ -12,26 +20,6 @@ type JMLMonad =
   ExceptT String (ReaderT (Map.Map String SYT.SymbolicExecution)
                           (WriterT [Log.Log] (State JMLState)))
 \end{lstlisting}
-
-\subsubsection{Monads as a Model of Computation}
-
-In category theory, a monad on a category \(\mathcal{C}\) consists of an endofunctor \(T:\mathcal{C}\to\mathcal{C}\) together with two natural transformations. The unit is \(\eta:\mathrm{Id}_{\mathcal{C}}\Rightarrow T\) and the multiplication is \(\mu:T^2\Rightarrow T\). The unit supplies a morphism \(A\to TA\) for each object \(A\), and the multiplication collapses two layers into one. At each object \(A\), the unit and multiplication satisfy two unit laws and an associativity law.
-\[
-  \mu_A \circ T(\eta_A) = \mu_A \circ \eta_{TA} = \mathrm{id}_{TA},
-  \qquad
-  \mu_A \circ T(\mu_A) = \mu_A \circ \mu_{TA}.
-\]
-Given a computation \(f:A\to TB\), its Kleisli extension \(f^\ast=\mu_B\circ T(f)\) has type \(TA\to TB\). It applies \(f\) within an existing computation and flattens the result. Moggi [10] uses this distinction between values of type \(A\) and computations of type \(TA\) to model programming-language effects. Wadler [11] applies monads to structuring functional interpreters.
-
-In Haskell, \texttt{Monad} is a type class for type constructors \texttt{m} that map a result type \texttt{a} to a computation type \texttt{m a}, with \texttt{fmap} applying the functor to functions. The unit is \texttt{pure}, traditionally written \texttt{return}. Multiplication corresponds to \texttt{join}, which turns \texttt{m (m a)} into \texttt{m a}. The bind operator \lstinline[style=pipelinehaskell]|>>=| implements the Kleisli extension in the form \lstinline[style=pipelinehaskell]|m a -> (a -> m b) -> m b|. Equivalently, binding a computation \texttt{ma} to \texttt{f} is \lstinline[style=pipelinehaskell]|join (fmap f ma)|. The unit and associativity laws correspond to the Haskell monad laws. The type checker checks the operation types, while lawfulness is a requirement on the instance [11,13,15].
-
-\begin{lstlisting}[style=pipelinehaskell]
-pure   :: Applicative m => a -> m a
-join   :: Monad m => m (m a) -> m a
-(>>=)  :: Monad m => m a -> (a -> m b) -> m b
-\end{lstlisting}
-
-A function of type \lstinline[style=pipelinehaskell]|a -> m b| returns a monadic computation. Its available effects depend on \texttt{m}. State is one such effect. A monad transformer adds a layer to an underlying monad. For example, \texttt{StateT s m} adds state of type \texttt{s} to \texttt{m}, and \texttt{State s} specializes \texttt{StateT s} to the base monad \texttt{Identity}. The \texttt{lift} operation embeds a computation from the underlying monad into the transformed one and is distinct from \texttt{pure}, which embeds an ordinary value [7,15,16].
 
 \subsubsection{State, Diagnostics, and Configuration}
 
