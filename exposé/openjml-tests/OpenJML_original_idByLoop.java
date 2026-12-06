@@ -1,4 +1,4 @@
-public class OpenJML_idByLoop {
+public class OpenJML_original_idByLoop {
   /*@ normal_behavior
     @   requires true;
     @   assignable \nothing;
