@@ -182,7 +182,7 @@ D. \texttt{ReaderT} \(\to\) \texttt{WriterT} \(\to\) \texttt{StateT} \(\to\) \te
 \end{minipage}
 \end{center}
 
-\paragraph{Commuting layers and the prototype's choice}
+\paragraph{Commuting layers and the prototype's choice}\hfill\break
 Running either \texttt{ReaderT r (ExceptT e m) a} or \texttt{ExceptT e (ReaderT r m) a} gives the representation \lstinline[style=pipelinehaskell]|r -> m (Either e a)| because swapping them preserves the computation under an isomorphism that respects their operations. However, swapping these two adjacent layers in case~A therefore preserves the result, diagnostics, and state under the standard operations. Swapping state and error layers changes whether an error carries the state, as cases~A and~C illustrate. Commutativity is a property of the particular effects and their operations [13,15].
 
 Both analysis stages use case~A. When an error reaches the runner, the accumulated diagnostics and the state reached at the point of failure remain available alongside it. This supports inspecting a failed CFG traversal or clause derivation at the point where it stopped. The retained state is a snapshot of the interrupted analysis and may be incomplete. The thesis will trace a method through both stages and identify which operations produce the diagnostic and state information available at each step [2].

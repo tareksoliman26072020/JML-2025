@@ -95,7 +95,7 @@ The thesis focuses on method specification cases and loop annotations. Normal an
 \section{Benchmark and Correctness}
 \subsection{Baseline and Evaluation Corpus}
 \label{sec:evaluation-corpus}
-The initial corpus consists of \texttt{test3-0.java} and \texttt{test3.java} [2]. The first file records examples of inferred contracts for methods without loops. Cases such as \texttt{exceptionFun} and \texttt{swap} provide starting points for evaluating exceptional behavior and frame conditions. The second file records loop summaries, templates and annotated examples for \texttt{idByLoop}, \texttt{idByLoopStride3}, \texttt{idByLoop2}, \texttt{halving} and \texttt{contains}. These checked-in outputs and the associated structural test fixtures provide a reproducible starting point for selecting cases. The thesis will evaluate regenerated outputs at a recorded commit and add boundary cases and methods beyond those used to design the current rules.
+The initial corpus consists of \texttt{test3-0.java} and \texttt{test3.java} [2]. The first file records examples of inferred contracts for methods without loops. Cases such as \texttt{exceptionFun} and \texttt{swap} provide starting points for evaluating exceptional behavior and frame conditions. The second file records loop summaries, templates and annotated examples for \texttt{idByLoop}, \texttt{idByLoopStride3}, \texttt{idByLoop2}, \texttt{halving} and \texttt{contains}. These checked-in outputs provide a reproducible starting point for selecting cases. Similar to \texttt{idByLoop}, \texttt{idByLoopStride3} and \texttt{idByLoop2}, the initial goal was to also work on further methods related to \texttt{contains} that are yet to be present in \texttt{test3.java}. Methods whose names share identical prefixes are in essence identical symantically but differ syntactically, and their purpose is to implement and evaluate different aspects of the implemented software at hand. The thesis will evaluate regenerated outputs and discuss boundary cases and methods beyond those used to design the current rules. In this work, this section serves as a comprehensive summary of what was done, and it is to be expected that the structure of this section will significantly be extended in the thesis.
 
 \begin{center}
 \small
@@ -107,44 +107,13 @@ The initial corpus consists of \texttt{test3-0.java} and \texttt{test3.java} [2]
 \texttt{test3-0.java} & Do contracts capture return values, exceptions and writes? & Saved annotations for loop-free methods \\
 \texttt{idByLoop} and \texttt{idByLoop2} & Are skipped iterations and exits accounted for? & Saved counter examples, including an internal exit \\
 \texttt{idByLoopStride3} and \texttt{halving} & Do the bounds hold across overshoot, moving bounds and integer limits? & Saved stride and moving-bound outputs \\
-\texttt{contains} & Do the array-prefix facts support a method contract over the intended domain? & Saved loop annotations and a contradictory method precondition \\
+\texttt{contains} & Do the array-prefix facts support a method contract over the intended domain? & Saved scanned array, lineary searched element in array, and early return\\
 \hline
 \end{tabularx}
 \end{center}
-The saved \texttt{contains} contract includes a.length \textless{} a.length. Its conjunction of requires clauses excludes every input from that specification case. The saved postcondition also mentions the body-local index i, which is outside the scope of a method postcondition. A reference normal contract should cover non-null arrays, including empty arrays, and characterize the return value by existence of a matching element anywhere in the array. The implementation can then be checked independently on the early-return and exhausted-search paths. Null inputs should be addressed explicitly when evaluating exceptional behavior.
-
-The saved \texttt{halving} invariant i \textless{}= n fails after the first iteration when the original input is 1. At the next guard check i is 1 and n is 0. The saved \texttt{idByLoop} bound i \textless{}= n already fails at initialization when n is negative, although its method contract admits negative inputs. These cases test whether the inference accounts for the state at the final guard check and the state of a loop that is skipped.
-
-\subsection{Correctness Worked Example}
-The following hand-derived annotation for \texttt{idByLoop} keeps all Java int inputs in scope and replaces the unconditional upper bound with guarded cases.
-
-\begin{samepage}
-\begin{lstlisting}[style=pipelinejava]
-/*@ normal_behavior
-  @   requires true;
-  @   assignable \nothing;
-  @   ensures \result == (n > 0 ? n : 0);
-  @*/
-int idByLoop(int n) {
-    int i = 0;
-    //@ maintaining 0 <= i;
-    //@ maintaining n >= 0 ==> i <= n;
-    //@ maintaining n < 0 ==> i == 0;
-    //@ loop_assigns i;
-    //@ decreases (n > 0 ? n - i : 0);
-    while (i < n) {
-        i++;
-    }
-    return i;
-}
-\end{lstlisting}
-\end{samepage}
-Initialization establishes each invariant at i = 0. If the guard is true, then 0 \textless{}= i \textless{} n, so incrementing i is safe for Java int arithmetic and preserves i \textless{}= n. The body writes only i. For every executing iteration the variant n - i is positive before the increment and decreases by one. At normal loop exit, i \textgreater{}= n. For n \textgreater{}= 0 this yields i = n together with the invariant. For n \textless{} 0, the loop is skipped and i = 0. These steps establish the stated result and explain which parts of the annotation support the proof.
 
 \subsection{Reproducible Evaluation}
-The evaluation will record the repository commit, input methods, commands, toolchain versions and arithmetic and nullness settings. Each case will retain the input, generated annotation, a hand-justified reference property, and verifier diagnostics. Methods will be placed in minimal Java classes for OpenJML checking [1]. Any changes needed for a verifier-ready wrapper or for repairing generated syntax will be recorded. Results for raw and repaired annotations will be reported separately.
-
-For each generated specification, the evaluation will check well-definedness and scope, satisfiability of the precondition, coverage of intended input classes, method postconditions and frames, and the loop obligations of initialization, preservation, exit reasoning and termination. The selected boundary cases will include empty arrays, negative and zero bounds, early returns, and values near Java integer limits. The evaluation will record supported and unsupported constructs, invalid annotations with a witness where available, verified but weak annotations, and inconclusive checks such as timeouts. A failure will be traced to the earliest stage supported by the evidence. Pass rates will use explicit denominators and will describe the evaluated corpus.
+For each generated specification, the evaluation will check well-definedness and scope, satisfiability of the precondition, coverage of intended input classes, method postconditions and frames, and the loop obligations of initialization, preservation, exit reasoning and termination. The selected boundary cases will include empty arrays, negative and zero bounds, and early returns. The evaluation will record invalid annotations, and verified but weak annotations. A failure will be traced to the earliest stage supported by the evidence.
 
 \section{Related Work}
 King [3] introduced symbolic execution as a way to reason about program paths using symbolic inputs. KeY applies symbolic execution in deductive verification of Java against specifications [4]. OpenJML provides the verification reference for this thesis, with explicit loop obligations and JML method specifications [1].

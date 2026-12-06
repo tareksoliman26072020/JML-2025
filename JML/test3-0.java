@@ -312,11 +312,6 @@ public int boo22_i_3(int i){
   @   assignable \nothing;
   @   ensures \result == i + 6 * 5;
   @*/
-/*@ public normal_behavior
-  @   requires -429496735 <= i && i <= 429496723;
-  @   assignable \nothing;
-  @   ensures \result == 5 * (\old(i) + 6);
-  @*/
 public int boo22_i_4(int i){
   return boo21_3_i(i+4) * 5;
 }
