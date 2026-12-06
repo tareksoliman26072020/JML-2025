@@ -1,0 +1,4 @@
+OpenJML_original_idByLoop2.java:10: verify: The prover cannot establish an assertion (LoopInvariantBeforeLoop) in method idByLoop2
+    //@ maintaining 0 <= i && i <= n;
+        ^
+1 verification failure

@@ -1,0 +1,14 @@
+OpenJML_original_halving.java:10: verify: The prover cannot establish an assertion (LoopInvariant) in method halving
+    //@ maintaining 0 <= i && i <= n;
+        ^
+OpenJML_original_halving.java:10: verify: The prover cannot establish an assertion (LoopInvariantBeforeLoop) in method halving
+    //@ maintaining 0 <= i && i <= n;
+        ^
+OpenJML_original_halving.java:18: verify: The prover cannot establish an assertion (Postcondition: OpenJML_original_halving.java:5:) in method halving
+    return i;
+    ^
+OpenJML_original_halving.java:5: verify: Associated declaration: OpenJML_original_halving.java:18:
+    @   ensures (0 < \old(n) ==> n <= \result <= n + 1);
+        ^
+4 verification failures
+

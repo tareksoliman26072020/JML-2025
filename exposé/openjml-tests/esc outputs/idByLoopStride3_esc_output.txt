@@ -1,0 +1,11 @@
+OpenJML_original_idByLoopStride3.java:10: verify: The prover cannot establish an assertion (LoopInvariantBeforeLoop) in method idByLoopStride3
+    //@ maintaining 0 <= i && i <= n + 2;
+        ^
+OpenJML_original_idByLoopStride3.java:15: verify: The prover cannot establish an assertion (ArithmeticOperationRange) in method idByLoopStride3: overflow in int sum
+      i+=3;
+       ^
+OpenJML_original_idByLoopStride3.java:10: verify: The prover cannot establish an assertion (LoopInvariant) in method idByLoopStride3
+    //@ maintaining 0 <= i && i <= n + 2;
+        ^
+3 verification failures
+
