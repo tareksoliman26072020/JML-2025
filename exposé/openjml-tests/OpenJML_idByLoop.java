@@ -8,7 +8,7 @@ public class OpenJML_idByLoop {
   int idByLoop (int n) {
     int i = 0;
     //@ maintaining n>0 ==> 0 <= i && i <= n;
-    //@ maintaining n <= 0 ==> i == 0;
+    //@ maintaining n<=0 ==> i == 0;
     //@ loop_assigns i;
     //@ decreases n - i;
     while(i<n) {
