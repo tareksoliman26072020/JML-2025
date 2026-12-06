@@ -93,27 +93,115 @@ The thesis focuses on method specification cases and loop annotations. Normal an
 \input{sections/Implementation/monads-in-the-analysis}
 
 \section{Benchmark and Correctness}
+
 \subsection{Baseline and Evaluation Corpus}
 \label{sec:evaluation-corpus}
-The initial corpus consists of \texttt{test3-0.java} and \texttt{test3.java} [2]. The first file records examples of inferred contracts for methods without loops. Cases such as \texttt{exceptionFun} and \texttt{swap} provide starting points for evaluating exceptional behavior and frame conditions. The second file records loop summaries, templates and annotated examples for \texttt{idByLoop}, \texttt{idByLoopStride3}, \texttt{idByLoop2}, \texttt{halving} and \texttt{contains}. These checked-in outputs provide a reproducible starting point for selecting cases. Similar to \texttt{idByLoop}, \texttt{idByLoopStride3} and \texttt{idByLoop2}, the initial goal was to also work on further methods related to \texttt{contains} that are yet to be present in \texttt{test3.java}. Methods whose names share identical prefixes are in essence identical symantically but differ syntactically, and their purpose is to implement and evaluate different aspects of the implemented software at hand. The thesis will evaluate regenerated outputs and discuss boundary cases and methods beyond those used to design the current rules. In this work, this section serves as a comprehensive summary of what was done, and it is to be expected that the structure of this section will significantly be extended in the thesis.
+
+The evaluation examines which Java methods the prototype can analyze, which JML clauses it generates, and whether those clauses support proofs of meaningful properties. The initial corpus consists of \texttt{JML/test3-0.java} and \texttt{JML/test3.java} [2,17]. The first records inferred contracts for loop-free methods and provides examples for evaluating return values, exceptional behavior (\texttt{exceptionFun}), and write frames (\texttt{swap}). The second records loop summaries, recognized patterns, selected templates, and emitted annotations for five methods. Table~\ref{tab:benchmark-corpus} states what each case tests.
 
 \begin{center}
+\begin{minipage}{\linewidth}
 \small
-\renewcommand{\arraystretch}{1.24}
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.23\linewidth} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{.29\linewidth}@{}}
+\captionsetup{type=table}
+\renewcommand{\arraystretch}{1.15}
+\caption{Loop cases in \texttt{JML/test3.java}.}
+\label{tab:benchmark-corpus}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.24\linewidth}
+                                >{\raggedright\arraybackslash}X@{}}
 \hline
-\textbf{Case} & \textbf{Main verification question} & \textbf{Initial evidence} \\
+\textbf{Method} & \textbf{Main verification question} \\
 \hline
-\texttt{test3-0.java} & Do contracts capture return values, exceptions and writes? & Saved annotations for loop-free methods \\
-\texttt{idByLoop} and \texttt{idByLoop2} & Are skipped iterations and exits accounted for? & Saved counter examples, including an internal exit \\
-\texttt{idByLoopStride3} and \texttt{halving} & Do the bounds hold across overshoot, moving bounds and integer limits? & Saved stride and moving-bound outputs \\
-\texttt{contains} & Do the array-prefix facts support a method contract over the intended domain? & Saved scanned array, lineary searched element in array, and early return\\
+\texttt{idByLoop} & Do the bounds cover a skipped loop as well as a loop that reaches its target? \\
+\texttt{idByLoopStride3} & Do the annotations capture the stride, possible overshoot, and the risk of integer overflow? \\
+\texttt{idByLoop2} & Do the invariants and termination measure account for an internal \texttt{break}? \\
+\texttt{halving} & Do the annotations relate the counter, the moving bound, and the original input? \\
+\texttt{contains} & Can a property of the scanned prefix establish membership over the whole array at either return? \\
 \hline
 \end{tabularx}
+\end{minipage}
 \end{center}
 
+These are development cases. The counting examples vary the increment or the exit mechanism while retaining a related counting task. The stride-three case changes the result when the target is exceeded. The saved outputs constitute the starting point for the preliminary comparison. The thesis will regenerate annotations from a recorded inference revision. It will add boundary cases, including zero and negative bounds, values near the integer limit, empty arrays, and matches at the first and last indices. It will also include examples selected independently of the current rules. Any comparison between revisions will use the same inputs and verifier settings.
+
 \subsection{Reproducible Evaluation}
-For each generated specification, the evaluation will check well-definedness and scope, satisfiability of the precondition, coverage of intended input classes, method postconditions and frames, and the loop obligations of initialization, preservation, exit reasoning and termination. The selected boundary cases will include empty arrays, negative and zero bounds, and early returns. The evaluation will record invalid annotations, and verified but weak annotations. A failure will be traced to the earliest stage supported by the evidence.
+
+For each case, the evaluation will record the method signature, loop location, intended input domain, and a reference property justified from the Java code. It will save the emitted JML with the symbolic environment, loop summary, recognized patterns, and selected templates where available. If an annotation is missing or incorrect, these artifacts will help trace the issue to the earliest stage supported by evidence, from parsing and CFG construction through symbolic execution, pattern recognition, template selection, and JML rendering.
+
+The five loop cases already have paired Java class fixtures in \texttt{expos\'e/openjml-tests} [17]. The files prefixed \texttt{OpenJML\_original\_} preserve the saved annotations from \texttt{test3.java}. The corresponding \texttt{OpenJML\_} files contain manually revised annotations for the same method bodies. Each check will record which clauses were inferred, which edits concern only the Java wrapper or annotation syntax, which annotations or assumptions were supplied by hand, and which arithmetic and nullness rules were configured in OpenJML. The evaluation will retain exact inputs, commands, tool and solver versions, class context, any callee contracts, time limits, exit codes, and raw diagnostics.
+
+\subsection{Evaluation Criteria}
+
+\begin{description}
+\item[Coverage.] Count methods and loops processed and those receiving annotations, and record the recognized patterns and emitted clause types. Report the annotated-loop count over all loops in the declared corpus, including unsupported ones. Distinguish partial annotation sets from complete ones.
+\item[Syntactic and static validity.] Check whether the emitted JML parses and type-checks in its Java context. Record problems with delimiters, quantifiers, types, and name scope.
+\item[Semantic correctness and input assumptions.] Check whether the properties hold on the stated input domain under the documented arithmetic and nullness settings. Test whether the preconditions are satisfiable and justify any excluded inputs. An unsatisfiable precondition can make a proof vacuous, while an overly restrictive one can exclude valid zero-iteration or empty-array cases.
+\item[Inductiveness.] Check initialization and preservation on every path that reaches the next loop head. At ordinary exit, combine the invariant with the false guard. Use the facts at the exit site for \texttt{break}, early \texttt{return}, and exceptional exits.
+\item[Usefulness.] Identify the obligation each clause supports. In \texttt{contains}, the index bound supports array access safety, and the scanned-prefix invariant supports the result on exhaustion. On selected cases, rerun with the clause removed under the same settings to assess its contribution.
+\item[Sufficiency for deductive verification.] Check whether the available clauses establish a reference goal derived from the method body. Report the outcomes for safety, functional postconditions, method and loop frames, termination, and exceptional behavior where applicable. A verified range can still leave callers unable to establish a stronger intended result.
+\end{description}
+
+\subsection{Correctness Assessment Using OpenJML}
+
+The preliminary assessment uses saved inference outputs [17]. OpenJML's \texttt{--check} parses and type-checks the Java and JML. Its extended static checking mode (ESC), \texttt{--esc}, attempts to discharge proof obligations [1,18]. The supplied run record, \nolinkurl{JML-OpenJML-preliminary-run.txt}, documents the commands, input hashes, exit codes, and diagnostics for the 6 December 2026 run at commit \texttt{d51b29f}. The repeat run at commit \texttt{0e71e76} checked the ten fixtures directly on Ubuntu~24.04 (Linux x86-64) with the same OpenJML~21.0.29, bundled OpenJDK~21, and Z3~4.16.0 versions. Both runs selected only the named method for ESC, used safe code arithmetic and mathematical-integer specification arithmetic, and set references to nullable by default. Listing~\ref{lst:benchmark-openjml} gives the commands and time limits. \texttt{OJ} and \texttt{Z3} denote executable paths, \texttt{file} identifies the fixture, and ESC runs only after a successful static check.
+
+\begin{lstlisting}[style=pipeline,caption={OpenJML commands for each benchmark fixture.},label={lst:benchmark-openjml}]
+timeout 45s "$OJ" --check --nullable-by-default "$file"
+timeout 45s "$OJ" --esc --progress --show-summary --method="$method" \
+  --code-math=safe --spec-math=bigint --nullable-by-default \
+  --timeout=20 --timeout-method=30 --prover=z3 --exec="$Z3" "$file"
+\end{lstlisting}
+
+In the first run, the original \texttt{idByLoop} required a byte-identical copy whose filename matched its public class. Commit \texttt{0e71e76} corrected the class declaration to match the original filename. The other nine fixtures retained their recorded hashes. In both runs, four of the five original candidates passed \texttt{--check}, and all four failed proof checking. The original \texttt{contains} candidate failed during parsing. All five manually revised fixtures passed \texttt{--check} and ESC for their stated contracts. The verified stride-three and search contracts require, respectively, a bound on the integer input and a non-null array. Table~\ref{tab:benchmark-openjml} summarizes the outcomes.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\small
+\captionsetup{type=table}
+\renewcommand{\arraystretch}{1.15}
+\caption{Preliminary OpenJML outcomes for the five saved loop candidates and their manually revised counterparts.}
+\label{tab:benchmark-openjml}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.24\linewidth}
+                                >{\raggedright\arraybackslash}X
+                                >{\raggedright\arraybackslash}p{.16\linewidth}@{}}
+\hline
+\textbf{Method} & \textbf{Original candidate} & \textbf{Revised fixture} \\
+\hline
+\texttt{idByLoop} & Failed invariant initialization. & Verified \\
+\texttt{idByLoopStride3} & Failed initialization, preservation, and an integer range check at \texttt{i += 3}. & Verified \\
+\texttt{idByLoop2} & Failed invariant initialization. & Verified \\
+\texttt{halving} & Failed initialization, preservation, and a method postcondition. & Verified \\
+\texttt{contains} & Parsing failed before proof checking. & Verified \\
+\hline
+\end{tabularx}
+\end{minipage}
+\end{center}
+
+\subsubsection{Analysis of the Five Loop Cases}
+
+\paragraph{\texttt{idByLoop}.}
+The saved postconditions already distinguish the two result cases. The method returns \(n\) for \(n>0\) and \(0\) otherwise. The saved invariant \(0\leq i\leq n\) fails at initialization for \(n=-1\), even though the guard skips the body. The revised fixture uses \(0\leq i\leq n\) when \(n>0\) and \(i=0\) when \(n\leq0\). On a continuing iteration, \(i<n\) makes the increment safe and preserves the bound. On a positive-input exit, the false guard and the invariant give \(i=n\). For nonpositive inputs, the body is skipped. Both fixtures retain the loop frame for updates to \(i\) and the decreasing measure \(n-i\), which is positive whenever the guard holds.
+
+\paragraph{\texttt{idByLoopStride3}.}
+The saved output includes the upper bound \(n+2\) and the congruence \(i\bmod 3=0\). The unconditional bound fails at initialization for \(n<-2\). The unrestricted input domain also includes \(n=\texttt{Integer.MAX\_VALUE}\), for which the increment from \(i=\texttt{Integer.MAX\_VALUE}-1\) overflows. The revised fixture conditions the bounds on the sign of \(n\), retains the congruence and loop frame, and adds \(n\leq\texttt{Integer.MAX\_VALUE}-2\). On this domain, a continuing iteration can advance by three without overflowing, the measure \(n+2-i\) decreases, and a positive-input result lies in \([n,n+2]\). The supplied arithmetic restriction is sufficient and excludes one additional safe input, \(n=\texttt{Integer.MAX\_VALUE}-1\), where the counter reaches the target exactly. The verified contract exposes the interval to callers. An independently specified goal for the thesis is to show that the result is the least nonnegative multiple of three at least \(n\) on the supported domain. That goal also needs the congruence at the method boundary.
+
+\paragraph{\texttt{idByLoop2}.}
+The loop has a constant true guard and exits when the internal test \(i\geq n\) triggers a \texttt{break}. The saved pattern records this internal exit. The saved bound still fails at initialization for \(n<0\), before the first iteration can break. The revised fixture uses the same sign-dependent bounds as \texttt{idByLoop}, together with a measure equivalent to \(\max(0,n)-i\). For \(n\leq0\), the immediate break returns \(0\). For \(n>0\), the exit test and invariant imply \(i=n\). The measure decreases on continuing iterations and is zero on the immediate break for nonpositive inputs.
+
+\paragraph{\texttt{halving}.}
+The summary recognizes that \(i\) increases and \(n\) decreases. Nonetheless, the saved annotations impose \(i\leq n\) unconditionally. For a negative input this fails at initialization. For an input of \(5\), an iteration takes \((i,n)\) from \((2,3)\) to \((3,2)\), refuting preservation. The saved positive-input postcondition also fails for this example. In a method postcondition, a formal parameter denotes its entry value, so the recorded interval would require a result between \(5\) and \(6\) [18]. The revised fixture records \(n+i=n_0\), where \(n_0\) is the original input, and permits \(i\leq n+1\) for positive inputs. At ordinary exit, \(i\geq n\) gives \(n_0\leq2i\leq n_0+1\), which yields \(\lceil n_0/2\rceil\). For \(n_0\leq0\), the loop is skipped and the method returns \(0\). The revised measure is the positive part of \(n-i\), and the loop frame permits both local counter updates and reassignment of the formal parameter.
+
+\paragraph{\texttt{contains}.}
+The saved output captures the counter bounds, the loop frame, a termination measure, and the idea that the scanned prefix excludes the search value. OpenJML reports parsing errors at the doubled backslashes. The loop quantifier also has continuation lines written as ordinary Java comments. Inspection of the candidate postconditions shows a further scope error because they refer to the method-local counter \(i\). An earlier snapshot additionally required the unsatisfiable condition \texttt{a.length < a.length} and a positive array length [2]. The saved candidate uses the single precondition \texttt{a != null} [17]. The revised fixture assumes a non-null array and states that the result is true exactly when a matching element exists in the entire array. If the method returns early, the current index witnesses membership. If the loop exhausts the array, the prefix covers the whole array and establishes the \texttt{false} result. The revised contract also covers the empty array, which reaches exhaustion with an empty prefix. Listing~\ref{lst:contains-candidate} shows the original emitted annotation.
+
+\subsection{Failure Classification and Limitations}
+
+For each unsuccessful case, record the observed outcome and its cause when the evidence identifies one. Distinguish unsupported language constructs, failures of symbolic execution, missed or incorrect patterns, and missing templates from invalid JML, inappropriate preconditions, false or non-inductive clauses, and clauses insufficient for the reference goal. An undischarged obligation, solver timeout, and tool error are distinct outcomes. Where available, record the smallest concrete counterexample and the obligation it refutes. Report case counts with explicit denominators, including which cases reached ESC.
+
+The preliminary counts cover the five saved loop candidates and their manual revisions. The original outputs contain relevant proof facts, such as a stride congruence and a scanned-prefix property, alongside clauses that prevent verification. Evaluation of the loop-free cases and regeneration from the Haskell prototype remain thesis work. Measuring how often the prototype can generate adequate annotations requires checking newly generated outputs against independently justified reference properties.
+
+\subsection{Generalizability and Threats to Validity}
+
+The corpus is small and overlaps with the examples used to develop the inference rules. The thesis will compare additional methods that vary the relevant control flow. For linear search, candidate fixtures include \texttt{contains2}, which uses a Boolean flag and a \texttt{break}, \texttt{contains3}, which uses internal exits, and \texttt{containsGreaterThan}, which changes the predicate. These variants are present in the repository as candidate examples [17]. The thesis will document the input domain for each. For example, \texttt{contains3} reads the first element before checking whether the array is empty. Further cases can test accumulation, array mutation, calls, and exceptional behavior. The evaluation will record which cases guided rule development and which were selected independently. It will document how verifier settings, integer semantics, externally supplied contracts, and manual repairs affect the conclusions.
 
 \section{Related Work}
 King [3] introduced symbolic execution as a way to reason about program paths using symbolic inputs. KeY applies symbolic execution in deductive verification of Java against specifications [4]. OpenJML provides the verification reference for this thesis, with explicit loop obligations and JML method specifications [1].
@@ -121,7 +209,7 @@ King [3] introduced symbolic execution as a way to reason about program paths us
 Houdini [5] uses static checking to eliminate invalid annotations from a set of candidates for ESC/Java. Its generate-and-check approach is relevant to deciding how to validate candidates produced from the prototype's loop summaries. Daikon [6] proposes likely invariants from observed program executions. It provides a point of comparison for the sources of evidence used by invariant inference techniques. Liang, Hudak and Jones [7] describe monad transformers for composing interpreter effects, which provides a basis for discussing the structure of the Haskell analysis.
 
 \section{Expected Contribution and Thesis Outline}
-The expected contribution is an implementation and a reproducible evaluation of JML inference for a defined fragment. The thesis will explain how symbolic and structural facts are transformed into loop annotations, where these facts support method contracts, and what the benchmark reveals about the eight evaluation criteria introduced above. It will also provide an implementation-based assessment of how Haskell's intermediate representations and monad transformer composition support modularity, extension and traceability, including the limitations observed in concrete changes and failure cases.
+The expected contribution is an implementation and a reproducible evaluation of JML inference for a defined fragment. The thesis will explain how symbolic and structural facts are transformed into loop annotations, where these facts support method contracts, and what the benchmark reveals about the evaluation criteria introduced above. It will also provide an implementation-based assessment of how Haskell's intermediate representations and monad transformer composition support modularity, extension and traceability, including the limitations observed in concrete changes and failure cases.
 
 \begin{enumerate}
 \item Introduction and motivation. Define the problem, scope and research questions.
@@ -165,6 +253,10 @@ The work will proceed through four milestones. Freeze the baseline commit and co
 {\small [15] Haskell Libraries. \texttt{mtl} 2.3.2 and \texttt{base} library documentation.\ \href{https://hackage.haskell.org/package/mtl-2.3.2}{mtl}\quad \href{https://hackage.haskell.org/package/base/docs/Control-Monad-Fail.html}{MonadFail}\par}
 
 {\small [16] Haskell Libraries. \texttt{transformers} 0.6.1.1 library documentation.\ \href{https://hackage-content.haskell.org/package/transformers-0.6.1.1/docs/Control-Monad-Trans-Writer-Strict.html}{Strict WriterT}\quad \href{https://hackage-content.haskell.org/package/transformers-0.6.1.1/docs/Control-Monad-Trans-Writer-CPS.html}{CPS WriterT}\quad \href{https://hackage.haskell.org/package/transformers-0.6.1.1/docs/Control-Monad-Trans-State-Strict.html}{StateT}\quad \href{https://hackage.haskell.org/package/transformers-0.6.1.1/docs/Control-Monad-Trans-Class.html}{MonadTrans}\par}
+
+{\small [17] Soliman, T. JML-2025. Expos\'e benchmark snapshot, commit \texttt{d51b29f}. \href{https://github.com/tareksoliman26072020/JML-2025/blob/d51b29fcb62edc29aca28bd5ce10eecc1f4de26f/JML/test3.java}{Saved loop candidates} and \href{https://github.com/tareksoliman26072020/JML-2025/tree/d51b29fcb62edc29aca28bd5ce10eecc1f4de26f/expos\%C3\%A9/openjml-tests}{OpenJML fixtures}, \href{https://github.com/tareksoliman26072020/JML-2025/blob/d51b29fcb62edc29aca28bd5ce10eecc1f4de26f/JML/brainstorming\%20for\%20loops\%20invariants/03/to-be-tested-3.java}{candidate extensions}, and \href{https://github.com/tareksoliman26072020/JML-2025/commit/0e71e76922aadee76e30d7f1df1348b5aa9caf07}{class-name correction} (\texttt{0e71e76}).\par}
+
+{\small [18] Cok, D. R. (2026). \href{https://www.openjml.org/documentation/OpenJMLUserGuide.pdf}{OpenJML User Guide}, Chapter~7, and \href{https://www.openjml.org/tutorial/ArithmeticModes}{Arithmetic Modes}. Leavens, G. T., et al. \href{https://www.cs.ucf.edu/~leavens/JML/refman/jmlrefman.pdf\#page=89}{JML Reference Manual}, Section~9.9.6.\par}
 \endgroup
 
 
