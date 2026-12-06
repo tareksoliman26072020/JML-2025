@@ -15,30 +15,9 @@ The prototype takes a collection of Java-like method declarations and generates 
 
 Listings~\ref{lst:branch} and~\ref{lst:contains} illustrate a branch and a loop from \texttt{test1.java} [2].
 
-\begin{lstlisting}[style=pipelinejava,caption={Branch in \texttt{boo28\_6\_6\_2}.},label={lst:branch}]
-public static int boo28_6_6_2(int i) {
-    int x = 1;
-    if (i >= 0) {
-        x = 0;
-    } else {
-        x++;
-    }
-    return i + x;
-}
-\end{lstlisting}
+\lstinputlisting[style=pipelinejava,caption={Branch in \texttt{boo28\_6\_6\_2}.},label={lst:branch}]{methods/boo28_6_6_2.java}
 
-\begin{lstlisting}[style=pipelinejava,caption={Array search in \texttt{contains}.},label={lst:contains}]
-public static boolean contains(int[] a, int x) {
-    int i = 0;
-    while (i < a.length) {
-        if (a[i] == x) {
-            return true;
-        }
-        i++;
-    }
-    return false;
-}
-\end{lstlisting}
+\lstinputlisting[style=pipelinejava,caption={Array search in \texttt{contains}.},label={lst:contains}]{methods/contains.java}
 
 In \texttt{boo28\_6\_6\_2} (Figure~\ref{fig:cfg-branch}), condition node~2 has successors~3 and~4. Both branch nodes have parent~2 and lead to the join at node~5. The join is at method scope and has parent~0. Its immediate predecessors are nodes~3 and~4.
 
@@ -66,24 +45,7 @@ In \texttt{contains} (Figure~\ref{fig:cfg-contains}), the edge from node~6 to no
 
 \item \textbf{Symbolic execution and summarization (\texttt{SymbolicExecution}).} The analyzer traverses the CFG and updates a symbolic environment that associates variables with values or expressions [3]. An assignment can propagate a symbol or evaluate an expression using the current bindings. The two examples in Listing~\ref{lst:boo33-methods} illustrate what the symbolic interpreter can infer about values and types from assignments [2].
 
-\begin{lstlisting}[style=pipelinejava,caption={Assignments in \texttt{boo33\_5} and \texttt{boo33\_6}.},label={lst:boo33-methods}]
-public double boo33_5(String str) {
-    double x = 1;
-    int y;
-    z = t;
-    x = x + 0.1;
-    return x;
-}
-
-public double boo33_6(String str) {
-    double x = 1;
-    int y;
-    z = t;
-    x = x + 0.1;
-    z = 1;
-    return x;
-}
-\end{lstlisting}
+\lstinputlisting[style=pipelinejava,caption={Assignments in \texttt{boo33\_5} and \texttt{boo33\_6}.},label={lst:boo33-methods}]{methods/boo33_5-and-boo33_6.java}
 
 Figure~\ref{fig:cfg-boo33} shows the common sequence and the additional assignment at node~5 in \texttt{boo33\_6}. At node~3 in both methods, the analyzer encounters the unqualified names \texttt{z} and \texttt{t} without corresponding local declarations or formal parameters. It records both in \texttt{GlobalVars} as references to state outside the method's local scope. A surrounding Java class would supply the actual field declarations and types. The assignment \texttt{z = t} binds \texttt{z} to the symbol for \texttt{t} [2].
 
@@ -121,16 +83,7 @@ The environment also records method information, variable declarations, assignme
 
 \item \textbf{Loop pattern recognition (within \texttt{SymbolicExecution}).} The analyzer uses facts from \texttt{LoopSummary} to recognize loop patterns. The symbolic environment stores the summary, all recognized patterns for the loop, and the summary fields that support each classification. Listing~\ref{lst:halving} shows \texttt{halving} from \texttt{test3.java}, where both operands of the loop guard change [2].
 
-\begin{lstlisting}[style=pipelinejava,caption={Moving loop bounds in \texttt{halving}.},label={lst:halving}]
-int halving(int n) {
-    int i = 0;
-    while (i < n) {
-        n--;
-        i++;
-    }
-    return i;
-}
-\end{lstlisting}
+\lstinputlisting[style=pipelinejava,caption={Moving loop bounds in \texttt{halving}.},label={lst:halving}]{methods/halving.java}
 
 \begin{itemize}
 \item \textbf{Counter movement.} The recorded \texttt{loopCounters} field lists \texttt{i} and \texttt{n}. The field \texttt{loopFrameTargetsDevelopmentTrajectory} records that \texttt{i} increases by one and \texttt{n} decreases by one per continuing iteration. The analyzer produces \texttt{CounterPattern (CountingUp "i")} and \texttt{CounterPattern (CountingDown "n")}.
@@ -153,14 +106,7 @@ The search in \texttt{contains} (Listing~\ref{lst:contains}) gives rise to three
 \paragraph{Branch conditions and nullness in \texttt{elemAt}.}
 Listing~\ref{lst:elemat} shows a method from \texttt{test1.java} that either explicitly throws an exception or falls through to an array access [2].
 
-\begin{lstlisting}[style=pipelinejava,caption={Array access and explicit exception in \texttt{elemAt}.},label={lst:elemat}]
-public int elemAt(int[] arr, int pos) throws Exception {
-    if (arr.length <= pos) {
-        throw new Exception("not found");
-    }
-    return arr[pos];
-}
-\end{lstlisting}
+\lstinputlisting[style=pipelinejava,caption={Array access and explicit exception in \texttt{elemAt}.},label={lst:elemat}]{methods/elemAt.java}
 
 Figure~\ref{fig:cfg-elemat} shows the explicit throw at node~2 and the fall-through from the guard at node~1 via node~3 to the return at node~4. The dashed edge from node~2 to node~3 is present in the stored graph. The explicit throw completes the method abruptly [9].
 
@@ -262,34 +208,7 @@ The JML stage derives the antecedents of two candidate method postconditions fro
 
 Listing~\ref{lst:contains-candidate} reproduces the annotated method recorded in \texttt{test3.java}, including the original rendering of the quantifiers and the loop annotation [2].
 
-\begin{lstlisting}[style=pipelinejava,caption={Recorded candidate JML clauses and loop annotations for \texttt{contains}.},label={lst:contains-candidate}]
-/*@ normal_behavior
-  @   requires a != null;
-  @   assignable \nothing;
-  @   ensures ((\\forall int k1;
-        0 <= k1 && k1 < i && k1 < a.length;
-          a[k1] != x) ==> \result == false);
-  @   ensures ((\\exists int k1;
-        0 <= k1 && k1 < i && k1 < a.length;
-          a[k1] == x) ==> \result == true);
-  @*/
-boolean contains (int[] a, int x) {
-  int i = 0;
-  //@ maintaining 0 <= i && i <= a.length;
-  //@ maintaining (\\forall int k1;
-  //    0 <= k1 && k1 < i && k1 < a.length;
-  //      a[k1] != x);
-  //@ loop_assigns i;
-  //@ decreases a.length - i;
-  while(i<a.length) {
-    if(a[i]==x) {
-      return true;
-    }
-    i++;
-  }
-  return false;
-}
-\end{lstlisting}
+\lstinputlisting[style=pipelinejava,caption={Recorded candidate JML clauses and loop annotations for \texttt{contains}.},label={lst:contains-candidate}]{methods/contains-candidate.java}
 
 \end{enumerate}
 
