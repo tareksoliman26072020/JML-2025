@@ -1,0 +1,28 @@
+\subsection{Baseline and Evaluation Corpus}
+\label{sec:evaluation-corpus}
+
+The evaluation examines which Java methods the prototype can analyze, which JML clauses it generates, and whether those clauses support proofs of meaningful properties. The initial corpus consists of \texttt{JML/test3-0.java} and \texttt{JML/test3.java} [2,17]. The first records inferred contracts for loop-free methods and provides examples for evaluating return values, exceptional behavior (\texttt{exceptionFun}), and write frames (\texttt{swap}). The second records loop summaries, recognized patterns, selected templates, and emitted annotations for five methods. Table~\ref{tab:benchmark-corpus} states what each case tests.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\small
+\captionsetup{type=table}
+\renewcommand{\arraystretch}{1.15}
+\caption{Loop cases in \texttt{JML/test3.java}.}
+\label{tab:benchmark-corpus}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.24\linewidth}
+                                >{\raggedright\arraybackslash}X@{}}
+\hline
+\textbf{Method} & \textbf{Main verification question} \\
+\hline
+\texttt{idByLoop} & Do the bounds cover a skipped loop as well as a loop that reaches its target? \\
+\texttt{idByLoopStride3} & Do the annotations capture the stride, possible overshoot, and the risk of integer overflow? \\
+\texttt{idByLoop2} & Do the invariants and termination measure account for an internal \texttt{break}? \\
+\texttt{halving} & Do the annotations relate the counter, the moving bound, and the original input? \\
+\texttt{contains} & Can a property of the scanned prefix establish membership over the whole array at either return? \\
+\hline
+\end{tabularx}
+\end{minipage}
+\end{center}
+
+These are development cases. The counting examples vary the increment or the exit mechanism while retaining a related counting task. The stride-three case changes the result when the target is exceeded. The saved outputs constitute the starting point for the preliminary comparison. The thesis will regenerate annotations from a recorded inference revision. It will add boundary cases, including zero and negative bounds, values near the integer limit, empty arrays, and matches at the first and last indices. It will also include examples selected independently of the current rules. Any comparison between revisions will use the same inputs and verifier settings.
