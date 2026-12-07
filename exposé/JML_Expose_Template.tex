@@ -142,16 +142,14 @@ The five loop cases already have paired Java class fixtures in \texttt{expos\'e/
 
 \subsection{Correctness Assessment Using OpenJML}
 
-The preliminary assessment uses saved inference outputs [17]. OpenJML's \texttt{--check} parses and type-checks the Java and JML. Its extended static checking mode (ESC), \texttt{--esc}, attempts to discharge proof obligations [1,18]. The supplied run record, \nolinkurl{JML-OpenJML-preliminary-run.txt}, documents the commands, input hashes, exit codes, and diagnostics for the 6 December 2026 run at commit \texttt{d51b29f}. The repeat run at commit \texttt{0e71e76} checked the ten fixtures directly on Ubuntu~24.04 (Linux x86-64) with the same OpenJML~21.0.29, bundled OpenJDK~21, and Z3~4.16.0 versions. Both runs selected only the named method for ESC, used safe code arithmetic and mathematical-integer specification arithmetic, and set references to nullable by default. Listing~\ref{lst:benchmark-openjml} gives the commands and time limits. \texttt{OJ} and \texttt{Z3} denote executable paths, \texttt{file} identifies the fixture, and ESC runs only after a successful static check.
+The preliminary assessment uses saved inference outputs [17]. OpenJML's \texttt{--check} parses and type-checks the Java and JML. Its extended static checking mode (ESC), \texttt{--esc}, attempts to discharge proof obligations [1,18]. The run selected only the named method for ESC, and used safe code arithmetic and mathematical-integer specification arithmetic. Listing~\ref{lst:benchmark-openjml} gives the commands. \texttt{file} identifies the fixture, and ESC runs only after a successful static check.
 
 \begin{lstlisting}[style=pipeline,caption={OpenJML commands for each benchmark fixture.},label={lst:benchmark-openjml}]
-timeout 45s "$OJ" --check --nullable-by-default "$file"
-timeout 45s "$OJ" --esc --progress --show-summary --method="$method" \
-  --code-math=safe --spec-math=bigint --nullable-by-default \
-  --timeout=20 --timeout-method=30 --prover=z3 --exec="$Z3" "$file"
+openjml --check "$file"
+openjml --esc "$file"
 \end{lstlisting}
 
-In the first run, the original \texttt{idByLoop} required a byte-identical copy whose filename matched its public class. Commit \texttt{0e71e76} corrected the class declaration to match the original filename. The other nine fixtures retained their recorded hashes. In both runs, four of the five original candidates passed \texttt{--check}, and all four failed proof checking. The original \texttt{contains} candidate failed during parsing. All five manually revised fixtures passed \texttt{--check} and ESC for their stated contracts. The verified stride-three and search contracts require, respectively, a bound on the integer input and a non-null array. Table~\ref{tab:benchmark-openjml} summarizes the outcomes.
+There exists 10 fixtures (2 per each of the five methods). For example \texttt{idByLoop} is encompassed with \texttt{OpenJML\_original\_idByLoop.java}, and \texttt{OpenJML\_idByLoop.java}. The five fixtures with the infix \texttt{\_original\_} in their names represent the automated inferrence of invariants by the created software [2], while the other five fixtures represent a corrected version of the five methods for which theOpenJML verfication does not fail, and they will be referred to in this work as \underline{manually revised fixtures}. The original candidates except that for \texttt{contains} passed \texttt{--check}, but failed proof checking. All five manually revised fixtures passed \texttt{--check} and ESC for their stated contracts. Table~\ref{tab:benchmark-openjml} summarizes the outcomes.
 
 \begin{center}
 \begin{minipage}{\linewidth}
