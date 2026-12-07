@@ -8,10 +8,9 @@ The prototype takes a collection of Java-like method declarations and generates 
   \label{fig:pipeline}
 \end{figure}
 
-\begin{enumerate}
-\item \textbf{Parsing (\texttt{Parser}).} The parser converts each method declaration into an abstract syntax tree (AST) representing its signature, statements, and expressions.
+\subsubsection{Parsing (\texttt{Parser}).} The parser converts each method declaration into an abstract syntax tree (AST) representing its signature, statements, and expressions.
 
-\item \textbf{Control-flow graph construction (\texttt{CFG}).} The CFG module builds a directed graph for each method. Nodes represent statements, conditions, joins, and entry and exit points. Ordinary and exit nodes carry their own identifier and a parent identifier. The parent identifies the enclosing construct used to build that part of the graph. The entry node serves as the root and has logical identifier~0. Parent identifiers encode nesting, while edges identify stored successors [2].
+\subsubsection{Control-flow graph construction (\texttt{CFG}).} The CFG module builds a directed graph for each method. Nodes represent statements, conditions, joins, and entry and exit points. Ordinary and exit nodes carry their own identifier and a parent identifier. The parent identifies the enclosing construct used to build that part of the graph. The entry node serves as the root and has logical identifier~0. Parent identifiers encode nesting, while edges identify stored successors [2].
 
 Listings~\ref{lst:branch} and~\ref{lst:contains} illustrate a branch and a loop from \texttt{test1.java} [2].
 
@@ -43,7 +42,7 @@ In \texttt{contains} (Figure~\ref{fig:cfg-contains}), the edge from node~6 to no
   \label{fig:cfg-comparison}
 \end{figure}
 
-\item \textbf{Symbolic execution and summarization (\texttt{SymbolicExecution}).} The analyzer traverses the CFG and updates a symbolic environment that associates variables with values or expressions [3]. An assignment can propagate a symbol or evaluate an expression using the current bindings. The two examples in Listing~\ref{lst:boo33-methods} illustrate what the symbolic interpreter can infer about values and types from assignments [2].
+\subsubsection{Symbolic execution and summarization (\texttt{SymbolicExecution}).} The analyzer traverses the CFG and updates a symbolic environment that associates variables with values or expressions [3]. An assignment can propagate a symbol or evaluate an expression using the current bindings. The two examples in Listing~\ref{lst:boo33-methods} illustrate what the symbolic interpreter can infer about values and types from assignments [2].
 
 \lstinputlisting[style=pipelinejava,caption={Assignments in \texttt{boo33\_5} and \texttt{boo33\_6}.},label={lst:boo33-methods}]{methods/boo33_5-and-boo33_6.java}
 
@@ -81,7 +80,7 @@ The trace for \texttt{boo33\_5} (Figure~\ref{fig:symbolic-trace}) also shows a n
 
 The environment also records method information, variable declarations, assignment sites, and facts about branches and exits. For loops it summarizes, the analyzer stores a \texttt{LoopSummary} with the loop form, guard, initialization facts, read-only variables, potential writes, counter updates, and exit conditions. For \texttt{contains} (Listing~\ref{lst:contains}), the summary records that \texttt{i} starts at zero and increases by one on continuing iterations. It also records that a match can trigger an early return [2]. The proposed name \texttt{MethodSummary} reflects the stage's broader role in collecting structural and data-flow facts.
 
-\item \textbf{Loop pattern recognition (within \texttt{SymbolicExecution}).} The analyzer uses facts from \texttt{LoopSummary} to recognize loop patterns. The symbolic environment stores the summary, all recognized patterns for the loop, and the summary fields that support each classification. Listing~\ref{lst:halving} shows \texttt{halving} from \texttt{test3.java}, where both operands of the loop guard change [2].
+\subsubsection{Loop pattern recognition (within \texttt{SymbolicExecution}).} The analyzer uses facts from \texttt{LoopSummary} to recognize loop patterns. The symbolic environment stores the summary, all recognized patterns for the loop, and the summary fields that support each classification. Listing~\ref{lst:halving} shows \texttt{halving} from \texttt{test3.java}, where both operands of the loop guard change [2].
 
 \lstinputlisting[style=pipelinejava,caption={Moving loop bounds in \texttt{halving}.},label={lst:halving}]{methods/halving.java}
 
@@ -101,9 +100,9 @@ The search in \texttt{contains} (Listing~\ref{lst:contains}) gives rise to three
 \item \textbf{Early return.} The \texttt{ControlFlowPattern (EarlyReturn ...)} records an exit from within the loop body. The rule uses the same return fact as the search rule. The two patterns carry the same condition and outcome, which the JML stage uses to select the search exclusion template.
 \end{itemize}
 
-\item \textbf{Specification inference (\texttt{JML}).} The JML module visits the symbolic environment and uses the recorded facts to construct candidate normal and exceptional specification cases. Branch conditions can inform preconditions, return values can inform postconditions, and writes can contribute both frame clauses and postconditions about the resulting state [2].
+\subsubsection{Specification inference (\texttt{JML}).} The JML module visits the symbolic environment and uses the recorded facts to construct candidate normal and exceptional specification cases. Branch conditions can inform preconditions, return values can inform postconditions, and writes can contribute both frame clauses and postconditions about the resulting state [2].
 
-\paragraph{Branch conditions and nullness in \texttt{elemAt}.}
+\paragraph{Branch conditions and nullness in \texttt{elemAt}.}\hfill\break
 Listing~\ref{lst:elemat} shows a method from \texttt{test1.java} that either explicitly throws an exception or falls through to an array access [2].
 
 \lstinputlisting[style=pipelinejava,caption={Array access and explicit exception in \texttt{elemAt}.},label={lst:elemat}]{methods/elemAt.java}
@@ -188,7 +187,7 @@ The following steps track the contents of the clauses buffer. Its default entry 
 
 Checking the candidate in Listing~\ref{lst:boo33-candidate} with OpenJML requires a Java class that declares \texttt{z} and \texttt{t}, as well as documented arithmetic settings.
 
-\paragraph{From loop facts to candidates in \texttt{contains}.}
+\paragraph{From loop facts to candidates in \texttt{contains}.}\hfill\break
 The JML module uses loop summaries and loop patterns to derive candidate invariants, loop frame clauses, and termination measures. The recorded analysis of \texttt{contains} (Listing~\ref{lst:contains}) illustrates four rules that turn the facts collected during symbolic execution into loop annotations [2].
 
 \begin{enumerate}
@@ -209,8 +208,6 @@ The JML stage derives the antecedents of two candidate method postconditions fro
 Listing~\ref{lst:contains-candidate} shows the candidate with the fixture's single-backslash quantifiers. The saved output in \texttt{test3.java} uses doubled backslashes [2].
 
 \lstinputlisting[style=pipelinejava,breaklines=true,caption={Recorded candidate JML clauses and loop annotations for \texttt{contains}.},label={lst:contains-candidate}]{methods/contains-candidate.java}
-
-\end{enumerate}
 
 \begin{samepage}
 The entry point \texttt{printJMLMethod0} found in the main module takes an input file, a method name, and a flag for diagnostic logs. The call \texttt{printJMLMethod "contains" False} selects \texttt{contains} from \texttt{test1.java} and suppresses those logs. Reproducing a benchmark example requires recording the input file or harness [2].
