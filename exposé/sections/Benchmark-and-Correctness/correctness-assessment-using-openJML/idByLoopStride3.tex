@@ -1,0 +1,14 @@
+\paragraph{\texttt{idByLoopStride3}.}\hfill\break
+The saved summary recognizes a stride of three and the stable upper bound \(n+2\). The emitted congruence \(i\bmod 3=0\) captures the stride, while the unconditional bound fails at initialization for \(n=-3\). Let \(M=\texttt{Integer.MAX\_VALUE}\). With \(n=M\), the counter reaches \(M-1\), a multiple of three, and attempts an overflowing addition. The revision makes the bounds sign-dependent and adds \(n\leq M-2\). This precondition ensures arithmetic safety for continuing iterations and also excludes the safe input \(M-1\), which the counter reaches exactly. The verified fixture exports a range. With the separately tested result congruence, the range identifies the unique multiple of three in \([n,n+2]\) for positive inputs. See Listings~\ref{lst:idByLoopStride3-candidate} and~\ref{lst:idByLoopStride3-revised} and Table~\ref{tab:eval-idByLoopStride3}.
+
+\lstinputlisting[style=pipelinejava,caption={\texttt{idByLoopStride3} candidate.},label={lst:idByLoopStride3-candidate}]{methods/idByLoopStride3-candidate.java}
+\lstinputlisting[style=pipelinejava,caption={Manually revised \texttt{idByLoopStride3}.},label={lst:idByLoopStride3-revised}]{methods/idByLoopStride3-revised.java}
+
+\loopcaseevaluation{idByLoopStride3}{tab:eval-idByLoopStride3}{
+Coverage & Annotations were produced for one method and its one loop. The prototype emitted a counter bound, a congruence invariant, a frame for \texttt{i}, and the measure \(n+2-i\). \\
+Syntactic and static validity & Both fixtures passed \texttt{--check}. The original failed ESC on initialization, preservation, and the integer range check at \texttt{i += 3}. \\
+Semantic correctness & The original precondition admits both \(n=-3\), which refutes initialization, and \(n=M\), which leads to overflow. The manually supplied restriction is sufficient for arithmetic safety, and \(n=M-1\) also executes safely. \\
+Inductiveness & The revised bounds hold at \(i=0\). On a continuing iteration \(i<n\) gives \(i+3\leq n+2\), and adding three preserves congruence. At positive-input exit, \(n\leq i\leq n+2\). Nonpositive inputs return zero. \\
+Usefulness & Removing either sign-dependent bound made its corresponding postcondition fail. The range proof passed without the congruence invariant. After adding \texttt{ensures \textbackslash{}result \% 3 == 0;} experimentally, the proof passed with the invariant and failed to establish that postcondition without it. \\
+Sufficiency & The revised fixture verified the range, safety, write frames, and termination under its precondition. The range and the separately verified result congruence together establish the exact caller guarantee on that domain, namely the least nonnegative multiple of three at least \(n\). \\
+}

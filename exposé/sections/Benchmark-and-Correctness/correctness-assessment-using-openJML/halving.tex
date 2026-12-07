@@ -1,0 +1,14 @@
+\paragraph{\texttt{halving}.}\hfill\break
+The saved symbolic execution records both updates, \texttt{n--} and \texttt{i++}, and represents the loop-entry value \(n_0\) using \texttt{SymPreScope}. The summary recognizes both moving bounds, yet the selected templates impose \(i\leq n\) and omit the conserved sum \(n+i=n_0\). A negative input refutes initialization. With input \(5\), an iteration takes \((i,n)\) from \((2,3)\) to \((3,2)\), refuting preservation. The positive-input postcondition also fails. The formal parameter \texttt{n} in a method postcondition denotes its entry value, so the recorded interval requires a result between \(5\) and \(6\) for this input [18]. The revised fixture records the conserved sum, allows \(i\leq n+1\) for positive inputs, and uses the positive part of \(n-i\) as its measure. See Listings~\ref{lst:halving-candidate} and~\ref{lst:halving-revised} and Table~\ref{tab:eval-halving}.
+
+\lstinputlisting[style=pipelinejava,caption={\texttt{halving} candidate.},label={lst:halving-candidate}]{methods/halving-candidate.java}
+\lstinputlisting[style=pipelinejava,caption={Manually revised \texttt{halving}.},label={lst:halving-revised}]{methods/halving-revised.java}
+
+\loopcaseevaluation{halving}{tab:eval-halving}{
+Coverage & Annotations were produced for one method and its one loop. The prototype recognized the increasing counter, the decreasing parameter, and both moving bounds. It emitted two bound invariants, \texttt{loop\_assigns n, i}, and \texttt{decreases n - i}. \\
+Syntactic and static validity & Both fixtures passed \texttt{--check}. The original failed ESC on initialization, preservation, and the positive-input postcondition. \\
+Semantic correctness & The body returns zero for \(n_0\leq0\) and \(\lceil n_0/2\rceil\) otherwise. The original loop bounds exclude reachable states, and its positive-input postcondition fails for input \(5\), which returns \(3\). \\
+Inductiveness & The two updates preserve the sum. The continuing guard gives \(0\leq i<n\), so both updates are safe and yield \(i\leq n+1\) afterwards. On positive-input exit, \(i\geq n\) gives \(n_0\leq2i\leq n_0+1\) together with the revised invariants. Nonpositive inputs skip the body. \\
+Usefulness & Removing the nonpositive-input invariant made the zero-result postcondition fail. Removing the positive-input bound made the halving postcondition fail. Removing the invariant carrying the conserved sum also prevented preservation of the nonpositive-input invariant and made the halving postcondition fail. \\
+Sufficiency & The revised fixture verified the exact result over the full \texttt{int} domain. The loop frame includes \texttt{n} and \texttt{i}. When the body executes, the positive part of \(n-i\) decreases because the gap shrinks by two and is floored at zero. \\
+}

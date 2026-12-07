@@ -1,0 +1,14 @@
+\paragraph{\texttt{idByLoop2}.}\hfill\break
+The saved patterns recognize the internal \texttt{break} at \(i\geq n\) within \texttt{while (true)}. The emitted invariant \(0\leq i\leq n\) still fails for \(n=-1\) before the break. The summary's recorded exit equality \(i=n\) also fails on that immediate-break path, where \(i=0\). The revised fixture uses sign-dependent bounds and the nonnegative measure \(\max(0,n)-i\) at loop entry. The proof uses the facts at the \texttt{break} to distinguish a positive input reached by counting from a nonpositive input that returns zero immediately. See Listings~\ref{lst:idByLoop2-candidate} and~\ref{lst:idByLoop2-revised} and Table~\ref{tab:eval-idByLoop2}.
+
+\lstinputlisting[style=pipelinejava,caption={\texttt{idByLoop2} candidate.},label={lst:idByLoop2-candidate}]{methods/idByLoop2-candidate.java}
+\lstinputlisting[style=pipelinejava,caption={Manually revised \texttt{idByLoop2}.},label={lst:idByLoop2-revised}]{methods/idByLoop2-revised.java}
+
+\loopcaseevaluation{idByLoop2}{tab:eval-idByLoop2}{
+Coverage & Annotations were produced for one method and its one loop. The prototype recognized unit counting, a stable bound, and an internal break. It emitted \(0\leq i\leq n\), \texttt{loop\_assigns i}, and \texttt{decreases n - i}. \\
+Syntactic and static validity & Both fixtures passed \texttt{--check}. The original failed ESC on invariant initialization. \\
+Semantic correctness & The original postconditions specify \(\max(0,n)\) over the full \texttt{int} domain. The revised bounds and measure handle the immediate break for \(n\leq0\), including cases where \(n-i\) would be negative at the start of the loop body. \\
+Inductiveness & Both revised bounds hold initially. A continuing path has \(i<n\), so the increment is safe and preserves \(i\leq n\). At a positive-input break, \(i\geq n\) gives \(i=n\) with the invariant. For a nonpositive input, the invariant gives \(i=0\). \\
+Usefulness & Removing the positive-input bound made nonnegativity of the measure fail. Removing the nonpositive-input invariant caused the same termination check and the zero-result postcondition to fail. \\
+Sufficiency & The revised fixture passed ESC for the exact result over the full domain. Its measure decreases by one on paths that continue past the break test. \\
+}

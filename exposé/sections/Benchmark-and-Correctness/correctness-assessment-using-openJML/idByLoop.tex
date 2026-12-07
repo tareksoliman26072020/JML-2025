@@ -1,0 +1,14 @@
+\paragraph{\texttt{idByLoop}.}\hfill\break
+The saved loop summary identifies a counter increasing by one, the stable bound \(n\), and the skip condition \(n\leq0\). The selected counter-bound template applies \(i\leq n\) unconditionally. At \(n=-1\), the invariant already fails at \(i=0\), before the guard can skip the body. The summary's exit equality \(i=n\) holds for \(n\geq0\). A negative input leaves \(i=0\) on the skip path. The emitted method postconditions already cover both cases. The revised fixture uses \(0\leq i\leq n\) for \(n>0\) and \(i=0\) for \(n\leq0\), retaining the method contract, frame, and measure. See Listings~\ref{lst:idByLoop-candidate} and~\ref{lst:idByLoop-revised} and Table~\ref{tab:eval-idByLoop}.
+
+\lstinputlisting[style=pipelinejava,caption={\texttt{idByLoop} candidate.},label={lst:idByLoop-candidate}]{methods/idByLoop-candidate.java}
+\lstinputlisting[style=pipelinejava,caption={Manually revised \texttt{idByLoop}.},label={lst:idByLoop-revised}]{methods/idByLoop-revised.java}
+
+\loopcaseevaluation{idByLoop}{tab:eval-idByLoop}{
+Coverage & Annotations were produced for one method and its one loop. The counting and stable-bound patterns yielded \(0\leq i\leq n\), \texttt{loop\_assigns i}, and \texttt{decreases n - i}. \\
+Syntactic and static validity & Both fixtures passed \texttt{--check}. The original failed ESC on invariant initialization. \\
+Semantic correctness & The original postconditions specify \(\max(0,n)\) over the full Java \texttt{int} domain. Its invariant fails for a negative input, which the revised bounds cover explicitly. \\
+Inductiveness & For \(n>0\), initialization gives \(i=0\), and the guard makes \texttt{i++} safe and preserves the bound. At ordinary exit, \(i\geq n\) gives equality with the bound. For \(n\leq0\), the loop is skipped and \(i=0\). \\
+Usefulness & Removing the positive-input invariant made its result postcondition fail. Removing the nonpositive-input invariant made the zero-result postcondition fail. \\
+Sufficiency & The revised fixture passed ESC for the exact result over the full domain. The loop writes only \texttt{i}, and \(n-i\) is nonnegative when the body executes and decreases by one per iteration. \\
+}

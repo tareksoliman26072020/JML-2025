@@ -1,0 +1,16 @@
+\paragraph{\texttt{contains}.}\hfill\break
+The single loop, at CFG node~2, scans the array in order and returns at the first match. The saved trace recognizes counting up, a stable array-length bound, array traversal, linear search, and an early return. The current original fixture uses single-backslash quantifiers, a one-line prefix invariant, and only the precondition \texttt{a != null}. Its two method postconditions refer to the local counter \texttt{i}, which is in scope at the loop and outside the scope of the method contract. OpenJML therefore reports two unresolved references [17].
+
+The revised fixture removes \(k_1<i\) from both method quantifier ranges and retains it in the loop invariant. The Java body and the precondition stay the same. The two whole-array implications express that the result is true exactly when the array contains \texttt{x}. On the early return, the current index witnesses membership. At exhaustion, \(i=\texttt{a.length}\) and prefix exclusion covers the whole array. Empty arrays return \texttt{false}, and matches at either end of a nonempty array are covered. A null array would throw at the loop guard and falls outside the normal-return contract. See Listings~\ref{lst:benchmark-contains-candidate} and~\ref{lst:contains-revised} and Table~\ref{tab:eval-contains}.
+
+\lstinputlisting[style=pipelinejava,breaklines=true,caption={\texttt{contains} candidate after fixture syntax normalization.},label={lst:benchmark-contains-candidate}]{methods/contains-candidate.java}
+\lstinputlisting[style=pipelinejava,breaklines=true,caption={Manually revised \texttt{contains}.},label={lst:contains-revised}]{methods/contains-revised.java}
+
+\loopcaseevaluation{contains}{tab:eval-contains}{
+Coverage & Annotations were produced for one method and its one loop. The prototype emitted the index bound, the scanned-prefix invariant, \texttt{loop\_assigns i}, and \texttt{decreases a.length - i}. \\
+Syntactic and static validity & The original fixture parses. Static checking reports two unresolved references to \texttt{i}, and ESC is skipped. The whole-array revision passed static checking. \\
+Semantic correctness & The prefix property holds at the loop head. Even if a method contract could refer to the exit value of \texttt{i}, an array whose only element equals \texttt{x} would return true at \(i=0\), where the empty prefix would make the original universal implication require false. \\
+Inductiveness & The prefix is empty at \(i=0\). Each nonmatching iteration extends the excluded prefix and preserves the index bound. A match returns with a valid witness. The false guard at exhaustion and the bound give \(i=\texttt{a.length}\). \\
+Usefulness & Removing the prefix invariant caused a postcondition failure at \texttt{return false}. Removing the index-bound invariant caused a \texttt{PossiblyNegativeIndex} failure at \texttt{a[i]}. Both reduced variants passed static checking. \\
+Sufficiency & Both the two whole-array implications and the equivalent single biconditional passed ESC in the recorded checks. The bound and guard establish safe access and increment. The frames constrain writes, and \(\texttt{a.length}-i\) decreases on every continuing iteration. The verified result is exact for every non-null array. \\
+}

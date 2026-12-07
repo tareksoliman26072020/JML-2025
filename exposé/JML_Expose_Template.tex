@@ -54,8 +54,8 @@
 {\LARGE\bfseries Automated Inference of JML Method Contracts and Loop Invariants in Haskell\par}\vspace{0.4em}
 {\large A Static Analysis Based on Monad Transformers\par}\vspace{0.8em}
 {\small Master's Thesis Exposé\par}
-{\small [Author] \textperiodcentered{} [Degree programme] \textperiodcentered{} [University or chair]\par}
-{\small [Supervisor] \textperiodcentered{} [Submission date]\par}
+{\small [Author: Tarek Soliman] \textperiodcentered{} [Bremen University]\par}
+{\small [Supervisor: Karsten Sohr] \textperiodcentered{} [Submission date: 10/December/2026]\par}
 \end{center}
 \section{Introduction and Motivation}
 The Java Modeling Language (JML) expresses the preconditions, postconditions, exceptional behavior, and permitted state changes of Java methods. Deductive verification\footnote{A deductive verifier is a tool that attempts to prove program correctness relative to a specification and stated assumptions by discharging logical proof obligations. Proving termination additionally requires a termination argument.} of methods containing loops typically also requires loop invariants, frame conditions, and, when proving termination, termination measures [1]. Loop invariants describe properties that hold at designated points throughout iteration and provide the facts needed to reason about the loop's effect [1]. Constructing these annotations requires accounting for initialization, repeated execution, and the possible ways in which control leaves the loop. Moving bounds, non-unit strides, array operations, and early exits make this task particularly demanding.
