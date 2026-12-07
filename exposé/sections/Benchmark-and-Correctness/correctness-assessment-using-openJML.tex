@@ -1,60 +1,142 @@
 \subsection{Correctness Assessment Using OpenJML}
 
-The preliminary assessment uses saved inference outputs [17]. OpenJML's \texttt{--check} parses and type-checks the Java and JML. Its extended static checking mode (ESC), \texttt{--esc}, attempts to discharge proof obligations [1,18]. The run selected only the named method for ESC, and used safe code arithmetic and mathematical-integer specification arithmetic. Listing~\ref{lst:benchmark-openjml} gives the commands. \texttt{file} identifies the fixture, and ESC runs only after a successful static check.
+The preliminary assessment checks the fixtures in \texttt{expos\'e/openjml-tests} [17]. OpenJML's \texttt{--check} parses and type-checks the Java and JML. Its extended static checking mode (ESC), \texttt{--esc}, attempts to discharge proof obligations [1,18]. Listing~\ref{lst:benchmark-openjml} gives the basic commands. Each fixture was checked separately, and ESC ran only after a successful static check.
+
+The reported follow-up checks ran on Debian~13 x86-64. The repeat checks of the current fixtures and experimental variants ran on Ubuntu~24.04 x86-64. Both used OpenJML~21.0.29, its bundled OpenJDK~21, and Z3~4.16.0. They selected the named method, used safe code arithmetic and mathematical-integer specification arithmetic, and treated references as nullable by default. The recorded setup used limits of 20 seconds per solver query, 30 seconds per method, and 45 seconds per process.
 
 \begin{lstlisting}[style=pipeline,caption={OpenJML commands for each benchmark fixture.},label={lst:benchmark-openjml}]
 openjml --check "$file"
 openjml --esc "$file"
 \end{lstlisting}
 
-There exists 10 fixtures (2 per each of the five methods). For example \texttt{idByLoop} is encompassed with \texttt{OpenJML\_original\_idByLoop.java}, and \texttt{OpenJML\_idByLoop.java}. The five fixtures with the infix \texttt{\_original\_} in their names represent the automated inferrence of invariants by the created software [2], while the other five fixtures represent a corrected version of the five methods for which theOpenJML verfication does not fail, and they will be referred to in this work as \underline{manually revised fixtures}. The original candidates except that for \texttt{contains} passed \texttt{--check}, but failed proof checking. All five manually revised fixtures passed \texttt{--check} and ESC for their stated contracts. Table~\ref{tab:benchmark-openjml} summarizes the outcomes.
+The five \texttt{OpenJML\_original\_} fixtures expose the saved candidate annotations for checking. The five corresponding \texttt{OpenJML\_} fixtures contain manually revised annotations for the same method bodies. Four original fixtures passed static checking and failed ESC. The current original \texttt{contains} fixture passed parsing and stopped at name resolution. The four revised numeric methods passed ESC for their declared contracts, as did the whole-array revision of \texttt{contains}. Table~\ref{tab:benchmark-openjml} summarizes the original failures. The fixture directory stores diagnostics for the original cases under \texttt{esc outputs} [17].
 
 \begin{center}
 \begin{minipage}{\linewidth}
 \small
 \captionsetup{type=table}
 \renewcommand{\arraystretch}{1.15}
-\caption{Preliminary OpenJML outcomes for the five saved loop candidates and their manually revised counterparts.}
+\caption{Preliminary OpenJML outcomes for the original fixtures.}
 \label{tab:benchmark-openjml}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.24\linewidth}
                                 >{\raggedright\arraybackslash}X@{}}
 \hline
 \textbf{Method} & \textbf{Original candidate} \\
 \hline
-\texttt{idByLoop} & The invariant \underline{maintaining 0 <= i <= n} fails at loop entry for negative n because i starts at zero. \\
-\texttt{idByLoopStride3} & The invariant \underline{maintaining 0 <= i <= n + 2} fails at loop entry for \texttt{n < -2}. OpenJML also reports a failed preservation check for that bound and possible int overflow in \texttt{i += 3}. \\
-\texttt{idByLoop2} & The invariant \underline{maintaining 0 <= i <= n} fails at loop entry for negative \texttt{n}, before the internal break can execute. \\
-\texttt{halving} & The bound \texttt{i <= n} in the invariant \underline{maintaining 0 <= i <= n} fails at entry for negative inputs and can fail after \texttt{i++} and \texttt{n--}. The positive-input postcondition uses the entry value of n as its lower bound, but an input of \texttt{5} returns \texttt{3}. \\
-\texttt{contains} & Both method postconditions refer to the local counter \texttt{i}, which is outside their scope. OpenJML reports two unresolved references and stops before proof checking. \\
+\texttt{idByLoop} & Invariant initialization failed for negative inputs. \\
+\texttt{idByLoopStride3} & Invariant initialization and preservation failed. OpenJML also reported possible integer overflow at \texttt{i += 3}. \\
+\texttt{idByLoop2} & Invariant initialization failed before the internal \texttt{break} could execute. \\
+\texttt{halving} & Invariant initialization, preservation, and the positive-input postcondition failed. \\
+\texttt{contains} & Both method postconditions referred to a local variable outside their scope. ESC was skipped. \\
 \hline
 \end{tabularx}
 \end{minipage}
 \end{center}
-The recurring error in the \underline{maintaining} invariant is caused by neglecting that it must hold not only inside the loop body, but also before and after the loop. Also the operator \texttt{<=} in that same invariant is used indiscriminately even when it must be \texttt{<} in some cases (such as conditionally in \texttt{halving}). The local counter \texttt{i} in the postcondition of \texttt{contains} must not be mentioned because local variables have a scope that begins and ends with method body whereas method-level specifications, such as postconditions, exist outside that block. Such minor errors are to be blamed on not validating the implementation alongside testing its validity with OpenJML.
+
+Several counter bounds describe executing iterations but fail at the first invariant check or at a final loop-head state. The revised fixtures account for zero-iteration cases, the facts at an internal exit, and overshoot where it occurs. The \texttt{contains} case exposes a distinct problem at the method boundary. A property of the scanned prefix belongs inside the loop, where the counter is in scope. The method contract describes membership over the entire input array.
 
 \subsubsection{Analysis of the Five Loop Cases}
 
+The case analyses use the saved traces in \texttt{JML/test3.java}, the fixture diagnostics, and the follow-up checks. Each method frame permits no writes to the pre-existing heap. The loop frames name the local counter \texttt{i}, with the formal parameter \texttt{n} also listed in \texttt{halving} (Listing~\ref{lst:halving-candidate}). To assess usefulness, each follow-up check removed one invariant from the revised fixture while retaining the other annotations and verifier settings. The stride-three case (Listing~\ref{lst:idByLoopStride3-candidate}) also includes a separate experiment with a stronger method postcondition.
+
+\begingroup
+\newcommand{\loopcaseevaluation}[3]{%
+  \begin{center}
+  \begin{minipage}{\linewidth}
+  \small
+  \captionsetup{type=table}
+  \renewcommand{\arraystretch}{1.15}
+  \caption{Evaluation criteria for \texttt{#1}.}
+  \label{#2}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.24\linewidth}
+                                  >{\raggedright\arraybackslash}X@{}}
+  \hline
+  \textbf{Criterion} & \textbf{Finding} \\
+  \hline
+  #3
+  \hline
+  \end{tabularx}
+  \end{minipage}
+  \end{center}%
+}
+
 \paragraph{\texttt{idByLoop}.}
-The saved postconditions already distinguish the two result cases. The method returns \(n\) for \(n>0\) and \(0\) otherwise. The saved invariant \(0\leq i\leq n\) fails at initialization for \(n=-1\), even though the guard skips the body. The revised fixture uses \(0\leq i\leq n\) when \(n>0\) and \(i=0\) when \(n\leq0\). On a continuing iteration, \(i<n\) makes the increment safe and preserves the bound. On a positive-input exit, the false guard and the invariant give \(i=n\). For nonpositive inputs, the body is skipped. Both fixtures retain the loop frame for updates to \(i\) and the decreasing measure \(n-i\), which is positive whenever the guard holds.
+The saved loop summary identifies a counter increasing by one, the stable bound \(n\), and the skip condition \(n\leq0\). The selected counter-bound template applies \(i\leq n\) unconditionally. At \(n=-1\), the invariant already fails at \(i=0\), before the guard can skip the body. The summary's exit equality \(i=n\) holds for \(n\geq0\). A negative input leaves \(i=0\) on the skip path. The emitted method postconditions already cover both cases. The revised fixture uses \(0\leq i\leq n\) for \(n>0\) and \(i=0\) for \(n\leq0\), retaining the method contract, frame, and measure. See Listings~\ref{lst:idByLoop-candidate} and~\ref{lst:idByLoop-revised} and Table~\ref{tab:eval-idByLoop}.
+
 \lstinputlisting[style=pipelinejava,caption={\texttt{idByLoop} candidate.},label={lst:idByLoop-candidate}]{methods/idByLoop-candidate.java}
-\lstinputlisting[style=pipelinejava,caption={manually revised \texttt{idByLoop}.},label={lst:idByLoop-revised}]{methods/idByLoop-revised.java}
+\lstinputlisting[style=pipelinejava,caption={Manually revised \texttt{idByLoop}.},label={lst:idByLoop-revised}]{methods/idByLoop-revised.java}
+
+\loopcaseevaluation{idByLoop}{tab:eval-idByLoop}{
+Coverage & Annotations were produced for one method and its one loop. The counting and stable-bound patterns yielded \(0\leq i\leq n\), \texttt{loop\_assigns i}, and \texttt{decreases n - i}. \\
+Syntactic and static validity & Both fixtures passed \texttt{--check}. The original failed ESC on invariant initialization. \\
+Semantic correctness & The original postconditions specify \(\max(0,n)\) over the full Java \texttt{int} domain. Its invariant fails for a negative input, which the revised bounds cover explicitly. \\
+Inductiveness & For \(n>0\), initialization gives \(i=0\), and the guard makes \texttt{i++} safe and preserves the bound. At ordinary exit, \(i\geq n\) gives equality with the bound. For \(n\leq0\), the loop is skipped and \(i=0\). \\
+Usefulness & Removing the positive-input invariant made its result postcondition fail. Removing the nonpositive-input invariant made the zero-result postcondition fail. \\
+Sufficiency & The revised fixture passed ESC for the exact result over the full domain. The loop writes only \texttt{i}, and \(n-i\) is nonnegative when the body executes and decreases by one per iteration. \\
+}
 
 \paragraph{\texttt{idByLoopStride3}.}
-The saved output includes the upper bound \(n+2\) and the congruence \(i\bmod 3=0\). The unconditional bound fails at initialization for \(n<-2\). The unrestricted input domain also includes \(n=\texttt{Integer.MAX\_VALUE}\), for which the increment from \(i=\texttt{Integer.MAX\_VALUE}-1\) overflows. The revised fixture conditions the bounds on the sign of \(n\), retains the congruence and loop frame, and adds \(n\leq\texttt{Integer.MAX\_VALUE}-2\). On this domain, a continuing iteration can advance by three without overflowing, the measure \(n+2-i\) decreases, and a positive-input result lies in \([n,n+2]\). The supplied arithmetic restriction is sufficient and excludes one additional safe input, \(n=\texttt{Integer.MAX\_VALUE}-1\), where the counter reaches the target exactly. The verified contract exposes the interval to callers. An independently specified goal for the thesis is to show that the result is the least nonnegative multiple of three at least \(n\) on the supported domain. That goal also needs the congruence at the method boundary.
+The saved summary recognizes a stride of three and the stable upper bound \(n+2\). The emitted congruence \(i\bmod 3=0\) captures the stride, while the unconditional bound fails at initialization for \(n=-3\). Let \(M=\texttt{Integer.MAX\_VALUE}\). With \(n=M\), the counter reaches \(M-1\), a multiple of three, and attempts an overflowing addition. The revision makes the bounds sign-dependent and adds \(n\leq M-2\). This precondition ensures arithmetic safety for continuing iterations and also excludes the safe input \(M-1\), which the counter reaches exactly. The verified fixture exports a range. With the separately tested result congruence, the range identifies the unique multiple of three in \([n,n+2]\) for positive inputs. See Listings~\ref{lst:idByLoopStride3-candidate} and~\ref{lst:idByLoopStride3-revised} and Table~\ref{tab:eval-idByLoopStride3}.
+
 \lstinputlisting[style=pipelinejava,caption={\texttt{idByLoopStride3} candidate.},label={lst:idByLoopStride3-candidate}]{methods/idByLoopStride3-candidate.java}
-\lstinputlisting[style=pipelinejava,caption={manually revised \texttt{idByLoopStride3}.},label={lst:idByLoopStride3-revised}]{methods/idByLoopStride3-revised.java}
+\lstinputlisting[style=pipelinejava,caption={Manually revised \texttt{idByLoopStride3}.},label={lst:idByLoopStride3-revised}]{methods/idByLoopStride3-revised.java}
+
+\loopcaseevaluation{idByLoopStride3}{tab:eval-idByLoopStride3}{
+Coverage & Annotations were produced for one method and its one loop. The prototype emitted a counter bound, a congruence invariant, a frame for \texttt{i}, and the measure \(n+2-i\). \\
+Syntactic and static validity & Both fixtures passed \texttt{--check}. The original failed ESC on initialization, preservation, and the integer range check at \texttt{i += 3}. \\
+Semantic correctness & The original precondition admits both \(n=-3\), which refutes initialization, and \(n=M\), which leads to overflow. The manually supplied restriction is sufficient for arithmetic safety, and \(n=M-1\) also executes safely. \\
+Inductiveness & The revised bounds hold at \(i=0\). On a continuing iteration \(i<n\) gives \(i+3\leq n+2\), and adding three preserves congruence. At positive-input exit, \(n\leq i\leq n+2\). Nonpositive inputs return zero. \\
+Usefulness & Removing either sign-dependent bound made its corresponding postcondition fail. The range proof passed without the congruence invariant. After adding \texttt{ensures \textbackslash{}result \% 3 == 0;} experimentally, the proof passed with the invariant and failed to establish that postcondition without it. \\
+Sufficiency & The revised fixture verified the range, safety, write frames, and termination under its precondition. The range and the separately verified result congruence together establish the exact caller guarantee on that domain, namely the least nonnegative multiple of three at least \(n\). \\
+}
 
 \paragraph{\texttt{idByLoop2}.}
-The loop has a constant true guard and exits when the internal test \(i\geq n\) triggers a \texttt{break}. The saved pattern records this internal exit. The saved bound still fails at initialization for \(n<0\), before the first iteration can break. The revised fixture uses the same sign-dependent bounds as \texttt{idByLoop}, together with a measure equivalent to \(\max(0,n)-i\). For \(n\leq0\), the immediate break returns \(0\). For \(n>0\), the exit test and invariant imply \(i=n\). The measure decreases on continuing iterations and is zero on the immediate break for nonpositive inputs.
+The saved patterns recognize the internal \texttt{break} at \(i\geq n\) within \texttt{while (true)}. The emitted invariant \(0\leq i\leq n\) still fails for \(n=-1\) before the break. The summary's recorded exit equality \(i=n\) also fails on that immediate-break path, where \(i=0\). The revised fixture uses sign-dependent bounds and the nonnegative measure \(\max(0,n)-i\) at loop entry. The proof uses the facts at the \texttt{break} to distinguish a positive input reached by counting from a nonpositive input that returns zero immediately. See Listings~\ref{lst:idByLoop2-candidate} and~\ref{lst:idByLoop2-revised} and Table~\ref{tab:eval-idByLoop2}.
+
 \lstinputlisting[style=pipelinejava,caption={\texttt{idByLoop2} candidate.},label={lst:idByLoop2-candidate}]{methods/idByLoop2-candidate.java}
-\lstinputlisting[style=pipelinejava,caption={manually revised \texttt{idByLoop2}.},label={lst:idByLoop2-revised}]{methods/idByLoop2-revised.java}
+\lstinputlisting[style=pipelinejava,caption={Manually revised \texttt{idByLoop2}.},label={lst:idByLoop2-revised}]{methods/idByLoop2-revised.java}
+
+\loopcaseevaluation{idByLoop2}{tab:eval-idByLoop2}{
+Coverage & Annotations were produced for one method and its one loop. The prototype recognized unit counting, a stable bound, and an internal break. It emitted \(0\leq i\leq n\), \texttt{loop\_assigns i}, and \texttt{decreases n - i}. \\
+Syntactic and static validity & Both fixtures passed \texttt{--check}. The original failed ESC on invariant initialization. \\
+Semantic correctness & The original postconditions specify \(\max(0,n)\) over the full \texttt{int} domain. The revised bounds and measure handle the immediate break for \(n\leq0\), including cases where \(n-i\) would be negative at the start of the loop body. \\
+Inductiveness & Both revised bounds hold initially. A continuing path has \(i<n\), so the increment is safe and preserves \(i\leq n\). At a positive-input break, \(i\geq n\) gives \(i=n\) with the invariant. For a nonpositive input, the invariant gives \(i=0\). \\
+Usefulness & Removing the positive-input bound made nonnegativity of the measure fail. Removing the nonpositive-input invariant caused the same termination check and the zero-result postcondition to fail. \\
+Sufficiency & The revised fixture passed ESC for the exact result over the full domain. Its measure decreases by one on paths that continue past the break test. \\
+}
 
 \paragraph{\texttt{halving}.}
-The summary recognizes that \(i\) increases and \(n\) decreases. Nonetheless, the saved annotations impose \(i\leq n\) unconditionally. For a negative input this fails at initialization. For an input of \(5\), an iteration takes \((i,n)\) from \((2,3)\) to \((3,2)\), refuting preservation. The saved positive-input postcondition also fails for this example. In a method postcondition, a formal parameter denotes its entry value, so the recorded interval would require a result between \(5\) and \(6\) [18]. The revised fixture records \(n+i=n_0\), where \(n_0\) is the original input, and permits \(i\leq n+1\) for positive inputs. At ordinary exit, \(i\geq n\) gives \(n_0\leq2i\leq n_0+1\), which yields \(\lceil n_0/2\rceil\). For \(n_0\leq0\), the loop is skipped and the method returns \(0\). The revised measure is the positive part of \(n-i\), and the loop frame permits both local counter updates and reassignment of the formal parameter.
+The saved symbolic execution records both updates, \texttt{n--} and \texttt{i++}, and represents the loop-entry value \(n_0\) using \texttt{SymPreScope}. The summary recognizes both moving bounds, yet the selected templates impose \(i\leq n\) and omit the conserved sum \(n+i=n_0\). A negative input refutes initialization. With input \(5\), an iteration takes \((i,n)\) from \((2,3)\) to \((3,2)\), refuting preservation. The positive-input postcondition also fails. The formal parameter \texttt{n} in a method postcondition denotes its entry value, so the recorded interval requires a result between \(5\) and \(6\) for this input [18]. The revised fixture records the conserved sum, allows \(i\leq n+1\) for positive inputs, and uses the positive part of \(n-i\) as its measure. See Listings~\ref{lst:halving-candidate} and~\ref{lst:halving-revised} and Table~\ref{tab:eval-halving}.
+
 \lstinputlisting[style=pipelinejava,caption={\texttt{halving} candidate.},label={lst:halving-candidate}]{methods/halving-candidate.java}
-\lstinputlisting[style=pipelinejava,caption={manually revised \texttt{halving}.},label={lst:halving-revised}]{methods/halving-revised.java}
+\lstinputlisting[style=pipelinejava,caption={Manually revised \texttt{halving}.},label={lst:halving-revised}]{methods/halving-revised.java}
+
+\loopcaseevaluation{halving}{tab:eval-halving}{
+Coverage & Annotations were produced for one method and its one loop. The prototype recognized the increasing counter, the decreasing parameter, and both moving bounds. It emitted two bound invariants, \texttt{loop\_assigns n, i}, and \texttt{decreases n - i}. \\
+Syntactic and static validity & Both fixtures passed \texttt{--check}. The original failed ESC on initialization, preservation, and the positive-input postcondition. \\
+Semantic correctness & The body returns zero for \(n_0\leq0\) and \(\lceil n_0/2\rceil\) otherwise. The original loop bounds exclude reachable states, and its positive-input postcondition fails for input \(5\), which returns \(3\). \\
+Inductiveness & The two updates preserve the sum. The continuing guard gives \(0\leq i<n\), so both updates are safe and yield \(i\leq n+1\) afterwards. On positive-input exit, \(i\geq n\) gives \(n_0\leq2i\leq n_0+1\) together with the revised invariants. Nonpositive inputs skip the body. \\
+Usefulness & Removing the nonpositive-input invariant made the zero-result postcondition fail. Removing the positive-input bound made the halving postcondition fail. Removing the invariant carrying the conserved sum also prevented preservation of the nonpositive-input invariant and made the halving postcondition fail. \\
+Sufficiency & The revised fixture verified the exact result over the full \texttt{int} domain. The loop frame includes \texttt{n} and \texttt{i}. When the body executes, the positive part of \(n-i\) decreases because the gap shrinks by two and is floored at zero. \\
+}
 
 \paragraph{\texttt{contains}.}
-The saved output captures the counter bounds, the loop frame, a termination measure, and the idea that the scanned prefix excludes the search value. OpenJML reports parsing errors at the doubled backslashes. The loop quantifier also has continuation lines written as ordinary Java comments. Inspection of the candidate postconditions shows a further scope error because they refer to the method-local counter \(i\). An earlier snapshot additionally required the unsatisfiable condition \texttt{a.length < a.length} and a positive array length [2]. The saved candidate uses the single precondition \texttt{a != null} [17]. The revised fixture assumes a non-null array and states that the result is true exactly when a matching element exists in the entire array. If the method returns early, the current index witnesses membership. If the loop exhausts the array, the prefix covers the whole array and establishes the \texttt{false} result. The revised contract also covers the empty array, which reaches exhaustion with an empty prefix. Listing~\ref{lst:contains-candidate} shows the original emitted annotation.
-\lstinputlisting[style=pipelinejava,caption={\texttt{contains} candidate.},label={lst:contains-candidate}]{methods/contains-candidate.java}
-\lstinputlisting[style=pipelinejava,caption={manually revised \texttt{contains}.},label={lst:contains-revised}]{methods/contains-revised.java}
+The single loop, at CFG node~2, scans the array in order and returns at the first match. The saved trace recognizes counting up, a stable array-length bound, array traversal, linear search, and an early return. The current original fixture uses single-backslash quantifiers, a one-line prefix invariant, and only the precondition \texttt{a != null}. Its two method postconditions refer to the local counter \texttt{i}, which is in scope at the loop and outside the scope of the method contract. OpenJML therefore reports two unresolved references [17].
+
+The revised fixture removes \(k_1<i\) from both method quantifier ranges and retains it in the loop invariant. The Java body and the precondition stay the same. The two whole-array implications express that the result is true exactly when the array contains \texttt{x}. On the early return, the current index witnesses membership. At exhaustion, \(i=\texttt{a.length}\) and prefix exclusion covers the whole array. Empty arrays return \texttt{false}, and matches at either end of a nonempty array are covered. A null array would throw at the loop guard and falls outside the normal-return contract. See Listings~\ref{lst:benchmark-contains-candidate} and~\ref{lst:contains-revised} and Table~\ref{tab:eval-contains}.
+
+\lstinputlisting[style=pipelinejava,breaklines=true,caption={\texttt{contains} candidate after fixture syntax normalization.},label={lst:benchmark-contains-candidate}]{methods/contains-candidate.java}
+\lstinputlisting[style=pipelinejava,breaklines=true,caption={Manually revised \texttt{contains}.},label={lst:contains-revised}]{methods/contains-revised.java}
+
+\loopcaseevaluation{contains}{tab:eval-contains}{
+Coverage & Annotations were produced for one method and its one loop. The prototype emitted the index bound, the scanned-prefix invariant, \texttt{loop\_assigns i}, and \texttt{decreases a.length - i}. \\
+Syntactic and static validity & The original fixture parses. Static checking reports two unresolved references to \texttt{i}, and ESC is skipped. The whole-array revision passed static checking. \\
+Semantic correctness & The prefix property holds at the loop head. Even if a method contract could refer to the exit value of \texttt{i}, an array whose only element equals \texttt{x} would return true at \(i=0\), where the empty prefix would make the original universal implication require false. \\
+Inductiveness & The prefix is empty at \(i=0\). Each nonmatching iteration extends the excluded prefix and preserves the index bound. A match returns with a valid witness. The false guard at exhaustion and the bound give \(i=\texttt{a.length}\). \\
+Usefulness & Removing the prefix invariant caused a postcondition failure at \texttt{return false}. Removing the index-bound invariant caused a \texttt{PossiblyNegativeIndex} failure at \texttt{a[i]}. Both reduced variants passed static checking. \\
+Sufficiency & Both the two whole-array implications and the equivalent single biconditional passed ESC in the recorded checks. The bound and guard establish safe access and increment. The frames constrain writes, and \(\texttt{a.length}-i\) decreases on every continuing iteration. The verified result is exact for every non-null array. \\
+}
+
+\endgroup
+
+The saved output contains annotations for all five development loops. Static checking succeeded for four of the five original fixtures. ESC verified all five manual revisions against their declared contracts. The removal experiments identify which obligations depended on the removed invariants under the tested settings.

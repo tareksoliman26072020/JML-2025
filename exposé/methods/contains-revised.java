@@ -5,7 +5,7 @@
         0 <= k1 && k1 < a.length;
           a[k1] != x) ==> \result == false);
   @   ensures ((\exists int k1;
-        0 <= k1 && && k1 < a.length;
+        0 <= k1 && k1 < a.length;
           a[k1] == x) ==> \result == true);
   @*/
 boolean contains (int[] a, int x) {

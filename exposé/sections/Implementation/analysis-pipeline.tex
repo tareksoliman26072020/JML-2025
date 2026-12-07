@@ -206,9 +206,9 @@ In \texttt{contains}, \texttt{i} increases by one and the summary classifies the
 The JML stage derives the antecedents of two candidate method postconditions from this template. For the ordinary \texttt{return false}, it retains the universal exclusion predicate. For the early \texttt{return true}, it negates that predicate by changing the quantifier to an existential quantifier and replacing \texttt{a[k1] != x} with \texttt{a[k1] == x}. Both implications retain the prefix range from the loop invariant.
 \end{enumerate}
 
-Listing~\ref{lst:contains-candidate} reproduces the annotated method recorded in \texttt{test3.java}, including the original rendering of the quantifiers and the loop annotation [2].
+Listing~\ref{lst:contains-candidate} shows the candidate with the fixture's single-backslash quantifiers. The saved output in \texttt{test3.java} uses doubled backslashes [2].
 
-\lstinputlisting[style=pipelinejava,caption={Recorded candidate JML clauses and loop annotations for \texttt{contains}.},label={lst:contains-candidate}]{methods/contains-candidate.java}
+\lstinputlisting[style=pipelinejava,breaklines=true,caption={Recorded candidate JML clauses and loop annotations for \texttt{contains}.},label={lst:contains-candidate}]{methods/contains-candidate.java}
 
 \end{enumerate}
 
