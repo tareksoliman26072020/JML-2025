@@ -17,20 +17,20 @@ There exists 10 fixtures (2 per each of the five methods). For example \texttt{i
 \caption{Preliminary OpenJML outcomes for the five saved loop candidates and their manually revised counterparts.}
 \label{tab:benchmark-openjml}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.24\linewidth}
-                                >{\raggedright\arraybackslash}X
-                                >{\raggedright\arraybackslash}p{.16\linewidth}@{}}
+                                >{\raggedright\arraybackslash}X@{}}
 \hline
-\textbf{Method} & \textbf{Original candidate} & \textbf{Revised fixture} \\
+\textbf{Method} & \textbf{Original candidate} \\
 \hline
-\texttt{idByLoop} & Failed invariant initialization. & Verified \\
-\texttt{idByLoopStride3} & Failed initialization, preservation, and an integer range check at \texttt{i += 3}. & Verified \\
-\texttt{idByLoop2} & Failed invariant initialization. & Verified \\
-\texttt{halving} & Failed initialization, preservation, and a method postcondition. & Verified \\
-\texttt{contains} & Parsing failed before proof checking. & Verified \\
+\texttt{idByLoop} & The invariant \underline{maintaining 0 <= i <= n} fails at loop entry for negative n because i starts at zero. \\
+\texttt{idByLoopStride3} & The invariant \underline{maintaining 0 <= i <= n + 2} fails at loop entry for \texttt{n < -2}. OpenJML also reports a failed preservation check for that bound and possible int overflow in \texttt{i += 3}. \\
+\texttt{idByLoop2} & The invariant \underline{maintaining 0 <= i <= n} fails at loop entry for negative \texttt{n}, before the internal break can execute. \\
+\texttt{halving} & The bound \texttt{i <= n} in the invariant \underline{maintaining 0 <= i <= n} fails at entry for negative inputs and can fail after \texttt{i++} and \texttt{n--}. The positive-input postcondition uses the entry value of n as its lower bound, but an input of \texttt{5} returns \texttt{3}. \\
+\texttt{contains} & Both method postconditions refer to the local counter \texttt{i}, which is outside their scope. OpenJML reports two unresolved references and stops before proof checking. \\
 \hline
 \end{tabularx}
 \end{minipage}
 \end{center}
+The recurring error in the \underline{maintaining} invariant is caused by neglecting that it must hold not only inside the loop body, but also before and after the loop. Also the operator \texttt{<=} in that same invariant is used indiscriminately even when it must be \texttt{<} in some cases (such as conditionally in \texttt{halving}). The local counter \texttt{i} in the postcondition of \texttt{contains} must not be mentioned because local variables have a scope that begins and ends with method body whereas method-level specifications, such as postconditions, exist outside that block. Such minor errors are to be blamed on not validating the implementation alongside testing its validity with OpenJML.
 
 \subsubsection{Analysis of the Five Loop Cases}
 
