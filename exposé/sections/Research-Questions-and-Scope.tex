@@ -1,0 +1,7 @@
+\section{Research Questions and Scope}
+\begin{enumerate}
+\item Which methods and loop annotations can be inferred?
+\item Which generated annotations satisfy the relevant proof obligations, and which inputs cause failures?
+\item How do Haskell's intermediate representations and monad transformer composition support modularity, scalability, and traceability across symbolic execution and JML generation, and where do consistency and error-handling limitations remain?
+\end{enumerate}
+For verification with OpenJML, standalone method declarations will be placed in a minimal java class. The evaluation will make any class context (such as class members), callee contracts (called methods with actual parameters), nullness assumptions and arithmetic settings needed for verification explicit.
