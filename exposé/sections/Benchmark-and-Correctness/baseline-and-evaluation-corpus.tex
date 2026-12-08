@@ -1,7 +1,7 @@
 \subsection{Baseline and Evaluation Corpus}
 \label{sec:evaluation-corpus}
 
-The evaluation examines which Java methods the prototype can analyze, which JML clauses it generates, and whether those clauses support proofs of meaningful properties. The initial corpus consists of \texttt{JML/test3-0.java} and \texttt{JML/test3.java} [2]. The first records inferred contracts for loop-free methods and provides examples for evaluating return values, exceptional behavior (\texttt{exceptionFun}), and write frames (\texttt{swap}). The second records loop summaries, recognized patterns, selected templates, and emitted annotations for five methods. Table~\ref{tab:benchmark-corpus} states what each case tests.
+The evaluation examines which Java methods the program can analyze, which JML clauses it generates, their validity, and whether those clauses support proofs of meaningful properties. The initial corpus consists of \texttt{JML/test3-0.java} and \texttt{JML/test3.java} [2]. The first records inferred JML clauses for loop-free methods and provides examples for evaluating return values, exceptional behavior. The second records loop summaries, recognized patterns, selected templates for loop invariants, and emitted annotations for picked five methods. Table~\ref{tab:benchmark-corpus} states what each case tests.
 
 \begin{center}
 \begin{minipage}{\linewidth}
@@ -13,16 +13,16 @@ The evaluation examines which Java methods the prototype can analyze, which JML 
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.24\linewidth}
                                 >{\raggedright\arraybackslash}X@{}}
 \hline
-\textbf{Method} & \textbf{Main verification question} \\
+\textbf{Method} & \textbf{Main verification question(s)} \\
 \hline
-\texttt{idByLoop} & Do the bounds cover a skipped loop as well as a loop that reaches its target? \\
-\texttt{idByLoopStride3} & Do the annotations capture the stride, possible overshoot, and the risk of integer overflow? \\
-\texttt{idByLoop2} & Do the invariants and termination measure account for an internal \texttt{break}? \\
-\texttt{halving} & Do the annotations relate the counter, the moving bound, and the original input? \\
-\texttt{contains} & Can a property of the scanned prefix establish membership over the whole array at either return? \\
+\texttt{idByLoop} & Does the loop invariant clause capture the lower and upper bound of the loop guard? \\
+\texttt{idByLoopStride3} & Doss the program detect development track of loop counters, annotate them, and count for integer overflow? \\
+\texttt{idByLoop2} & Does the program detect an early exit ( the \texttt{break} statement) via a met condition, and does the loop invariants account for it? \\
+\texttt{halving} & Do the loop invariants differentiate loop-targeted variables from unchangeable ones, and how do they interact in to form loop invariants relative to their initial values? \\
+\texttt{contains} & Does the program process an early return when a dynamically accessed aray element is found? and is it translated into a loop invariant consisting of an existentially quantified expression? \\
 \hline
 \end{tabularx}
 \end{minipage}
 \end{center}
 
-These are development cases. The counting examples vary the increment or the exit mechanism while retaining a related counting task. The stride-three case changes the result when the target is exceeded. The saved outputs constitute the starting point for the preliminary comparison. The thesis will regenerate annotations from a recorded inference revision. It will add boundary cases, including zero and negative bounds, values near the integer limit, empty arrays, and matches at the first and last indices. It will also include examples selected independently of the current rules. Any comparison between revisions will use the same inputs and verifier settings.
+These five methods were handpicked to drive the test-driven development. Each of them enables the program to recognize more loop patterns. The counting examples (\texttt{loopById}, \texttt{loopByIdStride3}, and \texttt{loopById2}) alter the increment or the exit mechanism while leaving the counting algorithm unchanged. The \texttt{loopByIdStride3} case changes the result when the target is exceeded. The main objective of ţexttt{halving} is to make a loop's counter's bound moving, as opposed to the stable bounds in the three previous methods and study what that triggers. \texttt{contains} is an attempt to annotate a useful method \_even if it's relatively trivial\_ in which an array scan effects the postconditions directly.

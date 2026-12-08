@@ -1,10 +1,18 @@
 \subsection{Evaluation Criteria}
 
+The proposed evaluation of the inferred annotations will examine the following points:
 \begin{description}
-\item[Coverage.] Count methods and loops processed and those receiving annotations, and record the recognized patterns and emitted clause types. Report the annotated-loop count over all loops in the declared corpus, including unsupported ones. Distinguish partial annotation sets from complete ones.
-\item[Syntactic and static validity.] Check whether the emitted JML parses and type-checks in its Java context. Record problems with delimiters, quantifiers, types, and name scope.
-\item[Semantic correctness and input assumptions.] Check whether the properties hold on the stated input domain under the documented arithmetic and nullness settings. Test whether the preconditions are satisfiable and justify any excluded inputs. An unsatisfiable precondition can make a proof vacuous, while an overly restrictive one can exclude valid zero-iteration or empty-array cases.
-\item[Inductiveness.] Check initialization and preservation on every path that reaches the next loop head. At ordinary exit, combine the invariant with the false guard. Use the facts at the exit site for \texttt{break}, early \texttt{return}, and exceptional exits.
-\item[Usefulness.] Identify the obligation each clause supports. In \texttt{contains}, the index bound supports array access safety, and the scanned-prefix invariant supports the result on exhaustion. On selected cases, rerun with the clause removed under the same settings to assess its contribution.
-\item[Sufficiency for deductive verification.] Check whether the available clauses establish a reference goal derived from the method body. Report the outcomes for safety, functional postconditions, method and loop frames, termination, and exceptional behavior where applicable. A verified range can still leave callers unable to establish a stronger intended result.
+\item \textbf{Coverage:} Identify the method properties, loop facts, and loop patterns for which the software generates annotations.
+
+\item \textbf{Syntactic validity:} Determine whether the generated annotations conform to JML syntax. Type correctness, identifier scope, and other conditions required for acceptance by OpenJML will also be checked.
+
+\item \textbf{Correctness:} Assess whether the inferred properties under explicitly stated preconditions are factually correct and valid. Invalid properties will be documented with counterexamples where available.
+
+\item \textbf{Inductiveness:} Because loop invariants are the main focus in this work, check whether the inferred loop invariants hold after loop initialization and whether the invariant set is preserved by every executed statement.
+
+\item \textbf{Usefulness:} Examine whether the inferred properties contribute to understanding the method's behavior, such as valid array access, a functional postcondition, or termination.
+
+\item \textbf{Input assumptions:} Examine which preconditions the analysis identifies and which assumptions must be supplied externally. Their effect on the method's specified input domain will be assessed.
+
+\item \textbf{Inference limitations:} Identify the loop patterns and inputted values that produce incorrect, insufficient, or missing annotations, and investigate the analysis decisions responsible. Unsupported cases, failed proofs, and inconclusive verification outcomes will be recorded distinctly.
 \end{description}

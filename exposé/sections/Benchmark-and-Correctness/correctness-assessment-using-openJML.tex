@@ -1,41 +1,40 @@
 \subsection{Correctness Assessment Using OpenJML}
 
-The preliminary assessment checks the fixtures in \texttt{expos\'e/openjml-tests} [17]. OpenJML's \texttt{--check} parses and type-checks the Java and JML. Its extended static checking mode (ESC), \texttt{--esc}, attempts to discharge proof obligations [1,18]. Listing~\ref{lst:benchmark-openjml} gives the basic commands. Each fixture was checked separately, and ESC ran only after a successful static check.
-
-The reported follow-up checks ran on Debian~13 x86-64. The repeat checks of the current fixtures and experimental variants ran on Ubuntu~24.04 x86-64. Both used OpenJML~21.0.29, its bundled OpenJDK~21, and Z3~4.16.0. They selected the named method, used safe code arithmetic and mathematical-integer specification arithmetic, and treated references as nullable by default. The recorded setup used limits of 20 seconds per solver query, 30 seconds per method, and 45 seconds per process.
+The assessment checks the Java files in \texttt{expos\'e/openjml-tests} [17]. the flag \texttt{--check} parses and type-checks the Java methods and its JML annotations and loop invariants while the flag \texttt{--esc} performs static checking [1,18]. Listing~\ref{lst:benchmark-openjml} shows these two commands. Each Java file was checked separately, and ESC ran only after a successful type checking.
 
 \begin{lstlisting}[style=pipeline,caption={OpenJML commands for each benchmark fixture.},label={lst:benchmark-openjml}]
 openjml --check "$file"
 openjml --esc "$file"
 \end{lstlisting}
 
-The five \texttt{OpenJML\_original\_} fixtures expose the saved candidate annotations for checking. The five corresponding \texttt{OpenJML\_} fixtures contain manually revised annotations for the same method bodies. Four original fixtures passed static checking and failed ESC. The current original \texttt{contains} fixture passed parsing and stopped at name resolution. The four revised numeric methods passed ESC for their declared contracts, as did the whole-array revision of \texttt{contains}. Table~\ref{tab:benchmark-openjml} summarizes the original failures. The fixture directory stores diagnostics for the original cases under \texttt{esc outputs} [17].
+The five \texttt{OpenJML\_original\_} Java files contain the to-be-examined inference tool's annotated methods. The other five \texttt{OpenJML\_} files contain manually written annotations for the same method bodies, and they were written by adjusting the contents of \texttt{OpenJML\_original\_} Java files as minimal as possible so that both type and static checking don't fail, and the purpose is to steer the evaluation by comparing the current state of the inference tool with the desirable state. Four of the original tests pass the type-checking and fail the static-checking while \texttt{contains} fails both of them. Table~\ref{tab:benchmark-openjml} summarizes the inference tool's failures. The fixture directory stores diagnostics for the original cases under \texttt{esc} outputs [17].
 
 \begin{center}
 \begin{minipage}{\linewidth}
 \small
 \captionsetup{type=table}
 \renewcommand{\arraystretch}{1.15}
-\caption{Preliminary OpenJML outcomes for the original fixtures.}
+\caption{OpenJML's results for the type and static checking.}
 \label{tab:benchmark-openjml}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.24\linewidth}
                                 >{\raggedright\arraybackslash}X@{}}
 \hline
-\textbf{Method} & \textbf{Original candidate} \\
+\textbf{Method} & \textbf{error message} \\
 \hline
-\texttt{idByLoop} & Invariant initialization failed for negative inputs. \\
-\texttt{idByLoopStride3} & Invariant initialization and preservation failed. OpenJML also reported possible integer overflow at \texttt{i += 3}. \\
-\texttt{idByLoop2} & Invariant initialization failed before the internal \texttt{break} could execute. \\
-\texttt{halving} & Invariant initialization, preservation, and the positive-input postcondition failed. \\
-\texttt{contains} & Both method postconditions referred to a local variable outside their scope. ESC was skipped. \\
+\texttt{idByLoop} & failure due to negative inputs. \\
+\texttt{idByLoopStride3} & failure due to negative inputs, and due to possible integer overflow at \texttt{i += 3}. \\
+\texttt{idByLoop2} & failure due to negative inputs. \\
+\texttt{halving} & failure due to negative inputs, and due to incorrect loop counter's upper bound for positive inputs \\
+\texttt{contains} & failure due to the presence of loop's counter in the specification case which is out of its visible scope. \\
 \hline
 \end{tabularx}
 \end{minipage}
 \end{center}
 
-Several counter bounds describe executing iterations but fail at the first invariant check or at a final loop-head state. The revised fixtures account for zero-iteration cases, the facts at an internal exit, and overshoot where it occurs. The \texttt{contains} case exposes a distinct problem at the method boundary. A property of the scanned prefix belongs inside the loop, where the counter is in scope. The method contract describes membership over the entire input array.
+These failures were not spotted during the implementation of the inference tool because the implementation did not take place alongside verifying their validity. The \texttt{maintaining} loop invariants were generated in all these methods so that they only regard values that permit visiting the loop's body while neglecting that they need to also hold when the loop guard does not permit executing the loop body.
 
 \subsubsection{Analysis of the Five Loop Cases}
+\label{banchmark_correctness:five_Cases}
 
 The case analyses use the saved traces in \texttt{JML/test3.java}, the fixture diagnostics, and the follow-up checks. Each method frame permits no writes to the pre-existing heap. The loop frames name the local counter \texttt{i}, with the formal parameter \texttt{n} also listed in \texttt{halving} (Listing~\ref{lst:halving-candidate}). To assess usefulness, each follow-up check removed one invariant from the revised fixture while retaining the other annotations and verifier settings. The stride-three case (Listing~\ref{lst:idByLoopStride3-candidate}) also includes a separate experiment with a stronger method postcondition.
 
