@@ -36,8 +36,6 @@ These failures were not spotted during the implementation of the inference tool 
 \subsubsection{Analysis of the Five Loop Cases}
 \label{banchmark_correctness:five_Cases}
 
-The case analyses use the saved traces in \texttt{JML/test3.java}, the fixture diagnostics, and the follow-up checks. Each method frame permits no writes to the pre-existing heap. The loop frames name the local counter \texttt{i}, with the formal parameter \texttt{n} also listed in \texttt{halving} (Listing~\ref{lst:halving-candidate}). To assess usefulness, each follow-up check removed one invariant from the revised fixture while retaining the other annotations and verifier settings. The stride-three case (Listing~\ref{lst:idByLoopStride3-candidate}) also includes a separate experiment with a stronger method postcondition.
-
 \begingroup
 \newcommand{\loopcaseevaluation}[3]{%
   \begin{center}
