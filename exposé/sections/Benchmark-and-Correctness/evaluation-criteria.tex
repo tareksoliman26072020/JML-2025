@@ -2,11 +2,11 @@
 
 The proposed evaluation of the inferred annotations will examine the following points:
 \begin{description}
-\item \textbf{Coverage:} Identify the method properties, loop facts, and loop patterns for which the software generates annotations.
+\item \textbf{Coverage:} Identify the method properties, loop facts with help of the inferred loop summary and loop patterns for which the software generates annotations.
 
-\item \textbf{Syntactic validity:} Determine whether the generated annotations conform to JML syntax. Type correctness, identifier scope, and other conditions required for acceptance by OpenJML will also be checked.
+\item \textbf{Syntactic and static validity:} Determine whether the generated annotations conform to JML syntax. Report about type correctness, the annotated program's static checking.
 
-\item \textbf{Correctness:} Assess whether the inferred properties under explicitly stated preconditions are factually correct and valid. Invalid properties will be documented with counterexamples where available.
+\item \textbf{Correctness:} Are the inferred properties factually correct and valid? Invalid properties will be documented with counterexamples where available.
 
 \item \textbf{Inductiveness:} Because loop invariants are the main focus in this work, check whether the inferred loop invariants hold after loop initialization and whether the invariant set is preserved by every executed statement.
 

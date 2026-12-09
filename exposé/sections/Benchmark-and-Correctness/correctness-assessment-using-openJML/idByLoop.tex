@@ -1,9 +1,10 @@
 \paragraph{\texttt{idByLoop}.}\hfill\break
-Table~\ref{tab:idByLoop-loop-summary} is the loop summary which begins at node 2 (see ~\ref{fig:cfg-idByLoop}). It identifies a counter \texttt{i} increasing by one after every iteration at node 3, the stable bound \(n\) brings the loop to a halt when the loop guard at node 2 is not met. The selected counter-bound template applies \(i\leq n\) unconditionally. At \(n=-1\), the invariant already fails at \(i=0\), before the guard can skip the body. The summary's exit equality \(i=n\) holds for \(n\geq0\). A negative input leaves \(i=0\) on the skip path. The emitted method postconditions already cover both cases. The revised fixture uses \(0\leq i\leq n\) for \(n>0\) and \(i=0\) for \(n\leq0\), retaining the method contract, frame, and measure. Figure~\ref{fig:cfg-idByLoop} shows the supplied CFG. Node~3 has parent~2, while nodes~1, 2, 4, and~5 have parent~0. See Listings~\ref{lst:idByLoop-candidate} and~\ref{lst:idByLoop-revised} and Table~\ref{tab:eval-idByLoop}.
+Table~\ref{tab:idByLoop-loop-summary} shows the saved loop summary. The loop guard at node~2 tests \(i<n\) determines the entry or skipping of the loop. Each iteration increments \(i\) by one at node~3. The loop is skipped when \(n\leq0\). Table~\ref{tab:idByLoop-loop-clauses} shows the inferred invariant, loop frame, and termination measure. The selected counter-bound template applies \(i\leq n\) unconditionally, which is wrong.\\
+At \(n=-1\), the invariant already fails at \(i=0\), before the guard can skip the body. When \(n\geq0\) the loop exits once \(i==n\) which is mentioned in \texttt{loopExitFacts} in Table~\ref{tab:idByLoop-loop-summary}. A negative input leaves \(i=0\) unchanged on the skip path emitted from node~2 towards node~4. The emitted method postconditions already cover both cases. The manually revised Java method uses \(0\leq i\leq n\) for \(n>0\), and \(i=0\) for \(n\leq0\).
 
 \lstinputlisting[style=pipelinejava,caption={\texttt{idByLoop} candidate.},label={lst:idByLoop-candidate}]{methods/idByLoop-candidate.java}
 \lstinputlisting[style=pipelinejava,caption={Manually revised \texttt{idByLoop}.},label={lst:idByLoop-revised}]{methods/idByLoop-revised.java}
-
+\par\noindent
 \begin{center}
 \captionsetup{hypcap=false}
 \includegraphics[height=6.5cm]{figures/cfg-idByLoop.pdf}
@@ -11,6 +12,7 @@ Table~\ref{tab:idByLoop-loop-summary} is the loop summary which begins at node 2
 \label{fig:cfg-idByLoop}
 \end{center}
 
+\begin{minipage}{\linewidth}
 \begin{center}
 \small
 \captionsetup{type=table}
@@ -73,11 +75,51 @@ Table~\ref{tab:idByLoop-loop-summary} is the loop summary which begins at node 2
 \end{tabular}
 \end{center}
 
+\begin{center}
+\small
+\captionsetup{type=table}
+\caption{Inferred loop clauses for \texttt{idByLoop}.}
+\label{tab:idByLoop-loop-clauses}
+\renewcommand{\arraystretch}{1.12}
+\lstset{
+  style=pipelinehaskell,
+  basicstyle=\footnotesize\ttfamily,
+  morekeywords=[2]{SR,Maintaining,CounterBoundsTemplate,JMLInt,JMLVar,
+    Int_Type,LoopAssigns,LoopFrameTemplate,DecreasesTemplate,JMLBin,Sub}
+}
+\texttt{loopScopeRange} \lstinline|SR {branchStart = 2, branchEnd = 4}|\par
+\smallskip
+\begin{tabular}{@{}p{.26\linewidth}
+                    p{\dimexpr.74\linewidth-2\tabcolsep\relax}@{}}
+\hline
+\textbf{Loop invariant} & \textbf{Value} \\
+\hline
+\lstinline|Maintaining| &
+  \lstinline|CounterBoundsTemplate (JMLInt 0) "i" (JMLVar Int_Type "n")|\newline
+  \lstinline[style=pipelinejava,basicstyle=\footnotesize\ttfamily]|//@ maintaining 0 <= i && i <= n;| \\
+\lstinline|LoopAssigns| &
+  \lstinline|LoopFrameTemplate ["i"]|\newline
+  \lstinline[style=pipelinejava,basicstyle=\footnotesize\ttfamily]|//@ loop_assigns i;| \\
+\lstinline|DecreasesTemplate| &
+  \lstinline|JMLBin (JMLVar Int_Type "n") Sub (JMLVar Int_Type "i")|\newline
+  \lstinline[style=pipelinejava,basicstyle=\footnotesize\ttfamily]|//@ decreases n - i;| \\
+\hline
+\end{tabular}
+\end{center}
+\end{minipage}
+
 \loopcaseevaluation{idByLoop}{tab:eval-idByLoop}{
-Coverage & Annotations were produced for one method and its one loop. The counting and stable-bound patterns yielded \(0\leq i\leq n\), \texttt{loop\_assigns i}, and \texttt{decreases n - i}. \\
-Syntactic and static validity & Both fixtures passed \texttt{--check}. The original failed ESC on invariant initialization. \\
-Semantic correctness & The original postconditions specify \(\max(0,n)\) over the full Java \texttt{int} domain. Its invariant fails for a negative input, which the revised bounds cover explicitly. \\
-Inductiveness & For \(n>0\), initialization gives \(i=0\), and the guard makes \texttt{i++} safe and preserves the bound. At ordinary exit, \(i\geq n\) gives equality with the bound. For \(n\leq0\), the loop is skipped and \(i=0\). \\
-Usefulness & Removing the positive-input invariant made its result postcondition fail. Removing the nonpositive-input invariant made the zero-result postcondition fail. \\
-Sufficiency & The revised fixture passed ESC for the exact result over the full domain. The loop writes only \texttt{i}, and \(n-i\) is nonnegative when the body executes and decreases by one per iteration. \\
+Coverage & The counting and stable-bound patterns yielded \(0\leq i\leq n\) which only cover the case of positive inputs and neglects the case of negative inputs. \texttt{loop\_assigns i} tells correctly that \texttt{i} is the only affected symbol by the loop, and \texttt{decreases n - i} holds. The JML specifican case tells of two post conditions relative to positive and negative inputs, assuring that the end result is \texttt{n} for a positive input while it is \texttt{0} for a negative one. \\
+\hline
+Syntactic and static validity & Type checking \texttt{openjml --check OpenJML\_idByLoop.java} passes, while static checking \texttt{openjml --esc OpenJML\_idByLoop.java} fails due to missing "\texttt{maintaining}" loop invariant regarding negative inputs. \\
+\hline
+Correctness & The original postconditions specify \(\max(0,n)\) over the full Java \texttt{int} domain. Its "\texttt{maintaining}" loop invariant fails for a negative input. \\
+\hline
+Inductiveness & For \(n>0\), initialization gives \(i=0\). After each iteration, the loop counter \texttt{i} is incremented and remain \(\leq n\). The loop exits once \(i=n\), which renders the maintaining loop invariant mentioned in ~\ref{tab:idByLoop-loop-clauses} correct. For \(n\leq0\), the loop is skipped and \(i=0\) which is not covered by the inferred loop invariants, and was added to Listing~\ref{lst:idByLoop-revised}. \\
+\hline
+Usefulness & Removing the positive-input for the "\texttt{maintaining}" invariant made its result postcondition fail. Removing the nonpositive-input invariant made the zero-result postcondition fail. \\
+\hline
+Input assumptions & It is assumed that an integer overflow will not occur. \\
+\hline
+Inference limitations & The program infers the loop invariants under the assumption that they must only hold for for the state within the loop, which is wrong because it must also hold for every state outside the loop. Therefore a loop invariant in regard to negative inputs is missing. \\
 }
