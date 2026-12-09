@@ -1,14 +1,158 @@
 \paragraph{\texttt{idByLoopStride3}.}\hfill\break
-The saved summary recognizes a stride of three and the stable upper bound \(n+2\). The emitted congruence \(i\bmod 3=0\) captures the stride, while the unconditional bound fails at initialization for \(n=-3\). Let \(M=\texttt{Integer.MAX\_VALUE}\). With \(n=M\), the counter reaches \(M-1\), a multiple of three, and attempts an overflowing addition. The revision makes the bounds sign-dependent and adds \(n\leq M-2\). This precondition ensures arithmetic safety for continuing iterations and also excludes the safe input \(M-1\), which the counter reaches exactly. The verified fixture exports a range. With the separately tested result congruence, the range identifies the unique multiple of three in \([n,n+2]\) for positive inputs. See Listings~\ref{lst:idByLoopStride3-candidate} and~\ref{lst:idByLoopStride3-revised} and Table~\ref{tab:eval-idByLoopStride3}.
+Table~\ref{tab:idByLoopStride3-loop-summary} shows the saved loop summary. In Figure~\ref{fig:cfg-idByLoopStride3}, node~2 tests \(i<n\) and node~3 adds three to \(i\). For \(n\leq0\), control passes directly to node~4 with \(i=0\). Table~\ref{tab:idByLoopStride3-loop-patterns} lists the increasing counter, the stride of three, and the stable upper bound \(n+2\). Table~\ref{tab:idByLoopStride3-loop-clauses} shows the inferred counter bounds, congruence \(i\bmod 3=0\), loop frame, and termination measure.
+
+The inferred counter bound \(0\leq i\leq n+2\) fails at initialization for \(n=-3\), when \(i=0\). A safe final increment can overshoot \(n\) by at most two, giving the exit range \(n\leq i\leq n+2\) recorded in \texttt{loopExitFacts}. The inferred postconditions cover both the entered path and the skip path. The revised invariants make this distinction at the loop head. The revision requires \(n\leq M-2\), where \(M=\texttt{Integer.MAX\_VALUE}\). With \(n=M\), the counter reaches \(M-1\), a multiple of three, and the next addition overflows. The precondition also excludes the safe input \(M-1\), which the counter reaches exactly.
 
 \lstinputlisting[style=pipelinejava,caption={\texttt{idByLoopStride3} candidate.},label={lst:idByLoopStride3-candidate}]{methods/idByLoopStride3-candidate.java}
 \lstinputlisting[style=pipelinejava,caption={Manually revised \texttt{idByLoopStride3}.},label={lst:idByLoopStride3-revised}]{methods/idByLoopStride3-revised.java}
 
+\begin{center}
+\captionsetup{hypcap=false}
+\includegraphics[height=6.5cm]{figures/cfg-idByLoopStride3.pdf}
+\captionof{figure}{Control-flow graph of \texttt{idByLoopStride3}. Node~3 adds three and returns to guard~2. A false guard leads through join~4 to return~5.}
+\label{fig:cfg-idByLoopStride3}
+\end{center}
+
+\begin{center}
+\small
+\captionsetup{type=table}
+\caption{\texttt{idByLoopStride3}: \texttt{LoopSummary}}
+\label{tab:idByLoopStride3-loop-summary}
+\renewcommand{\arraystretch}{1.12}
+\lstset{
+  style=pipelinehaskell,
+  basicstyle=\footnotesize\ttfamily,
+  morekeywords=[2]{WhileSyntax,Just,SBin,SymVar,SymInt,Int,Lt,Ge,Add,Sub,
+    Node_Coor,SR,LoopExitFactRange,Increasing,ReadOnly,NONE}
+}
+\begin{tabular}{@{}p{.39\linewidth}
+                    p{\dimexpr.61\linewidth-2\tabcolsep\relax}@{}}
+\hline
+\textbf{Field} & \textbf{Value} \\
+\hline
+\lstinline|loopSyntax| &
+  \lstinline|WhileSyntax| \\
+\lstinline|loopReadOnlyVars| &
+  \lstinline|["n"]| \\
+\lstinline|loopFrameTargets| &
+  \lstinline|["i"]| \\
+\lstinline|loopInitFacts| &
+  \lstinline|("i",SymInt 0)| \\
+\lstinline|loopGuard| &
+  \lstinline|Just (SBin (SymVar Int "i" []) Lt|\newline
+  \lstinline|  (SymVar Int "n" []))| \\
+\lstinline|loopEnteringCondition| &
+  \lstinline|Just (SBin (SymInt 0) Lt (SymVar Int "n" []))| \\
+\lstinline|loopSkipCondition| &
+  \lstinline|Just (SBin (SymInt 0) Ge (SymVar Int "n" []))| \\
+\lstinline|loopExitingConditions| &
+  \lstinline|(Node_Coor {varDeclAt = 2,|\newline
+  \lstinline|  varFrame = SR {branchStart = 0, branchEnd = 5}},|\newline
+  \lstinline| SBin (SymVar Int "i" []) Ge (SymVar Int "n" []))| \\
+\lstinline|loopExitViaBreakFacts| &
+  \lstinline|NONE| \\
+\lstinline|loopExitViaReturnFacts| &
+  \lstinline|NONE| \\
+\lstinline|loopCounters| &
+  \lstinline|["i"]| \\
+\lstinline|dynamicallyAccessedArrays| &
+  \lstinline|NONE| \\
+\lstinline|loopAssignments| &
+  \lstinline|["i"]| \\
+\lstinline|loopFrameTargetsDevelopmentTrajectory| &
+  \lstinline|("i",Increasing (SymInt 3))| \\
+\lstinline|loopExitFacts| &
+  \lstinline|(Node_Coor {varDeclAt = 2,|\newline
+  \lstinline|  varFrame = SR {branchStart = 0, branchEnd = 5}},|\newline
+  \lstinline| LoopExitFactRange "i" (SymVar Int "n" [])|\newline
+  \lstinline|   (SBin (SymVar Int "n" []) Add (SymInt 2)))| \\
+\lstinline|loopCountersBounds| &
+  \lstinline|(SymInt 0,(Int,"i"),|\newline
+  \lstinline| SBin (SymVar Int "n" []) Add (SymInt 2))| \\
+\lstinline|loopBoundStabilityFacts| &
+  \lstinline|(SymVar Int "n" [],ReadOnly)|\newline
+  \lstinline|(SBin (SymVar Int "n" []) Add (SymInt 2),ReadOnly)| \\
+\lstinline|loopDecreasesCandidate| &
+  \lstinline|SBin (SBin (SymVar Int "n" []) Add (SymInt 2))|\newline
+  \lstinline| Sub (SymVar Int "i" [])| \\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{center}
+\small
+\captionsetup{type=table}
+\caption{Recognized loop patterns for \texttt{idByLoopStride3}.}
+\label{tab:idByLoopStride3-loop-patterns}
+\renewcommand{\arraystretch}{1.12}
+\lstset{
+  style=pipelinehaskell,
+  basicstyle=\footnotesize\ttfamily,
+  morekeywords=[2]{CounterPattern,BoundPattern,CountingUp,StridedCounting,
+    StableBound,SBin,SymVar,SymInt,Int,Add}
+}
+\begin{tabular}{@{}p{.26\linewidth}
+                    p{\dimexpr.74\linewidth-2\tabcolsep\relax}@{}}
+\hline
+\textbf{Loop Pattern} & \textbf{Value} \\
+\hline
+\lstinline|CounterPattern| & \lstinline|CountingUp "i"| \\
+\lstinline|CounterPattern| & \lstinline|StridedCounting "i"| \\
+\lstinline|BoundPattern| &
+  \lstinline|StableBound (SBin (SymVar Int "n" []) Add (SymInt 2))| \\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{center}
+\small
+\captionsetup{type=table}
+\caption{Inferred loop clauses for \texttt{idByLoopStride3}.}
+\label{tab:idByLoopStride3-loop-clauses}
+\renewcommand{\arraystretch}{1.12}
+\lstset{
+  style=pipelinehaskell,
+  basicstyle=\footnotesize\ttfamily,
+  morekeywords=[2]{SR,Maintaining,CounterBoundsTemplate,StridedCounterTemplate,JMLInt,JMLVar,
+    Int_Type,LoopAssigns,LoopFrameTemplate,DecreasesTemplate,JMLBin,Add,Sub}
+}
+\texttt{loopScopeRange} \lstinline|SR {branchStart = 2, branchEnd = 4}|\par
+\smallskip
+\begin{tabular}{@{}p{.26\linewidth}
+                    p{\dimexpr.74\linewidth-2\tabcolsep\relax}@{}}
+\hline
+\textbf{Loop invariant} & \textbf{Value} \\
+\hline
+\lstinline|Maintaining| &
+  \lstinline|CounterBoundsTemplate (JMLInt 0) "i"|\newline
+  \lstinline| (JMLBin (JMLVar Int_Type "n") Add (JMLInt 2))|\newline
+  \lstinline[style=pipelinejava,basicstyle=\footnotesize\ttfamily]|//@ maintaining 0 <= i && i <= n + 2;| \\
+\lstinline|Maintaining| &
+  \lstinline|StridedCounterTemplate "i" (JMLInt 3) (JMLInt 0)|\newline
+  \lstinline[style=pipelinejava,basicstyle=\footnotesize\ttfamily]|//@ maintaining i % 3 == 0;| \\
+\lstinline|LoopAssigns| &
+  \lstinline|LoopFrameTemplate ["i"]|\newline
+  \lstinline[style=pipelinejava,basicstyle=\footnotesize\ttfamily]|//@ loop_assigns i;| \\
+\lstinline|DecreasesTemplate| &
+  \lstinline|JMLBin (JMLBin (JMLVar Int_Type "n") Add (JMLInt 2))|\newline
+  \lstinline| Sub (JMLVar Int_Type "i")|\newline
+  \lstinline[style=pipelinejava,basicstyle=\footnotesize\ttfamily]|//@ decreases (n + 2) - i;| \\
+\hline
+\end{tabular}
+\end{center}
+
 \loopcaseevaluation{idByLoopStride3}{tab:eval-idByLoopStride3}{
-Coverage & Annotations were produced for one method and its one loop. The prototype emitted a counter bound, a congruence invariant, a frame for \texttt{i}, and the measure \(n+2-i\). \\
-Syntactic and static validity & Both fixtures passed \texttt{--check}. The original failed ESC on initialization, preservation, and the integer range check at \texttt{i += 3}. \\
-Semantic correctness & The original precondition admits both \(n=-3\), which refutes initialization, and \(n=M\), which leads to overflow. The manually supplied restriction is sufficient for arithmetic safety, and \(n=M-1\) also executes safely. \\
-Inductiveness & The revised bounds hold at \(i=0\). On a continuing iteration \(i<n\) gives \(i+3\leq n+2\), and adding three preserves congruence. At positive-input exit, \(n\leq i\leq n+2\). Nonpositive inputs return zero. \\
-Usefulness & Removing either sign-dependent bound made its corresponding postcondition fail. The range proof passed without the congruence invariant. After adding \texttt{ensures \textbackslash{}result \% 3 == 0;} experimentally, the proof passed with the invariant and failed to establish that postcondition without it. \\
-Sufficiency & The revised fixture verified the range, safety, write frames, and termination under its precondition. The range and the separately verified result congruence together establish the exact caller guarantee on that domain, namely the least nonnegative multiple of three at least \(n\). \\
+Coverage & The prototype annotated one method and its one loop. It emitted the bounds \(0\leq i\leq n+2\), the congruence \(i\bmod 3=0\), a loop frame for \texttt{i}, and the measure \(n+2-i\). Its method postconditions describe an exit range for positive inputs and a zero result for nonpositive inputs. \\
+\hline
+Syntactic and static validity & Both fixtures passed \texttt{--check}. The original fixture failed ESC on invariant initialization and preservation, and on the integer range check at \texttt{i += 3}. The manually revised fixture passed ESC. \\
+\hline
+Correctness & For positive inputs admitted by the revised precondition, the result lies in \([n,n+2]\). Nonpositive inputs return zero. The revised ESC run discharged the range, safety, frame, and termination obligations. The range and the separately verified result congruence together identify the least nonnegative multiple of three that is at least \(n\) on this domain. \\
+\hline
+Inductiveness & For \(n>0\), \(i=0\) satisfies the bounds initially, and \(i<n\) implies \(i+3\leq n+2\). Adding three preserves the congruence and decreases the measure by three. For \(n\leq0\), the guard is initially false and the revised invariant \(i=0\) holds on that path. \\
+\hline
+Usefulness & Removing either sign-dependent bound prevented proof of the corresponding result postcondition. The range proof succeeded without the loop congruence. In a separate experiment, adding \texttt{ensures \textbackslash{}result \% 3 == 0;} yielded a provable postcondition with the loop congruence present. OpenJML did not establish the added postcondition when that invariant was removed. \\
+\hline
+Input assumptions & The manually supplied restriction \(n\leq M-2\) is sufficient to keep \(i+3\) within the Java \texttt{int} range on all continuing iterations. The original fixture admits \(n=M\), which overflows, and the revised restriction excludes \(n=M-1\), which is safe. \\
+\hline
+Inference limitations & The prototype emits an unconditional bound despite recording the skip condition, and it omits an arithmetic precondition. It infers the loop congruence but only exports the range in the positive-input postcondition. \\
 }
