@@ -1,11 +1,15 @@
 \paragraph{\texttt{idByLoop}.}\hfill\break
-Table~\ref{tab:idByLoop-loop-summary} reproduces the saved analysis summary. It identifies a counter increasing by one, the stable bound \(n\), and the skip condition \(n\leq0\). The selected counter-bound template applies \(i\leq n\) unconditionally. At \(n=-1\), the invariant already fails at \(i=0\), before the guard can skip the body. The summary's exit equality \(i=n\) holds for \(n\geq0\). A negative input leaves \(i=0\) on the skip path. The emitted method postconditions already cover both cases. The revised fixture uses \(0\leq i\leq n\) for \(n>0\) and \(i=0\) for \(n\leq0\), retaining the method contract, frame, and measure. See Listings~\ref{lst:idByLoop-candidate} and~\ref{lst:idByLoop-revised} and Table~\ref{tab:eval-idByLoop}.
+Table~\ref{tab:idByLoop-loop-summary} is the loop summary which begins at node 2 (see ~\ref{fig:cfg-idByLoop}). It identifies a counter \texttt{i} increasing by one after every iteration at node 3, the stable bound \(n\) brings the loop to a halt when the loop guard at node 2 is not met. The selected counter-bound template applies \(i\leq n\) unconditionally. At \(n=-1\), the invariant already fails at \(i=0\), before the guard can skip the body. The summary's exit equality \(i=n\) holds for \(n\geq0\). A negative input leaves \(i=0\) on the skip path. The emitted method postconditions already cover both cases. The revised fixture uses \(0\leq i\leq n\) for \(n>0\) and \(i=0\) for \(n\leq0\), retaining the method contract, frame, and measure. Figure~\ref{fig:cfg-idByLoop} shows the supplied CFG. Node~3 has parent~2, while nodes~1, 2, 4, and~5 have parent~0. See Listings~\ref{lst:idByLoop-candidate} and~\ref{lst:idByLoop-revised} and Table~\ref{tab:eval-idByLoop}.
 
 \lstinputlisting[style=pipelinejava,caption={\texttt{idByLoop} candidate.},label={lst:idByLoop-candidate}]{methods/idByLoop-candidate.java}
-
-\par\noindent
-\begin{minipage}{\linewidth}
 \lstinputlisting[style=pipelinejava,caption={Manually revised \texttt{idByLoop}.},label={lst:idByLoop-revised}]{methods/idByLoop-revised.java}
+
+\begin{center}
+\captionsetup{hypcap=false}
+\includegraphics[height=6.5cm]{figures/cfg-idByLoop.pdf}
+\captionof{figure}{Control-flow graph of \texttt{idByLoop}. Node~3 returns to guard~2. A false guard leads through join~4 to return~5.}
+\label{fig:cfg-idByLoop}
+\end{center}
 
 \begin{center}
 \small
@@ -68,8 +72,6 @@ Table~\ref{tab:idByLoop-loop-summary} reproduces the saved analysis summary. It 
 \hline
 \end{tabular}
 \end{center}
-\end{minipage}
-\par
 
 \loopcaseevaluation{idByLoop}{tab:eval-idByLoop}{
 Coverage & Annotations were produced for one method and its one loop. The counting and stable-bound patterns yielded \(0\leq i\leq n\), \texttt{loop\_assigns i}, and \texttt{decreases n - i}. \\
