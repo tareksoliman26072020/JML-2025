@@ -1,8 +1,149 @@
 \paragraph{\texttt{idByLoop2}.}\hfill\break
-The saved patterns recognize the internal \texttt{break} at \(i\geq n\) within \texttt{while (true)}. The emitted invariant \(0\leq i\leq n\) still fails for \(n=-1\) before the break. The summary's recorded exit equality \(i=n\) also fails on that immediate-break path, where \(i=0\). The revised fixture uses sign-dependent bounds and the nonnegative measure \(\max(0,n)-i\) at loop entry. The proof uses the facts at the \texttt{break} to distinguish a positive input reached by counting from a nonpositive input that returns zero immediately. See Listings~\ref{lst:idByLoop2-candidate} and~\ref{lst:idByLoop2-revised} and Table~\ref{tab:eval-idByLoop2}.
+In Figure~\ref{fig:cfg-idByLoop2}, the literal \texttt{true} at node~2 always leads to the internal test \(i\geq n\) at node~3. That test either breaks at node~4 or lets node~6 increment \(i\). Table~\ref{tab:idByLoop2-loop-summary} records the break condition, and Table~\ref{tab:idByLoop2-loop-patterns} shows how it is classified alongside unit counting and the stable bound \(n\). The inferred clauses in Table~\ref{tab:idByLoop2-loop-clauses} specify the counter bound, the loop frame, and the termination measure.
+
+For \(n<0\), the inferred invariant \(0\leq i\leq n\) fails at initialization, before the break. The summary's inferred exit equality \(i=n\) also fails for those inputs, which break immediately with \(i=0\). For \(n=0\), the same immediate break gives \(i=n=0\). The revised fixture uses sign-dependent bounds and the nonnegative measure \(\max(0,n)-i\) at loop entry. The proof uses the facts available at the break to distinguish a positive input reached by counting from a nonpositive input that returns zero immediately. See Listings~\ref{lst:idByLoop2-candidate} and~\ref{lst:idByLoop2-revised} and Table~\ref{tab:eval-idByLoop2}.
 
 \lstinputlisting[style=pipelinejava,caption={\texttt{idByLoop2} candidate.},label={lst:idByLoop2-candidate}]{methods/idByLoop2-candidate.java}
 \lstinputlisting[style=pipelinejava,caption={Manually revised \texttt{idByLoop2}.},label={lst:idByLoop2-revised}]{methods/idByLoop2-revised.java}
+
+\begin{center}
+\captionsetup{hypcap=false}
+\includegraphics[height=8cm]{figures/cfg-idByLoop2.pdf}
+\captionof{figure}{Control-flow graph of \texttt{idByLoop2}. The dashed edges are recorded by the prototype. The false branch at node~2 is infeasible. In Java, the \texttt{break} at node~4 transfers control to the loop exit at node~7.}
+\label{fig:cfg-idByLoop2}
+\end{center}
+
+\begin{center}
+\small
+\captionsetup{type=table}
+\caption{\texttt{idByLoop2}: \texttt{LoopSummary}}
+\label{tab:idByLoop2-loop-summary}
+\renewcommand{\arraystretch}{1.12}
+\lstset{
+  style=pipelinehaskell,
+  basicstyle=\footnotesize\ttfamily,
+  morekeywords=[2]{WhileSyntax,Just,SBin,SymVar,SymInt,Int,Lt,Ge,Eq,Add,Sub,SBool,True,False,
+    Node_Coor,SR,LoopExitFactValue,LoopExitFactRange,LoopExitFactArrayAccessValue,
+    Increasing,Decreasing,ReadOnly,Condition,SymPreScope,NONE,SObjAcc,
+    SArrayIndexAccess,Array,ElemInArray}
+}
+\begin{tabular}{@{}p{.39\linewidth}
+                    p{\dimexpr.61\linewidth-2\tabcolsep\relax}@{}}
+\hline
+\textbf{Field} & \textbf{Value} \\
+\hline
+\lstinline|loopSyntax| &
+  \lstinline|WhileSyntax| \\
+\lstinline|loopReadOnlyVars| &
+  \lstinline|["n"]| \\
+\lstinline|loopFrameTargets| &
+  \lstinline|["i"]| \\
+\lstinline|loopInitFacts| &
+  \lstinline|("i",SymInt 0)| \\
+\lstinline|loopGuard| &
+  \lstinline|Just (SBool True)| \\
+\lstinline|loopEnteringCondition| &
+  \lstinline|Just (SBool True)| \\
+\lstinline|loopSkipCondition| &
+  \lstinline|Just (SBool False)| \\
+\lstinline|loopExitingConditions| &
+  \lstinline|(Node_Coor {varDeclAt = 4, varFrame = SR|\newline
+  \lstinline|  {branchStart = 3, branchEnd = 5}},|\newline
+  \lstinline|SBin (SymVar Int "i" []) Ge (SymVar Int "n" []))| \\
+\lstinline|loopExitViaBreakFacts| &
+  \lstinline|[(Just (Node_Coor {varDeclAt = 3, varFrame = SR|\newline
+  \lstinline|  {branchStart = 3, branchEnd = 5}}),Condition|\newline
+  \lstinline|  (SBin (SymVar Int "i" []) Ge (SymVar Int "n"|\newline
+  \lstinline|  [])))]| \\
+\lstinline|loopExitViaReturnFacts| &
+  \lstinline|NONE| \\
+\lstinline|loopCounters| &
+  \lstinline|["i"]| \\
+\lstinline|dynamicallyAccessedArrays| &
+  \lstinline|NONE| \\
+\lstinline|loopAssignments| &
+  \lstinline|["i"]| \\
+\lstinline|loopFrameTargetsDevelopmentTrajectory| &
+  \lstinline|("i",Increasing (SymInt 1))| \\
+\lstinline|loopExitFacts| &
+  \lstinline|(Node_Coor {varDeclAt = 4, varFrame = SR|\newline
+  \lstinline|  {branchStart = 3, branchEnd = 5}},|\newline
+  \lstinline|LoopExitFactValue "i" (SymVar Int "n" []))| \\
+\lstinline|loopCountersBounds| &
+  \lstinline|(SymInt 0,(Int,"i"),SymVar Int "n" [])| \\
+\lstinline|loopBoundStabilityFacts| &
+  \lstinline|(SymVar Int "n" [],ReadOnly)| \\
+\lstinline|loopDecreasesCandidate| &
+  \lstinline|SBin (SymVar Int "n" []) Sub (SymVar Int "i" [])| \\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{center}
+\small
+\captionsetup{type=table}
+\caption{Recognized loop patterns for \texttt{idByLoop2}.}
+\label{tab:idByLoop2-loop-patterns}
+\renewcommand{\arraystretch}{1.12}
+\lstset{
+  style=pipelinehaskell,
+  basicstyle=\footnotesize\ttfamily,
+  morekeywords=[2]{CounterPattern,BoundPattern,ControlFlowPattern,TraversalPattern,SearchPattern,
+    CountingUp,CountingDown,StableBound,MovingBound,GuardlessWithInternalExit,
+    BreakExit,ArrayScan,LinearSearch,EarlyReturn,SBin,SymVar,Int,Ge,Just,
+    Node_Coor,SR,ElemInArray,SBool,True,SObjAcc}
+}
+\begin{tabular}{@{}p{.26\linewidth}
+                    p{\dimexpr.74\linewidth-2\tabcolsep\relax}@{}}
+\hline
+\textbf{Loop Pattern} & \textbf{Value} \\
+\hline
+\lstinline|CounterPattern| &
+  \lstinline|CountingUp "i"| \\
+\lstinline|BoundPattern| &
+  \lstinline|StableBound (SymVar Int "n" [])| \\
+\lstinline|BoundPattern| &
+  \lstinline|GuardlessWithInternalExit (SBin (SymVar Int "i" []) Ge|\newline
+  \lstinline|  (SymVar Int "n" []))| \\
+\lstinline|ControlFlowPattern| &
+  \lstinline|BreakExit (SBin (SymVar Int "i" []) Ge (SymVar Int "n" []))| \\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{center}
+\small
+\captionsetup{type=table}
+\caption{Inferred loop clauses for \texttt{idByLoop2}.}
+\label{tab:idByLoop2-loop-clauses}
+\renewcommand{\arraystretch}{1.12}
+\lstset{
+  style=pipelinehaskell,
+  basicstyle=\footnotesize\ttfamily,
+  morekeywords=[2]{SR,Maintaining,CounterBoundsTemplate,SearchExclusionTemplate,Universal,JMLInt,
+    JMLVar,Int_Type,LoopAssigns,LoopFrameTemplate,DecreasesTemplate,JMLBin,
+    JMLOld,JMLObjAcc,JMLArrayIndexAccess,Array_Type,Sub,Neq,Node_Coor,Just,
+    JMLBool,True}
+}
+\texttt{loopScopeRange} \lstinline|SR {branchStart = 2, branchEnd = 7}|\par
+\smallskip
+\begin{tabular}{@{}p{.26\linewidth}
+                    p{\dimexpr.74\linewidth-2\tabcolsep\relax}@{}}
+\hline
+\textbf{Loop invariant} & \textbf{Value} \\
+\hline
+\lstinline|Maintaining| &
+  \lstinline|CounterBoundsTemplate (JMLInt 0) "i" (JMLVar Int_Type "n")|\newline
+  \lstinline[style=pipelinejava,basicstyle=\footnotesize\ttfamily]|//@ maintaining 0 <= i && i <= n;| \\
+\lstinline|LoopAssigns| &
+  \lstinline|LoopFrameTemplate ["i"]|\newline
+  \lstinline[style=pipelinejava,basicstyle=\footnotesize\ttfamily]|//@ loop_assigns i;| \\
+\lstinline|DecreasesTemplate| &
+  \lstinline|JMLBin (JMLVar Int_Type "n") Sub (JMLVar Int_Type "i")|\newline
+  \lstinline[style=pipelinejava,basicstyle=\footnotesize\ttfamily]|//@ decreases n - i;| \\
+\hline
+\end{tabular}
+\end{center}
 
 \loopcaseevaluation{idByLoop2}{tab:eval-idByLoop2}{
 Coverage & Annotations were produced for one method and its one loop. The prototype recognized unit counting, a stable bound, and an internal break. It emitted \(0\leq i\leq n\), \texttt{loop\_assigns i}, and \texttt{decreases n - i}. \\

@@ -1,8 +1,163 @@
 \paragraph{\texttt{halving}.}\hfill\break
-The saved symbolic execution records both updates, \texttt{n--} and \texttt{i++}, and represents the loop-entry value \(n_0\) using \texttt{SymPreScope}. The summary recognizes both moving bounds, yet the selected templates impose \(i\leq n\) and omit the conserved sum \(n+i=n_0\). A negative input refutes initialization. With input \(5\), an iteration takes \((i,n)\) from \((2,3)\) to \((3,2)\), refuting preservation. The positive-input postcondition also fails. The formal parameter \texttt{n} in a method postcondition denotes its entry value, so the recorded interval requires a result between \(5\) and \(6\) for this input [18]. The revised fixture records the conserved sum, allows \(i\leq n+1\) for positive inputs, and uses the positive part of \(n-i\) as its measure. See Listings~\ref{lst:halving-candidate} and~\ref{lst:halving-revised} and Table~\ref{tab:eval-halving}.
+In Figure~\ref{fig:cfg-halving}, node~2 tests \(i<n\). An iteration decrements \(n\) at node~3 and increments \(i\) at node~4. Table~\ref{tab:halving-loop-summary} records both updates and represents the loop-entry value \(n_0\) with \texttt{SymPreScope}. Here \(n_0\) also equals the method-entry value, since no assignment to \(n\) precedes the loop. The prototype recognizes both counters and their moving bounds in Table~\ref{tab:halving-loop-patterns}. The inferred clauses in Table~\ref{tab:halving-loop-clauses} bound the counters separately and omit the conserved sum \(n+i=n_0\).
+
+A negative input refutes initialization. With input \(5\), an iteration takes \((i,n)\) from \((2,3)\) to \((3,2)\), refuting preservation of the bounds that require \(i\leq n\). The inferred positive-input postcondition also fails. The formal parameter \texttt{n} in a method postcondition denotes its entry value, so the recorded interval requires a result between \(5\) and \(6\) for this input [18]. The revised fixture records the conserved sum, allows \(i\leq n+1\) for positive inputs, and uses the positive part of \(n-i\) as its measure. See Listings~\ref{lst:halving-candidate} and~\ref{lst:halving-revised} and Table~\ref{tab:eval-halving}.
 
 \lstinputlisting[style=pipelinejava,caption={\texttt{halving} candidate.},label={lst:halving-candidate}]{methods/halving-candidate.java}
 \lstinputlisting[style=pipelinejava,caption={Manually revised \texttt{halving}.},label={lst:halving-revised}]{methods/halving-revised.java}
+
+\begin{center}
+\captionsetup{hypcap=false}
+\includegraphics[height=6.5cm]{figures/cfg-halving.pdf}
+\captionof{figure}{Control-flow graph of \texttt{halving}. Nodes~3 and~4 update both counters before control returns to the guard at node~2. A false guard leads through join~5 to return~6.}
+\label{fig:cfg-halving}
+\end{center}
+
+\begin{center}
+\small
+\captionsetup{type=table}
+\caption{\texttt{halving}: \texttt{LoopSummary}}
+\label{tab:halving-loop-summary}
+\renewcommand{\arraystretch}{1.12}
+\lstset{
+  style=pipelinehaskell,
+  basicstyle=\footnotesize\ttfamily,
+  morekeywords=[2]{WhileSyntax,Just,SBin,SymVar,SymInt,Int,Lt,Ge,Eq,Add,Sub,SBool,True,False,
+    Node_Coor,SR,LoopExitFactValue,LoopExitFactRange,LoopExitFactArrayAccessValue,
+    Increasing,Decreasing,ReadOnly,Condition,SymPreScope,NONE,SObjAcc,
+    SArrayIndexAccess,Array,ElemInArray}
+}
+\begin{tabular}{@{}p{.39\linewidth}
+                    p{\dimexpr.61\linewidth-2\tabcolsep\relax}@{}}
+\hline
+\textbf{Field} & \textbf{Value} \\
+\hline
+\lstinline|loopSyntax| &
+  \lstinline|WhileSyntax| \\
+\lstinline|loopReadOnlyVars| &
+  \lstinline|[]| \\
+\lstinline|loopFrameTargets| &
+  \lstinline|["n","i"]| \\
+\lstinline|loopInitFacts| &
+  \lstinline|("i",SymInt 0)|\newline
+  \lstinline|("n",SymPreScope (SR {branchStart = 2, branchEnd =|\newline
+  \lstinline|  5}) (Int,"n"))| \\
+\lstinline|loopGuard| &
+  \lstinline|Just (SBin (SymVar Int "i" []) Lt (SymVar Int "n"|\newline
+  \lstinline|  []))| \\
+\lstinline|loopEnteringCondition| &
+  \lstinline|Just (SBin (SymInt 0) Lt (SymPreScope (SR|\newline
+  \lstinline|  {branchStart = 2, branchEnd = 5}) (Int,"n")))| \\
+\lstinline|loopSkipCondition| &
+  \lstinline|Just (SBin (SymInt 0) Ge (SymPreScope (SR|\newline
+  \lstinline|  {branchStart = 2, branchEnd = 5}) (Int,"n")))| \\
+\lstinline|loopExitingConditions| &
+  \lstinline|(Node_Coor {varDeclAt = 2, varFrame = SR|\newline
+  \lstinline|  {branchStart = 0, branchEnd = 6}},|\newline
+  \lstinline|SBin (SymVar Int "i" []) Ge (SymVar Int "n" []))| \\
+\lstinline|loopExitViaBreakFacts| &
+  \lstinline|NONE| \\
+\lstinline|loopExitViaReturnFacts| &
+  \lstinline|NONE| \\
+\lstinline|loopCounters| &
+  \lstinline|["i","n"]| \\
+\lstinline|dynamicallyAccessedArrays| &
+  \lstinline|NONE| \\
+\lstinline|loopAssignments| &
+  \lstinline|["n","i"]| \\
+\lstinline|loopFrameTargetsDevelopmentTrajectory| &
+  \lstinline|("n",Decreasing (SymInt 1))|\newline
+  \lstinline|("i",Increasing (SymInt 1))| \\
+\lstinline|loopExitFacts| &
+  \lstinline|(Node_Coor {varDeclAt = 2, varFrame = SR|\newline
+  \lstinline|  {branchStart = 0, branchEnd = 6}},|\newline
+  \lstinline|LoopExitFactRange "n" (SBin (SymVar Int "i" []) Sub|\newline
+  \lstinline|  (SymInt 1)) (SymVar Int "i" []))|\newline
+  \lstinline|(Node_Coor {varDeclAt = 2, varFrame = SR|\newline
+  \lstinline|  {branchStart = 0, branchEnd = 6}},|\newline
+  \lstinline|LoopExitFactRange "i" (SymVar Int "n" []) (SBin|\newline
+  \lstinline|  (SymVar Int "n" []) Add (SymInt 1)))| \\
+\lstinline|loopCountersBounds| &
+  \lstinline|(SymInt 0,(Int,"i"),SymVar Int "n" [])|\newline
+  \lstinline|(SymVar Int "i" [],(Int,"n"),SymPreScope (SR|\newline
+  \lstinline|  {branchStart = 2, branchEnd = 5}) (Int,"n"))| \\
+\lstinline|loopBoundStabilityFacts| &
+  \lstinline|(SymVar Int "n" [],Decreasing (SymInt 1))|\newline
+  \lstinline|(SymVar Int "i" [],Increasing (SymInt 1))| \\
+\lstinline|loopDecreasesCandidate| &
+  \lstinline|SBin (SymVar Int "n" []) Sub (SymVar Int "i" [])| \\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{center}
+\small
+\captionsetup{type=table}
+\caption{Recognized loop patterns for \texttt{halving}.}
+\label{tab:halving-loop-patterns}
+\renewcommand{\arraystretch}{1.12}
+\lstset{
+  style=pipelinehaskell,
+  basicstyle=\footnotesize\ttfamily,
+  morekeywords=[2]{CounterPattern,BoundPattern,ControlFlowPattern,TraversalPattern,SearchPattern,
+    CountingUp,CountingDown,StableBound,MovingBound,GuardlessWithInternalExit,
+    BreakExit,ArrayScan,LinearSearch,EarlyReturn,SBin,SymVar,Int,Ge,Just,
+    Node_Coor,SR,ElemInArray,SBool,True,SObjAcc}
+}
+\begin{tabular}{@{}p{.26\linewidth}
+                    p{\dimexpr.74\linewidth-2\tabcolsep\relax}@{}}
+\hline
+\textbf{Loop Pattern} & \textbf{Value} \\
+\hline
+\lstinline|CounterPattern| &
+  \lstinline|CountingUp "i"| \\
+\lstinline|CounterPattern| &
+  \lstinline|CountingDown "n"| \\
+\lstinline|BoundPattern| &
+  \lstinline|MovingBound "n"| \\
+\lstinline|BoundPattern| &
+  \lstinline|MovingBound "i"| \\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{center}
+\small
+\captionsetup{type=table}
+\caption{Inferred loop clauses for \texttt{halving}.}
+\label{tab:halving-loop-clauses}
+\renewcommand{\arraystretch}{1.12}
+\lstset{
+  style=pipelinehaskell,
+  basicstyle=\footnotesize\ttfamily,
+  morekeywords=[2]{SR,Maintaining,CounterBoundsTemplate,SearchExclusionTemplate,Universal,JMLInt,
+    JMLVar,Int_Type,LoopAssigns,LoopFrameTemplate,DecreasesTemplate,JMLBin,
+    JMLOld,JMLObjAcc,JMLArrayIndexAccess,Array_Type,Sub,Neq,Node_Coor,Just,
+    JMLBool,True}
+}
+\texttt{loopScopeRange} \lstinline|SR {branchStart = 2, branchEnd = 5}|\par
+\smallskip
+\begin{tabular}{@{}p{.26\linewidth}
+                    p{\dimexpr.74\linewidth-2\tabcolsep\relax}@{}}
+\hline
+\textbf{Loop invariant} & \textbf{Value} \\
+\hline
+\lstinline|Maintaining| &
+  \lstinline|CounterBoundsTemplate (JMLInt 0) "i" (JMLVar Int_Type "n")|\newline
+  \lstinline[style=pipelinejava,basicstyle=\footnotesize\ttfamily]|//@ maintaining 0 <= i && i <= n;| \\
+\lstinline|Maintaining| &
+  \lstinline|CounterBoundsTemplate (JMLVar Int_Type "i") "n" (JMLOld|\newline
+  \lstinline|  (JMLVar Int_Type "n"))|\newline
+  \lstinline[style=pipelinejava,basicstyle=\footnotesize\ttfamily]|//@ maintaining i <= n && n <= \old(n);| \\
+\lstinline|LoopAssigns| &
+  \lstinline|LoopFrameTemplate ["n","i"]|\newline
+  \lstinline[style=pipelinejava,basicstyle=\footnotesize\ttfamily]|//@ loop_assigns n, i;| \\
+\lstinline|DecreasesTemplate| &
+  \lstinline|JMLBin (JMLVar Int_Type "n") Sub (JMLVar Int_Type "i")|\newline
+  \lstinline[style=pipelinejava,basicstyle=\footnotesize\ttfamily]|//@ decreases n - i;| \\
+\hline
+\end{tabular}
+\end{center}
 
 \loopcaseevaluation{halving}{tab:eval-halving}{
 Coverage & Annotations were produced for one method and its one loop. The prototype recognized the increasing counter, the decreasing parameter, and both moving bounds. It emitted two bound invariants, \texttt{loop\_assigns n, i}, and \texttt{decreases n - i}. \\
