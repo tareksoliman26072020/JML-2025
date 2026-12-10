@@ -9,7 +9,7 @@ The upper bound in the inferred "\texttt{maintaining}" loop invariant \(0\leq i\
 \begin{center}
 \captionsetup{hypcap=false}
 \includegraphics[height=6.5cm]{figures/cfg-idByLoopStride3.pdf}
-\captionof{figure}{Control-flow graph of \texttt{idByLoopStride3}. Node~3 adds three and returns to guard~2. A false guard leads through join~4 to return~5.}
+\captionof{figure}{Control-flow graph of \texttt{idByLoopStride3}.}
 \label{fig:cfg-idByLoopStride3}
 \end{center}
 
@@ -142,17 +142,15 @@ The upper bound in the inferred "\texttt{maintaining}" loop invariant \(0\leq i\
 \end{center}
 
 \loopcaseevaluation{idByLoopStride3}{tab:eval-idByLoopStride3}{
-Coverage & The prototype annotated one method and its one loop. It emitted the bounds \(0\leq i\leq n+2\), the congruence \(i\bmod 3=0\), a loop frame for \texttt{i}, and the measure \(n+2-i\). Its method postconditions describe an exit range for positive inputs and a zero result for nonpositive inputs. \\
+Coverage & The counting and stable-bound patterns yielded \(0\leq i\leq n+2\) which only covers the case of positive inputs and neglects the case of negative inputs. The stridden counting pattern indicated successfully that the loop counter "\texttt{i}" is incremented with a constant integer different than \texttt{1} and incrementation of \texttt{3} was inferred from the "development trajectory" field in loop summary. \texttt{loop\_assigns i} tells correctly that \texttt{i} is the only affected symbol by the loop, and \texttt{decreases (n + 2) - i} holds. The JML specification case tells of two post conditions relative to positive and negative inputs, assuring that the end result $\in [n,n+2]$ for a positive input while it is \texttt{0} for a negative one. \\
 \hline
-Syntactic and static validity & Both fixtures passed \texttt{--check}. The original fixture failed ESC on invariant initialization and preservation, and on the integer range check at \texttt{i += 3}. The manually revised fixture passed ESC. \\
+Syntactic and static validity & Type checking \texttt{openjml --check OpenJML\_idByLoop.java} passes, while static checking \texttt{openjml --esc OpenJML\_idByLoop.java} fails due to missing "\texttt{maintaining}" loop invariant regarding negative inputs. \\
 \hline
-Correctness & For positive inputs admitted by the revised precondition, the result lies in \([n,n+2]\). Nonpositive inputs return zero. The revised ESC run discharged the range, safety, frame, and termination obligations. The range and the separately verified result congruence together identify the least nonnegative multiple of three that is at least \(n\) on this domain. \\
+Correctness & The original postconditions specify the the result $\in [n,n+2]$. Its "\texttt{maintaining}" loop invariant fails for a negative input. \\
 \hline
-Inductiveness & For \(n>0\), \(i=0\) satisfies the bounds initially, and \(i<n\) implies \(i+3\leq n+2\). Adding three preserves the congruence and decreases the measure by three. For \(n\leq0\), the guard is initially false and the revised invariant \(i=0\) holds on that path. \\
+Inductiveness & For \(n>0\), initialization gives \(i=0\). After each iteration, the loop counter \texttt{i} is stridently incremented and remain \(\leq n+2\). The loop exits once $i \geq n$, which renders the \texttt{maintaining} loop invariant mentioned in Table~\ref{tab:idByLoopStride3-loop-clauses} correct. For \(n\leq0\), the loop is skipped and \(i=0\) which is not covered by the inferred loop invariants, and was added to the revised method~\ref{lst:idByLoopStride3-revised}. \\
 \hline
-Usefulness & Removing either sign-dependent bound prevented proof of the corresponding result postcondition. The range proof succeeded without the loop congruence. In a separate experiment, adding \texttt{ensures \textbackslash{}result \% 3 == 0;} yielded a provable postcondition with the loop congruence present. OpenJML did not establish the added postcondition when that invariant was removed. \\
+Input assumptions & None, which causes the verification to fail due to possible integer addition overflow. \\
 \hline
-Input assumptions & The manually supplied restriction \(n\leq M-2\) is sufficient to keep \(i+3\) within the Java \texttt{int} range on all continuing iterations. The original fixture admits \(n=M\), which overflows, and the revised restriction excludes \(n=M-1\), which is safe. \\
-\hline
-Inference limitations & The prototype emits an unconditional bound despite recording the skip condition, and it omits an arithmetic precondition. It infers the loop congruence but only exports the range in the positive-input postcondition. \\
+Inference limitations & The program infers the loop invariants under the assumption that they must only hold for for the state within the loop, which is wrong because it must also hold for every state outside the loop. Therefore a loop invariant in regard to negative inputs is missing. \\
 }

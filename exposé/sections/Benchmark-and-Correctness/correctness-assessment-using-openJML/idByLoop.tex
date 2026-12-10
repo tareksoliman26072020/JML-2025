@@ -132,17 +132,15 @@ The inferred counter bound \(0\leq i\leq n\) fails for a negative input such as 
 \end{center}
 
 \loopcaseevaluation{idByLoop}{tab:eval-idByLoop}{
-Coverage & The counting and stable-bound patterns yielded \(0\leq i\leq n\) which only cover the case of positive inputs and neglects the case of negative inputs. \texttt{loop\_assigns i} tells correctly that \texttt{i} is the only affected symbol by the loop, and \texttt{decreases n - i} holds. The JML specifican case tells of two post conditions relative to positive and negative inputs, assuring that the end result is \texttt{n} for a positive input while it is \texttt{0} for a negative one. \\
+Coverage & The counting and stable-bound patterns yielded \(0\leq i\leq n\) which only covers the case of positive inputs and neglects the case of negative inputs. \texttt{loop\_assigns i} tells correctly that \texttt{i} is the only affected symbol by the loop, and \texttt{decreases n - i} holds. The JML specification case tells of two post conditions relative to positive and negative inputs, assuring that the end result is \texttt{n} for a positive input while it is \texttt{0} for a negative one. \\
 \hline
 Syntactic and static validity & Type checking \texttt{openjml --check OpenJML\_idByLoop.java} passes, while static checking \texttt{openjml --esc OpenJML\_idByLoop.java} fails due to missing "\texttt{maintaining}" loop invariant regarding negative inputs. \\
 \hline
 Correctness & The original postconditions specify \(\max(0,n)\) over the full Java \texttt{int} domain. Its "\texttt{maintaining}" loop invariant fails for a negative input. \\
 \hline
-Inductiveness & For \(n>0\), initialization gives \(i=0\). After each iteration, the loop counter \texttt{i} is incremented and remain \(\leq n\). The loop exits once \(i=n\), which renders the maintaining loop invariant mentioned in ~\ref{tab:idByLoop-loop-clauses} correct. For \(n\leq0\), the loop is skipped and \(i=0\) which is not covered by the inferred loop invariants, and was added to Listing~\ref{lst:idByLoop-revised}. \\
+Inductiveness & For \(n>0\), initialization gives \(i=0\). After each iteration, the loop counter \texttt{i} is incremented and remain \(\leq n\). The loop exits once \(i=n\), which renders the maintaining loop invariant mentioned in Table~\ref{tab:idByLoop-loop-clauses} correct. For \(n\leq0\), the loop is skipped and \(i=0\) which is not covered by the inferred loop invariants, and was added to the revised method~\ref{lst:idByLoop-revised}. \\
 \hline
-Usefulness & Removing the positive-input for the "\texttt{maintaining}" invariant made its result postcondition fail. Removing the nonpositive-input invariant made the zero-result postcondition fail. \\
-\hline
-Input assumptions & It is assumed that an integer overflow will not occur. \\
+Input assumptions & None. \\
 \hline
 Inference limitations & The program infers the loop invariants under the assumption that they must only hold for for the state within the loop, which is wrong because it must also hold for every state outside the loop. Therefore a loop invariant in regard to negative inputs is missing. \\
 }

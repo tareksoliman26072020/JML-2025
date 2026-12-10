@@ -10,8 +10,6 @@ The proposed evaluation of the inferred annotations will examine the following p
 
 \item \textbf{Inductiveness:} Because loop invariants are the main focus in this work, check whether the inferred loop invariants hold after loop initialization and whether the invariant set is preserved by every executed statement.
 
-\item \textbf{Usefulness:} Examine whether the inferred properties contribute to understanding the method's behavior, such as valid array access, a functional postcondition, or termination.
-
 \item \textbf{Input assumptions:} Examine which preconditions the analysis identifies and which assumptions must be supplied externally. Their effect on the method's specified input domain will be assessed.
 
 \item \textbf{Inference limitations:} Identify the loop patterns and inputted values that produce incorrect, insufficient, or missing annotations, and investigate the analysis decisions responsible. Unsupported cases, failed proofs, and inconclusive verification outcomes will be recorded distinctly.
