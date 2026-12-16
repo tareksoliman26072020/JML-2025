@@ -2593,7 +2593,7 @@ elemAt3 = Method {
       assignable = [],
       vars = [JMLVar (Array_Type Int_Type) "arr" `JMLEquals` JMLArray (Just Int_Type) (Just (JMLInt 5)) [JMLInt 6,JMLInt 5,JMLInt 4,JMLInt 7,JMLInt 8]],
       hasSideEffect = False,
-      ensures = [JMLResult (JMLArrayIndexAccess (Array_Type Int_Type) "arr" (["pos"],JMLVar Int_Type "pos"))]
+      ensures = [JMLResult (JMLOld (JMLArrayIndexAccess (Array_Type Int_Type) "arr" (["pos"],JMLVar Int_Type "pos")))]
     }
   ]
 }

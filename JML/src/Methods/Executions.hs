@@ -13,7 +13,7 @@ import qualified Data.Map as Map
 
 import SymbolicExecution.Method (runCFG)
 import JML.Method (runSE)
-import JML.Internal.Internal (se_2_map)
+import JML.Internal.Internal (cfg_se_2_map, se_2_map)
 
 import CFG.CFG (exec)
 
@@ -32,6 +32,11 @@ getSymbolicExecutions = flip map getCFGs $ \(methodName,groupNumber,cfg) -> let
     (_,_,_,symbolicExecution) = runCFG cfgs cfg Nothing Nothing
     in (methodName,groupNumber,symbolicExecution)
 
+get_CFGs_SymbolicExecutions :: [(CFGT.CFG,SYT.SymbolicExecution)]
+get_CFGs_SymbolicExecutions = flip map getCFGs $ \(methodName,groupNumber,cfg) -> let
+    (_,_,_,symbolicExecution) = runCFG cfgs cfg Nothing Nothing
+    in (cfg,symbolicExecution)
+
 getSLoops :: [(String,Int,[SYT.SymbolicExecutionValue])]
 getSLoops = do
   (funName,groupNumber,sy) <- getSymbolicExecutions
@@ -46,11 +51,6 @@ getSLoops = do
 
 symbolicExecutions :: Map.Map String SYT.SymbolicExecution
 symbolicExecutions = se_2_map $ map thrd getSymbolicExecutions
-{-
-isInGroup :: Int -> String -> Bool
-isInGroup groupNumber methodName = let
-  finding = find (\(name,num,_) -> name==methodName && groupNumber==num) javaMethodInputs in
-  case finding of
-    Just _ -> True
-    _ -> False
- -}
+
+cfgs_ses :: Map.Map String (CFGT.CFG,SYT.SymbolicExecution)
+cfgs_ses = cfg_se_2_map get_CFGs_SymbolicExecutions

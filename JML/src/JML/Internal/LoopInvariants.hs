@@ -14,7 +14,7 @@ import JML.Types
 import JML.Internal.Internal
 import qualified JML.Logs.Log as Log
 
-import qualified CFG.Types as CFGT (ScopeRange, Node_Coor)
+import qualified CFG.Types as CFGT (CFG, ScopeRange, Node_Coor)
 
 import qualified SymbolicExecution.Types as SYT
 import qualified SymbolicExecution.Internal.Internal as SY.Internal
@@ -334,6 +334,6 @@ inferDecreasesTemplates loopSummary = do
 -----------
 -----------
 
-run_inferLoopInvariantTemplates :: Map.Map String SYT.SymbolicExecution -> String -> JMLMonad [LoopInvariantTemplate] -> (Either String [LoopInvariantTemplate],[Log.Log],JMLState)
+run_inferLoopInvariantTemplates :: Map.Map String (CFGT.CFG,SYT.SymbolicExecution) -> String -> JMLMonad [LoopInvariantTemplate] -> (Either String [LoopInvariantTemplate],[Log.Log],JMLState)
 run_inferLoopInvariantTemplates = runMonad
   

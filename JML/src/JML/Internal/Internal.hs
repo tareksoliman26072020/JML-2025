@@ -21,7 +21,8 @@ import qualified JML.Logs.Log as Log
 import Data.Maybe (isJust,catMaybes,fromJust,mapMaybe)
 import Data.Either (isRight)
 
-import qualified CFG.Types as CFGT (ScopeRange(..), ScopeRange(SR), Node_Coor(..))
+import qualified CFG.Types as CFGT (CFG, ScopeRange(..), ScopeRange(SR), Node_Coor(..))
+import qualified CFG.Internal as CFG.Internal (isNodeCoorInsideIf)
 
 import qualified SymbolicExecution.Types as SYT
 import qualified SymbolicExecution.Internal.Internal as SY.Internal
@@ -151,6 +152,9 @@ constructLogMsg loc tag contents = printf
   (green tag) (cyan loc) (constructLogContents contents)
 
 constructErrorMsg = constructLogMsg
+
+cfg_se_2_map :: [(CFGT.CFG,SYT.SymbolicExecution)] -> Map.Map String (CFGT.CFG,SYT.SymbolicExecution)
+cfg_se_2_map = Map.fromList . map (\(cfg,se) -> (SY.Internal.getFunName se,(cfg,se)))
 
 se_2_map :: [SYT.SymbolicExecution] -> Map.Map String SYT.SymbolicExecution
 se_2_map = Map.fromList . map (\se -> (SY.Internal.getFunName se,se))
@@ -328,6 +332,13 @@ convertImplication val = let
       right = cond `JMLImplies` JMLRange vn from to
       in left `JMLEquals` right
     _ -> error $ constructErrorMsg loc "TODO" [("val",show val)]
+
+excludeLocalVars :: SYT.SymbolicExecution -> Expr -> Expr
+excludeLocalVars sy expr = let
+  loc = "JML.Internal.Internal.excludeLocalVars"
+  logContents = [("sy",show sy),("expr",show expr)] in
+  case expr of
+    _ -> error $ constructErrorMsg loc "TODO" logContents
 
 -- Bin (Var "i") Gt (Int 10)
 negate :: Expr -> Expr
@@ -694,7 +705,11 @@ emptyNormalBehavior = NormalBehavior {
 }
 
 getSymbolicExecution :: JMLMonad SYT.SymbolicExecution
-getSymbolicExecution = (Map.!) <$>
+getSymbolicExecution = (\m methodName -> snd $ m Map.! methodName) <$>
+  ask <*> ((name . method) <$> get)
+
+get_cfg_se :: JMLMonad (CFGT.CFG,SYT.SymbolicExecution)
+get_cfg_se = (Map.!) <$>
   ask <*> ((name . method) <$> get)
 
 -- creates a pre condition such as `requires <arrName> != null`
@@ -844,7 +859,7 @@ addBehavior sy er = do
       let innerLoc = printf "%s ==> ER_ArrayAccess" loc :: String
           logContents = [("li",show li)]
       constructLog innerLoc "ER_ArrayAccess" logContents
-      symExec <- getSymbolicExecution
+      (cfg,symExec) <- get_cfg_se
       -- `extractArrays` gets mentioned arrays
       let extractArray :: (SYT.SymType,String,[String],SYT.SymbolicExecutionValue) -> (SYT.SymType,String)
           extractArray (arrType,arrName,_,_) = (arrType,arrName)
@@ -859,18 +874,24 @@ addBehavior sy er = do
             SYT.ViaConstantIndex (a,b,(indexNames,c)) -> [(a,b,indexNames,c)]
             SYT.ViaNonConstantIndex (a,b,(indexNames,c)) -> [(a,b,indexNames,c)]
             SYT.AccessionViaObject symExpr -> let
-              err msg = error $ constructErrorMsg loc msg $ logContents ++ [("symExpr",show symExpr),("nodeCoor",show nodeCoor),("symExec",show symExec)] in
+              err msg extra = error
+                $ constructErrorMsg innerLoc msg
+                $ logContents ++ [("symExpr",show symExpr),("nodeCoor",show nodeCoor),("symExec",show symExec)]
+                              ++ extra in
               case symExpr of
                 SYT.SObjAcc [arrName,"length"] -> let
                   symExec2
                     | CFGT.branchStart (CFGT.varFrame nodeCoor) == 0 = symExec
                     | otherwise = case Map.lookup (SYT.ScopeRange $ CFGT.varFrame nodeCoor) symExec of
-                        Nothing -> err "TODO1"
-                        Just (SYT.SIte _ ifEnv maybeElseEnv) -> err "TODO2"
+                        Nothing -> err "TODO1" []
+                        Just (SYT.SIte _ ifEnv maybeElseEnv)-- -> err "TODO2" [("cfg",show cfg)]
+                          | CFG.Internal.isNodeCoorInsideIf cfg nodeCoor -> ifEnv
+                          | otherwise -> fromJust maybeElseEnv
+                        Just symExpr2 -> err "TODO3" [("symExpr2",show symExpr2)]
                   in case SY.Internal.getVarNameSymType arrName symExec2 of
                        Just arrType -> [(arrType,arrName,[],symExpr)]
-                       Nothing -> err "TODO3"
-                _ -> err "TODO4"
+                       Nothing -> err "TODO4" [("symExec2",show symExec2)]
+                _ -> err "TODO5" []
           extractArrays :: [(SYT.SymType,String)]
           extractArrays = concatMap (map extractArray . flatten) li
       -- not all extracted arrays are of relevance.
@@ -1351,7 +1372,7 @@ Implication (JMLBin (JMLInt 0) Lt (JMLVar Int_Type "n"))
             ensures = []
           }
     allRequires <- jmlStack <$> get
-    tellNextLog $ Log.Behavior (loc ++ " <<„empty“ behavior before adding stack to it>>") (show noRequireBehavior) (ppBehavior noRequireBehavior)
+    tellNextLog $ Log.Behavior (loc ++ " <<\"empty\" behavior before adding stack to it>>") (show noRequireBehavior) (ppBehavior noRequireBehavior)
     tellingReportTheStack loc "stack <<before creating new behaviors>>" allRequires
     let newBehaviors :: [Behavior]
         newBehaviors
@@ -2077,7 +2098,7 @@ type JMLMonad =
   ExceptT String (ReaderT (Map.Map String SYT.SymbolicExecution)
                           (WriterT [Log.Log] (State JMLState)))
  -}
-runMonad :: Map.Map String SYT.SymbolicExecution -> String -> JMLMonad a -> (Either String a,[Log.Log],JMLState)
+runMonad :: Map.Map String (CFGT.CFG,SYT.SymbolicExecution) -> String -> JMLMonad a -> (Either String a,[Log.Log],JMLState)
 runMonad sys funName runner = let
   initialJMLState :: JMLState
   initialJMLState = JMLState {

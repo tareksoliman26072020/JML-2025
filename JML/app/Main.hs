@@ -256,7 +256,7 @@ printJMLMethod0 fileName funName withLogs = do
           \  funName: %s"
           loc funName
       
-      ses :: [SYT.SymbolicExecution]
+      {-ses :: [SYT.SymbolicExecution]
       ses = flip map cfgs $ \cfg ->
         let (er,logs,_,s) = SYM.runCFG cfgs cfg Nothing Nothing
         in case er of
@@ -265,18 +265,29 @@ printJMLMethod0 fileName funName withLogs = do
                "Error2: %s\n\
                \1) funName: %s\n\n\
                \2) %s"
+               loc funName er-}
+
+      cfgs_ses :: [(CFGT.CFG,SYT.SymbolicExecution)]
+      cfgs_ses = flip map cfgs $ \cfg ->
+        let (er,logs,_,s) = SYM.runCFG cfgs cfg Nothing Nothing
+        in case er of
+             "" -> (cfg,s)
+             _  -> error $ printf
+               "Error2: %s\n\
+               \1) funName: %s\n\n\
+               \2) %s"
                loc funName er
 
       se :: SYT.SymbolicExecution
-      se = case find (\s -> SY.Internal.getFunName s == funName) ses of
-        Just se -> se
+      se = case find (\(_,s) -> SY.Internal.getFunName s == funName) cfgs_ses of
+        Just (_,se) -> se
         Nothing -> error $ printf
           "Error2: %s\n\
           \%s not found"
           loc funName
-      
+
       jml :: (Either String [JMLT.ExecutionResult],[JML.Log.Log],JMLT.JMLState)
-      jml@(error_ers,logs,jmlState) = JML.runSE (JML.Internal.se_2_map ses) se
+      jml@(error_ers,logs,jmlState) = JML.runSE (JML.Internal.cfg_se_2_map cfgs_ses) se
       
       jmlMethod = JMLT.method jmlState
 
@@ -324,7 +335,7 @@ createTest3 fileName destinationFileName = do
         | (cfg,se) <- cfgs_ses
         , let SYT.SMethodHandle _ methodName = se Map.! SYT.MethodHandle
         , let sy_li = Map.foldl' folding_se [] se
-        , let (_,_,jmlState) = JML.runSE (JML.Internal.se_2_map ses) se
+        , let (_,_,jmlState) = JML.runSE (JML.Internal.cfg_se_2_map cfgs_ses) se
         , let jmlSpecs = JMLT.jmlSpecifications $ JMLT.method jmlState
         , let loopsInvariants = [loopInvariants
                 | JMLT.LoopSpecification loopInvariants <- jmlSpecs]

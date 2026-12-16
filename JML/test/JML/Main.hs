@@ -38,7 +38,7 @@ javaMethodTests groupNumber =
   testGroup (printf "Methods (%d)" groupNumber) $ do
     (name, groupNum, symbolicExecution) <- getSymbolicExecutions
     if | groupNum == groupNumber -> let
-           jml@(_,logs,jmlState) = runSE symbolicExecutions symbolicExecution
+           jml@(_,logs,jmlState) = runSE cfgs_ses symbolicExecution
            jmlMethod = method jmlState
            jmlMethod2 = case groupNumber of
              2 -> jmlMethod
@@ -65,7 +65,7 @@ loopInvariantsTests = let
           Nothing -> error $ printf "won't happen2 in %s" loc
         run :: SYT.LoopSummary -> [(SYT.LoopPattern,[SYT.LoopSummaryTag])] -> Either String [LoopInvariantTemplate]
         run a b = (\(ei,_,_) -> ei)
-          $ run_inferLoopInvariantTemplates symbolicExecutions funName
+          $ run_inferLoopInvariantTemplates cfgs_ses funName
           $ inferLoopInvariantTemplates a b
         ei_templates :: [Either String [LoopInvariantTemplate]]
         ei_templates = [ei

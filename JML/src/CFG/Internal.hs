@@ -85,6 +85,21 @@ isBooleanExpressionWhileNodeData = \case
   BooleanExpression While _ -> True
   _ -> False
 
+isNodeCoorInsideIf :: CFG -> Node_Coor -> Bool
+isNodeCoorInsideIf cfg nodeCoor = let
+  loc = "CFG.Internal.Internal.isNodeCoorInsideIf"
+  bStart = branchStart $ varFrame nodeCoor
+  pos = varDeclAt nodeCoor
+  logContents = [("nodeCoor",show nodeCoor),("cfg",show cfg)] in
+  case lookup bStart (edges cfg) of
+    Just edgess -> case edgess of
+      [_] -> True
+      [ifStart,elseStart]
+        | pos >= elseStart -> False
+        | pos >= ifStart -> True
+        | otherwise -> error $ printf "%s: won't happen: %s" loc (show logContents)
+    Nothing -> error $ printf "%s: edge does not exist: %s" loc (show logContents)
+
 getEndIfNode :: CFG -> Node -> Node
 getEndIfNode cfg node
   | isIfStartNode node = helper cfg node 1

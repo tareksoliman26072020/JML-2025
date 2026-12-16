@@ -9,7 +9,7 @@ import Control.Monad.Writer
 import qualified SymbolicExecution.Types as SYT (
   SymbolicExecution,SymbolicExecutionValue,SymType,ArrayAccessionInfo,
   LoopSummary,LoopPattern,LoopSummaryTag,LoopExitFact,SymExprDevelopmentTrajectory)
-import qualified CFG.Types as CFGT (Node_Coor, ScopeRange)
+import qualified CFG.Types as CFGT (CFG, Node_Coor, ScopeRange)
 import qualified JML.Logs.Log as Log (Log, Header)
 
 data Op = Add | Sub | Mul | Div | Gt | Ge | Lt | Le | Eq | Neq | Mod
@@ -148,7 +148,7 @@ data JMLState = JMLState {
 } deriving (Show,Eq)
 
 type JMLMonad =
-  ExceptT String (ReaderT (Map.Map String SYT.SymbolicExecution)
+  ExceptT String (ReaderT (Map.Map String (CFGT.CFG,SYT.SymbolicExecution))
                           (WriterT [Log.Log] (State JMLState)))
 
 newtype MethodProcessor = MethodProcessor {
