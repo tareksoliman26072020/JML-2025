@@ -395,87 +395,15 @@ oldExpr = JMLT.JMLBin
 
 newExpr :: JMLT.Expr
 newExpr = JMLT.JMLBin
-  (JMLT.JMLBin (JMLT.JMLVar (JMLT.Array_Type JMLT.Int_Type) "arr") JMLT.Neq (JMLT.JMLNull (JMLT.Array_Type JMLT.Int_Type)))
-  JMLT.And
-  (JMLT.JMLBin (JMLT.JMLObjAcc ["arr","length"]) JMLT.Le (JMLT.JMLVar JMLT.Int_Type "pos"))
+  (JMLT.JMLBin
+     (JMLT.JMLInt 0)
+     JMLT.Le
+     (JMLT.JMLVar JMLT.Int_Type "pos"))
+  JMLT.NonFlattableAnd
+  (JMLT.JMLBin
+     (JMLT.JMLVar JMLT.Int_Type "pos")
+     JMLT.Lt
+     (JMLT.JMLObjAcc ["arr","length"]))
 
 main :: IO ()
-main = let
-  x = newExpr `JML.Internal.Normalizer.isInside` oldExpr
-  y = JML.Internal.Normalizer.combinePreconditions (Just oldExpr) (Just newExpr)
-  z = JML.Internal.Normalizer.equalBoolExprs oldExpr newExpr
-  in do print x
-        print y
-        print $ y == Just oldExpr
-        print z
-
-run :: SYT.SymType
-run = SY.Internal.toSymType2
-  $ SYT.SymArray (Just SYT.Int) (Just $ SYT.SymInt 2) [SYT.SymInt 99,SYT.SymInt 5]
-
-printMethod :: String -> IO ()
-printMethod methodName = maybe (putStrLn "Method does not exist!") putStrLn 
-  $ lookup3 methodName JavaMethod.javaMethodInputs
-
-lookup3 :: Eq a => a -> [(a,b,c)] -> Maybe c
-lookup3 elm li = let
-  filtering = [c | (a,_,c) <- li, a == elm] in
-  case filtering of
-    [] -> Nothing
-    (x:_) -> Just x
-
------------------------------
-
-method :: JMLT.Method
-method = JMLT.Method {
-  JMLT.name = "idByLoop",
-  JMLT.jmlSpecifications = [
-    JMLT.LoopSpecification
-      $ JMLT.LoopInvariants {
-          JMLT.loopScopeRange = CFGT.SR {CFGT.branchStart = 2, CFGT.branchEnd = 4},
-          JMLT.loopClauses = [
-            JMLT.Maintaining $ JMLT.CounterBoundsTemplate (JMLT.JMLInt 0) "i" (JMLT.JMLVar JMLT.Int_Type "n"),
-            JMLT.LoopAssigns $ JMLT.LoopFrameTemplate ["i"],
-            JMLT.DecreasesTemplate $ JMLT.JMLBin (JMLT.JMLVar JMLT.Int_Type "n") JMLT.Sub (JMLT.JMLVar JMLT.Int_Type "i")
-          ]
-        },
-    JMLT.MethodSpecification
-      $ JMLT.NormalBehavior {
-          JMLT.behaviorScopeRange = Nothing,
-          JMLT.requires = Nothing,
-          JMLT.assignable = [],
-          JMLT.vars = [
-            JMLT.JMLVar JMLT.Int_Type "i"
-              `JMLT.JMLEquals`
-                JMLT.JMLVarUnknown [CFGT.SR {CFGT.branchStart = 2, CFGT.branchEnd = 4}]
-                                   JMLT.Int_Type "i" (JMLT.JMLInt 0)], 
-          JMLT.hasSideEffect = False,
-          JMLT.ensures = [JMLT.JMLResult
-            $ JMLT.JMLVarUnknown [CFGT.SR {CFGT.branchStart = 2, CFGT.branchEnd = 4}]
-                                 JMLT.Int_Type "i" (JMLT.JMLInt 0)]
-        }
-  ]
-}
-
-cfg :: CFGT.CFG
-cfg = CFGT.CFG {
-  CFGT.nodes = [
-    CFGT.Entry (AST.BuiltInType AST.Int) "idByLoop" [AST.VarExpr {AST.varType = Just (AST.BuiltInType AST.Int), AST.varObj = [], AST.varName = "n"}],
-    CFGT.Node {CFGT.id = 1, CFGT.nodeData = CFGT.Statement (AST.AssignStmt {AST.varModifier = [], AST.assign = AST.AssignExpr {AST.assEleft = AST.VarExpr {AST.varType = Just (AST.BuiltInType AST.Int), AST.varObj = [], AST.varName = "i"}, AST.assEright = AST.NumberLiteral 0.0}}), CFGT.parent = 0},
-    CFGT.Node {CFGT.id = 2, CFGT.nodeData = CFGT.BooleanExpression CFGT.While (Just (AST.BinOpExpr {AST.expr1 = AST.VarExpr {AST.varType = Nothing, AST.varObj = [], AST.varName = "i"}, AST.binOp = AST.Less, AST.expr2 = AST.VarExpr {AST.varType = Nothing, AST.varObj = [], AST.varName = "n"}})), CFGT.parent = 0},
-    CFGT.Node {CFGT.id = 3, CFGT.nodeData = CFGT.Statement (AST.AssignStmt {AST.varModifier = [], AST.assign = AST.AssignExpr {AST.assEleft = AST.VarExpr {AST.varType = Nothing, AST.varObj = [], AST.varName = "i"}, AST.assEright = AST.BinOpExpr {AST.expr1 = AST.VarExpr {AST.varType = Nothing, AST.varObj = [], AST.varName = "i"}, AST.binOp = AST.Plus, AST.expr2 = AST.NumberLiteral 1.0}}}), CFGT.parent = 2},
-    CFGT.Node {CFGT.id = 4, CFGT.nodeData = CFGT.Meet CFGT.While, CFGT.parent = 0},
-    CFGT.End {CFGT.id = 5, CFGT.parent = 0, CFGT.mExpr = Just (AST.VarExpr {AST.varType = Nothing, AST.varObj = [], AST.varName = "i"})}
-  ], CFGT.edges = [(0,[1]),(1,[2]),(2,[3,4]),(3,[2]),(4,[5])]
-}
-
-ppMethod = putStrLn $ JML.PP.pp_CFG_JML cfg $ JMLT.jmlSpecifications method
-
-----------
-
-f = run_isolate
-  $ isolate "i" 
-  $ SYT.SBin (SYT.SBin (SYT.SymVar SYT.Int "i" []) SYT.Lt (SYT.SymVar SYT.Int "n" []))
-             SYT.Add
-             (SYT.SymInt 2)
-
+main = print $ JML.Internal.omitWrongVars_expr [] ["pos"] newExpr

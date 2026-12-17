@@ -333,12 +333,105 @@ convertImplication val = let
       in left `JMLEquals` right
     _ -> error $ constructErrorMsg loc "TODO" [("val",show val)]
 
-excludeLocalVars :: SYT.SymbolicExecution -> Expr -> Expr
-excludeLocalVars sy expr = let
-  loc = "JML.Internal.Internal.excludeLocalVars"
-  logContents = [("sy",show sy),("expr",show expr)] in
+-- omit vars from expressions in preconditions and postconditions
+-- that are not global variables or formal parameters
+omitWrongVars_behavior :: [String] -> [String] -> Behavior -> Behavior
+omitWrongVars_behavior globalVars formalParms behavior = let
+  loc = "JML.Internal.Internal.omitWrongVars_behavior"
+  logContents = [
+    ("globalVars",show globalVars),
+    ("formalParms",show formalParms),
+    ("behavior",show behavior)] in
+  case behavior of
+    NormalBehavior{} -> NormalBehavior {
+      behaviorScopeRange = behaviorScopeRange behavior,
+      requires = requires behavior >>= omitWrongVars_expr globalVars formalParms,
+      assignable = assignable behavior,
+      vars = vars behavior,
+      hasSideEffect = hasSideEffect behavior,
+      ensures = let
+        newList = omitWrongVars_expr globalVars formalParms <$> ensures behavior in
+        [fromJust maybe_expr | maybe_expr <- newList, isJust maybe_expr]
+    }
+    ExceptionalBehavior{} -> ExceptionalBehavior {
+      behaviorScopeRange = behaviorScopeRange behavior,
+      requires = requires behavior >>= omitWrongVars_expr globalVars formalParms,
+      signals = signals behavior,
+      assignable = assignable behavior,
+      vars = vars behavior,
+      hasSideEffect = hasSideEffect behavior,
+      ensures = let
+        newList = omitWrongVars_expr globalVars formalParms <$> ensures behavior in
+        [fromJust maybe_expr | maybe_expr <- newList, isJust maybe_expr]
+    }
+
+omitWrongVars_expr :: [String] -> [String] -> Expr -> Maybe Expr
+omitWrongVars_expr globalVars formalParms expr = let
+  loc = "JML.Internal.Internal.omitWrongVars_expr"
+  allVars = globalVars ++ formalParms
+  logContents = [
+    ("globalVars",show globalVars),
+    ("formalParms",show formalParms),
+    ("expr",show expr)] in
   case expr of
-    _ -> error $ constructErrorMsg loc "TODO" logContents
+    JMLBin expr1 op expr2 -> let
+      f ex
+        | isAtomic ex = case getVarName ex of
+            Nothing -> Just ex
+            Just varName
+              | varName `elem` allVars -> Just ex
+              | otherwise -> Nothing
+        | otherwise = omitWrongVars_expr globalVars formalParms ex
+      maybe_newExpr1 = f expr1
+      maybe_newExpr2 = f expr2 in
+      case (f expr1,f expr2) of
+        (Nothing,Nothing) -> Nothing
+        (Just newExpr1,Just newExpr2) -> Just $ JMLBin newExpr1 op newExpr2
+        (Just newExpr1,Nothing) -> Just newExpr1
+        (Nothing,Just newExpr2) -> Just newExpr2
+    JMLResult exprr -> omitWrongVars_expr globalVars formalParms exprr >>= \newExpr ->
+      Just $ JMLResult newExpr
+    JMLOld exprr -> omitWrongVars_expr globalVars formalParms exprr >>= \newExpr ->
+      Just $ JMLOld newExpr
+    -- JMLArrayIndexAccess (Array_Type Int_Type) "arr" (["pos"],JMLVar Int_Type "pos")
+    JMLArrayIndexAccess _ arrName (indexNames,_) -> let
+      err errMsg = error $ constructErrorMsg loc errMsg $ logContents
+          ++ [("arrName",arrName),("indexNames",show indexNames)] in if
+      | all (`elem` allVars) (arrName : indexNames) -> Just expr
+      | arrName `elem` allVars -> err "TODO1"
+      | all (`elem` allVars) indexNames -> Nothing
+      | otherwise -> err "TODO2"
+    _ -> error $ constructErrorMsg loc "TODO3" logContents
+  where
+  isAtomic :: Expr -> Bool
+  isAtomic expr = let
+    loc = "JML.Internal.Internal.omitWrongVars_expr.isAtomic"
+    logContents = [("expr",show expr)] in
+    case expr of
+      JMLBin _ _ _ -> False
+      JMLVar _ _ -> True
+      JMLObjAcc _ -> True
+      JMLInt _ -> True
+      JMLDouble _ -> True
+      JMLNum _ -> True
+      JMLBool _ -> True
+      JMLString _ -> True
+      JMLNull _ -> True
+      _ -> error $ constructErrorMsg loc "TODO" logContents
+  getVarName :: Expr -> Maybe String
+  getVarName expr = let
+    loc = "JML.Internal.Internal.omitWrongVars_expr.getVarName"
+    logContents = [("expr",show expr)] in
+    case expr of
+      JMLInt _ -> Nothing
+      JMLDouble _ -> Nothing
+      JMLNum _ -> Nothing
+      JMLBool _ -> Nothing
+      JMLString _ -> Nothing
+      JMLNull _ -> Nothing
+      JMLObjAcc [arrName,"length"] -> Just arrName
+      JMLVar _ varName -> Just varName
+      _ -> error $ constructErrorMsg loc "TODO" logContents
 
 -- Bin (Var "i") Gt (Int 10)
 negate :: Expr -> Expr
@@ -382,6 +475,19 @@ symBinOpToOp symBinOp = case symBinOp of
   SYT.Or  -> Or
   SYT.And  -> And
   _ -> error $ printf "JML.Internal.symBinOpToOp: TODO: %s" (show symBinOp)
+
+isBoolOp :: Op -> Bool
+isBoolOp = \case
+  Gt -> True
+  Ge -> True
+  Lt -> True
+  Le -> True
+  Eq -> True
+  Neq -> True
+  And -> True
+  NonFlattableAnd -> True
+  Or -> True
+  _ -> False
 
 hasReturn :: [ExecutionResult] -> Bool
 hasReturn ers = case flip find ers (\case
@@ -1381,8 +1487,16 @@ Implication (JMLBin (JMLInt 0) Lt (JMLVar Int_Type "n"))
         len = length newBehaviors
     forM_ (zip [1::Int ..] newBehaviors) $ \(counter,newBehavior) -> do
       tellNextLog $ Log.Behavior (loc ++ " <<new stacked behavior before it's added to state>>") (show newBehavior) (ppBehavior newBehavior)
+      newBehavior2 <- do
+        globals <- globalVars <$> get
+        formals <- formalParms <$> get
+        let newBehavior2 = omitWrongVars_behavior globals formals newBehavior
+        constructLog loc "filtering vars: keep global vars and formal parms and delete all else" [
+          ("behavior before filtering",show newBehavior),
+          ("behavior after filtering",show newBehavior2)]
+        return newBehavior2
       incrementLogDepth
-      flip censor (addBehaviorToState newBehavior)
+      flip censor (addBehaviorToState newBehavior2)
         (map $ \(Log.Log str logTag) ->
            Log.Log str
            $ flip Log.Nested logTag
@@ -1390,16 +1504,6 @@ Implication (JMLBin (JMLInt 0) Lt (JMLVar Int_Type "n"))
       decrementLogDepth
       tellingReportTheState loc
       return ()
-    {-tellingReportTheState loc
-    stack <- jmlStack <$> get
-    case stack of
-      [Requires (Nothing,Just (JMLBin (JMLVar (Array_Type Int_Type) "arr") Neq (JMLNull (Array_Type Int_Type)))) [Assignable []]] -> return ()
-      _ -> get >>= \s -> (throwError $ constructErrorMsg loc "MEOWMEOW" [
-        ("allRequires",show allRequires),
-        ("noRequireBehavior",show noRequireBehavior),
-        ("newBehaviors",show newBehaviors),
-        ("s",show s),
-        ("stack",show stack)])-}
   -- adding the behavior
   addBehaviorToState :: Behavior -> JMLMonad Behavior
   addBehaviorToState newBehavior = do
