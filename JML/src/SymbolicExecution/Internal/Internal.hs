@@ -18,7 +18,7 @@ import Prelude hiding (negate)
 import Data.List (nub,find,foldl',intercalate,(\\),groupBy,sortOn)
 import Control.Monad (forM_, foldM_)
 import Data.Functor (($>))
-import Data.Maybe (catMaybes,isNothing)
+import Data.Maybe (catMaybes,isNothing,fromJust)
 
 ------------------------------
 ------------------------------
@@ -461,10 +461,24 @@ toSymExpr theType expr = let
   _ -> fun_error 4
 
 getReturnSymExpr :: SymStateEnv -> Maybe SymExpr
-getReturnSymExpr = Map.lookup Return
+getReturnSymExpr env = let
+  loc = "SymbolicExecution.Internal.Internal.getReturnSymExpr"
+  filtering = Map.filterWithKey f env
+  f = \case
+    Return _ -> const True
+    _        -> const False
+  in case Map.size filtering of
+       1 -> case Map.toList filtering of
+         [(_,x)] -> Just x 
+       0 -> Nothing
+       _ -> error $ constructErrorMsg loc "TODO" [
+         ("env",show env),
+         ("filtering",show filtering)]
 
 hasReturn :: SymStateEnv -> Bool
-hasReturn = Map.member Return
+hasReturn env = Map.foldrWithKey (\k _ acc -> acc || case k of
+  Return _ -> True
+  _        -> False) False env
 
 is_ER_Return :: ExecutionResult -> Bool
 is_ER_Return = \case
@@ -520,6 +534,42 @@ hasBreak_ers = any $ \case
   ER_IfExpr _ _ (_,ifErs) (_,elseErs) -> hasBreak_ers $ ifErs ++ elseErs
   _ -> False
 
+-- receives the coordinates of a node, and returns the scope it resides in.
+getNodeCoorScopeEnv :: CFGT.Node_Coor -> Maybe [Int] -> SymStateEnv -> SymStateEnv
+getNodeCoorScopeEnv nodeCoor maybeEdge env = let
+  loc = "SymbolicExecution.Internal.Internal.getNodeCoorScopeEnv"
+  logContents = [
+    ("nodeCoor",show nodeCoor),
+    ("maybeEdge",show maybeEdge),
+    ("env",show env)]
+  scopeStart = CFGT.branchStart $ CFGT.varFrame nodeCoor
+  scopeEnd   = CFGT.branchEnd $ CFGT.varFrame nodeCoor in if
+  | scopeStart == 0 -> env
+  | otherwise -> let
+      filtering = Map.filterWithKey f env
+      f = \case
+        ScopeRange sr@CFGT.SR{} ->
+          const $ CFGT.branchStart sr == scopeStart
+        _ -> const False in if
+      | Map.size filtering == 1 -> let
+          [(_,symExpr)] = Map.toList filtering in
+          studySymExpr symExpr
+      | otherwise -> error $ constructErrorMsg loc "TODO2" $ logContents
+          ++ [("filtering",show filtering)]
+  where
+  studySymExpr :: SymExpr -> SymStateEnv
+  studySymExpr symExpr = let
+    loc = "SymbolicExecution.Internal.Internal.getNodeCoorScopeEnv.studySymExpr"
+    logContents = [("symExpr",show symExpr)] in case symExpr of
+    SIte _ ifEnv maybeElseEnv -> case maybeEdge of
+      Nothing -> error $ constructErrorMsg loc "won't happen" logContents
+      Just [_] -> ifEnv
+      Just [ifStart,elseStart]
+        | CFGT.varDeclAt nodeCoor `elem` [ifStart .. elseStart-1] -> ifEnv
+        | otherwise -> fromJust maybeElseEnv
+    _ -> error $ constructErrorMsg loc "TODO" logContents
+    
+
 conjunctConditions :: [SymExpr] -> SymExpr
 conjunctConditions conds = let
   loc = "SymbolicExecution.Internal.Internal.conjunctConditions"
@@ -563,7 +613,7 @@ normalizeConditions conds = let
 modifyVoidMethod :: SymStateEnv -> SymStateEnv
 modifyVoidMethod sy
   | Map.size sy == 1 = case Map.lookup MethodHandle sy of
-      Just (SMethodHandle Void _) -> Map.insert Return SymReturnVoid sy
+      Just (SMethodHandle Void _) -> Map.insert (Return Nothing) SymReturnVoid sy
       Nothing -> error $ "TODO1: SymbolicExecution.Internal.Internal.whenVoidMethod:\n  " ++ show sy
   | Map.null sy = error $ "TODO2: SymbolicExecution.Internal.Internal.whenVoidMethod"
   | otherwise = sy
@@ -723,7 +773,7 @@ getReturns_StateEnv :: SymStateEnv -> SymStateEnv
 getReturns_StateEnv env = let
   loc = "SymbolicExecution.Internal.Internal.getReturns_StateEnv"
   in flip Map.filterWithKey env $ \case
-    Return -> const True
+    Return _ -> const True
     _ -> \case
       SIte _ ifEnv maybe_elseEnv -> let
         if_rec = getReturns_StateEnv ifEnv

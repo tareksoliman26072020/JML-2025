@@ -22,7 +22,7 @@ import Data.Maybe (isJust,catMaybes,fromJust,mapMaybe)
 import Data.Either (isRight)
 
 import qualified CFG.Types as CFGT (CFG, ScopeRange(..), ScopeRange(SR), Node_Coor(..))
-import qualified CFG.Internal as CFG.Internal (isNodeCoorInsideIf)
+import qualified CFG.Internal as CFG.Internal (isNodeCoorInsideIf, getEdge)
 
 import qualified SymbolicExecution.Types as SYT
 import qualified SymbolicExecution.Internal.Internal as SY.Internal
@@ -491,9 +491,9 @@ isBoolOp = \case
 
 hasReturn :: [ExecutionResult] -> Bool
 hasReturn ers = case flip find ers (\case
-  ER_ReturnException _ -> True
-  ER_Return _ _ -> True
-  ER_ReturnVoid -> True
+  ER_ReturnException _ _ -> True
+  ER_Return _ _ _ -> True
+  ER_ReturnVoid _ -> True
   _ -> False) of
   Just _ -> True
   Nothing -> False
@@ -815,6 +815,11 @@ getSymbolicExecution = (\m methodName ->
   let (_,x,_) = m Map.! methodName in x) <$>
   ask <*> ((name . method) <$> get)
 
+getCFG :: JMLMonad CFGT.CFG
+getCFG = (\m methodName ->
+  let (x,_,_) = m Map.! methodName in x) <$>
+  ask <*> ((name . method) <$> get)
+
 getExecutionResults :: JMLMonad [SYT.ExecutionResult]
 getExecutionResults = (\m methodName ->
   let (_,_,x) = m Map.! methodName in x) <$>
@@ -908,14 +913,14 @@ addBehavior sy er = do
   let loc = "JML.Internal.Internal.addBehavior"
   tellNextLog $ Log.Location loc (show er)
   case er of
-    ER_ReturnException _ -> recordExecutionResult er *> addBehaviorViaReturn er
+    ER_ReturnException _ _ -> recordExecutionResult er *> addBehaviorViaReturn er
     ER_Void -> recordExecutionResult er *> logSkipping loc
-    ER_ReturnVoid -> recordExecutionResult er *> addBehaviorViaReturn er
+    ER_ReturnVoid _ -> recordExecutionResult er *> addBehaviorViaReturn er
     ER_LoopConditions _ _ -> recordExecutionResult er *> logSkipping loc
     ER_Actions _ -> recordExecutionResult er *> do
       incrementLogEnumeration
       incrementLogDepth *> addToDefaultClause HasSideEffect <* decrementLogDepth
-    ER_Return _ _ -> recordExecutionResult er *> addBehaviorViaReturn er
+    ER_Return _ _ _ -> recordExecutionResult er *> addBehaviorViaReturn er
     --
     ER_VarName_Global_Reassigned vn symExpr mSR -> recordExecutionResult er *> do
       let innerLoc = printf "%s ==> ER_VarName_Global_Reassigned" loc
@@ -1396,25 +1401,57 @@ addBehavior sy er = do
     -- `symExec` is used to figure out the type of the array
     -- that is accessed
     (theJMLResult,maybeArrAccessed) <- case er of
-      ER_Return symExpr earlyReturnInvariantTemplates -> do
+      ER_Return (Just nodeCoor) symExpr earlyReturnInvariantTemplates -> do
         jmlState <- get
         symExec <- getSymbolicExecution
         let expr = symExprToExpr jmlState symExpr
         localVars <- localVars <$> get
-        m <- method <$> get
-        ers <- getExecutionResults
-        let -- a postcondition is not allowed to mention local variables
-            -- because they are not defined in specification cases
-            substituteLocalVars :: [Expr] = case expr of
-              --_ -> [JMLResult expr]
-              _ ->
-                error $ constructErrorMsg (loc ++ ".substituteLocalVars") "TODO1" [
-                  ("er",show er),
-                  ("localVars",show localVars),
-                  ("m",show m),
-                  ("ers",show ers),
-                  ("symExpr",show symExpr),
-                  ("expr",show expr)]
+        -- a postcondition is not allowed to mention local variables
+        -- because they are not defined in specification cases
+        substituteLocalVars :: [Expr] <- do
+          symExec :: SYT.SymbolicExecution <- getSymbolicExecution
+          cfg :: CFGT.CFG <- getCFG
+          let substituteLocalVars :: [Expr] = case expr of
+                JMLVarUnknown _ _ varName outdatedExpr -> let
+                  relevantScope = SY.Internal.getNodeCoorScopeEnv nodeCoor
+                    (CFG.Internal.getEdge cfg (CFGT.branchStart $ CFGT.varFrame nodeCoor))
+                    symExec
+                  varNameExpr = case Map.lookup (SYT.VarName varName) relevantScope of
+                    Nothing -> error $ constructErrorMsg (loc ++ ".substituteLocalVars") "won't happen" []
+                    Just val -> symExprToExpr jmlState val
+                  extractExprFromOutdatedExpr = \case
+                    JMLOld ex -> extractExprFromOutdatedExpr ex
+                    ex        -> ex
+                  res = case varNameExpr of
+                    JMLArray _ _ elements -> [res
+                      | (pos,element) <- zip [0::Int ..] elements
+                      , let indexName = case extractExprFromOutdatedExpr outdatedExpr of
+                              JMLArrayIndexAccess _ _ ([indexName],_) -> indexName
+                              _ -> error $ constructErrorMsg (loc ++ ".substituteLocalVars") "TODO1"
+                                     [("outdatedExpr",show outdatedExpr),
+                                      ("normalized",show $ extractExprFromOutdatedExpr outdatedExpr)]
+                      , let res =
+                              JMLVar Int_Type indexName `JMLEquals` JMLInt pos
+                                `JMLImplies`
+                                  JMLResult element
+                      ]
+                  in res{-
+                  error $ constructErrorMsg (loc ++ ".substituteLocalVars") "TODO2" [
+                    ("er",show er),
+                    ("symExpr",show symExpr),
+                    ("expr",show expr),
+                    ("nodeCoor",show nodeCoor),
+                    ("relevantScope",show relevantScope),
+                    ("varNameExpr",show varNameExpr),
+                    ("extractExprFromOutdatedExpr",show extractExprFromOutdatedExpr)]-}
+                _ -> [JMLResult expr]{-
+                _ ->
+                  error $ constructErrorMsg (loc ++ ".substituteLocalVars") "TODO2" [
+                    ("er",show er),
+                    ("symExpr",show symExpr),
+                    ("expr",show expr),
+                    ("nodeCoor",show nodeCoor)]-}
+          return substituteLocalVars
         let inferJMLResult2 = case expr of
               -- an unknown value may be known with help of implications
               -- so far, implications are the child of `ER_LoopSummary`
@@ -1476,10 +1513,10 @@ Implication (JMLBin (JMLInt 0) Lt (JMLVar Int_Type "n"))
                    (firstExpr : rest) -> foldl'
                      (\l r -> combinePreconditions l (Just r))
                      (Just firstExpr) rest
-      ER_ReturnVoid -> return $ (,) [JMLResult JMLVoid] Nothing
-      ER_ReturnException exceptionName -> return $ (,) [] Nothing
+      ER_ReturnVoid _ -> return $ (,) [JMLResult JMLVoid] Nothing
+      ER_ReturnException _ exceptionName -> return $ (,) [] Nothing
     let noRequireBehavior = case er of
-          ER_Return symExpr _ -> NormalBehavior {
+          ER_Return _ symExpr _ -> NormalBehavior {
             behaviorScopeRange = Nothing,
             requires = Nothing,--maybeArrAccessed,
             assignable = [],
@@ -1487,7 +1524,7 @@ Implication (JMLBin (JMLInt 0) Lt (JMLVar Int_Type "n"))
             hasSideEffect = False,
             ensures = theJMLResult
           }
-          ER_ReturnVoid -> NormalBehavior {
+          ER_ReturnVoid _ -> NormalBehavior {
             behaviorScopeRange = Nothing,
             requires = Nothing,
             assignable = [],
@@ -1495,7 +1532,7 @@ Implication (JMLBin (JMLInt 0) Lt (JMLVar Int_Type "n"))
             hasSideEffect = False,
             ensures = theJMLResult
           }
-          ER_ReturnException exceptionName -> ExceptionalBehavior {
+          ER_ReturnException _ exceptionName -> ExceptionalBehavior {
             behaviorScopeRange = Nothing,
             requires = Nothing,
             signals = exceptionName,

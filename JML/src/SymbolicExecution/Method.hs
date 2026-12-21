@@ -117,7 +117,7 @@ instance CFGVisitor MethodProcessor where
                 $ Log.ModifyState (printf "%s ==> returning void" loc)
                                   ("Return","SymReturnVoid")
               modify $ \symState -> SymState {
-                env = Map.insert Return SymReturnVoid (env symState),
+                env = Map.insert (Return $ Just nodeCoor) SymReturnVoid (env symState),
                 executionResults = executionResults symState ++ [toReturn],
                 logHeader = logHeader symState
               }
@@ -170,7 +170,7 @@ instance CFGVisitor MethodProcessor where
                      ("newSymExpr",show newSymExpr),
                      ("new_er",show new_er)]
                 modify $ \symState -> SymState {
-                  env = Map.insert Return newSymExpr (env symState),
+                  env = Map.insert (Return $ Just nodeCoor) newSymExpr (env symState),
                   executionResults = init (executionResults symState) ++ [ER_Summary nodeCoor new_er],
                   logHeader = logHeader symState
                 }
@@ -775,7 +775,7 @@ visitStmt nodeCoor (AST.ReturnStmt (Just expr)) = do
         Nothing -> error $ constructErrorMsg loc "TODO" [("er",show er)]
   modify $ \symState ->
     SymState {
-      env = Map.insert Return symExpr (env symState),
+      env = Map.insert (Return $ Just nodeCoor) symExpr (env symState),
       executionResults = executionResults symState ++ [toReturn],
       logHeader = logHeader symState
     }

@@ -69,21 +69,21 @@ instance SymbolicExecutionVisitor MethodProcessor where
       let toReturn = ER_VarBindings varBindings
       tellingThenReturning loc toReturn
     -----------------------------
-    (SYT.Return,SYT.SymReturnVoid) -> do
+    (SYT.Return nodeCoor,SYT.SymReturnVoid) -> do
       let loc = globalLoc ++ ".visitSymExpr.Return Void"
       tellNextLog
         $ Log.Skip loc (show tu) "return nothing because the method is of void"
       tellNextLog $ Log.Location loc (show tu)
-      let toReturn = ER_ReturnVoid
+      let toReturn = ER_ReturnVoid nodeCoor
       tellingThenReturning loc toReturn
     -----------------------------
-    (SYT.Return,SYT.SException exceptionType exceptionName exceptionMessage) -> do
+    (SYT.Return nodeCoor,SYT.SException exceptionType exceptionName exceptionMessage) -> do
       let loc = globalLoc ++ ".visitSymExpr.Return Exception"
       tellNextLog $ Log.Location loc (show tu)
-      let toReturn = ER_ReturnException exceptionName
+      let toReturn = ER_ReturnException nodeCoor exceptionName
       tellingThenReturning loc toReturn
     -----------------------------
-    (SYT.Return,symExpr) -> do
+    (SYT.Return nodeCoor,symExpr) -> do
       let loc = globalLoc ++ ".visitSymExpr.Return " ++ show symExpr
       tellNextLog $ Log.Location loc (show tu)
       earlyReturnInvariantTemplates <- do
@@ -93,7 +93,7 @@ instance SymbolicExecutionVisitor MethodProcessor where
               , let res = [al
                       | al@(Maintaining (SearchExclusionTemplate _ _)) <- loopInvariantTemplates]
               ]
-      let toReturn = ER_Return symExpr earlyReturnInvariantTemplates
+      let toReturn = ER_Return nodeCoor symExpr earlyReturnInvariantTemplates
       tellingThenReturning loc toReturn
     -----------------------------
     -- a global variable `vn` has been re-assigned

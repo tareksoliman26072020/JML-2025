@@ -167,11 +167,11 @@ data ExecutionResult =
   | ER_VarName_Global_Reassigned String SYT.SymbolicExecutionValue (Maybe (CFGT.ScopeRange,Expr))
   | ER_VarName String SYT.SymbolicExecutionValue (Maybe (CFGT.ScopeRange,Expr))
   | ER_VarName_Unassigned String SYT.SymbolicExecutionValue (Maybe (CFGT.ScopeRange,Expr))
-  | ER_ReturnException String
-  | ER_Return SYT.SymbolicExecutionValue
+  | ER_ReturnException (Maybe CFGT.Node_Coor) String
+  | ER_Return (Maybe CFGT.Node_Coor) SYT.SymbolicExecutionValue
               [[LoopInvariantTemplate]] -- each inner list represents a previous loop
                                         -- which has an early return
-  | ER_ReturnVoid
+  | ER_ReturnVoid (Maybe CFGT.Node_Coor)
   | ER_Actions Expr
   | ER_IfThenElse (Maybe String,CFGT.ScopeRange)
            (Expr,JMLState,[ExecutionResult]) (Maybe (Expr,JMLState,[ExecutionResult]))
