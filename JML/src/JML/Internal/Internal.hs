@@ -153,8 +153,8 @@ constructLogMsg loc tag contents = printf
 
 constructErrorMsg = constructLogMsg
 
-cfg_se_2_map :: [(CFGT.CFG,SYT.SymbolicExecution)] -> Map.Map String (CFGT.CFG,SYT.SymbolicExecution)
-cfg_se_2_map = Map.fromList . map (\(cfg,se) -> (SY.Internal.getFunName se,(cfg,se)))
+cfg_se_2_map :: [(CFGT.CFG,SYT.SymbolicExecution,[SYT.ExecutionResult])] -> Map.Map String (CFGT.CFG,SYT.SymbolicExecution,[SYT.ExecutionResult])
+cfg_se_2_map = Map.fromList . map (\(cfg,se,ers) -> (SY.Internal.getFunName se,(cfg,se,ers)))
 
 se_2_map :: [SYT.SymbolicExecution] -> Map.Map String SYT.SymbolicExecution
 se_2_map = Map.fromList . map (\se -> (SY.Internal.getFunName se,se))
@@ -811,11 +811,18 @@ emptyNormalBehavior = NormalBehavior {
 }
 
 getSymbolicExecution :: JMLMonad SYT.SymbolicExecution
-getSymbolicExecution = (\m methodName -> snd $ m Map.! methodName) <$>
+getSymbolicExecution = (\m methodName ->
+  let (_,x,_) = m Map.! methodName in x) <$>
+  ask <*> ((name . method) <$> get)
+
+getExecutionResults :: JMLMonad [SYT.ExecutionResult]
+getExecutionResults = (\m methodName ->
+  let (_,_,x) = m Map.! methodName in x) <$>
   ask <*> ((name . method) <$> get)
 
 get_cfg_se :: JMLMonad (CFGT.CFG,SYT.SymbolicExecution)
-get_cfg_se = (Map.!) <$>
+get_cfg_se = (\m methodName ->
+  let (x,y,_) = m Map.! methodName in (x,y)) <$>
   ask <*> ((name . method) <$> get)
 
 -- creates a pre condition such as `requires <arrName> != null`
@@ -1321,14 +1328,8 @@ addBehavior sy er = do
                 if | hasElseBody -> inheritClausesFromInnerState originalStack (jmlStack elseJMLState)
                        (scopeRange,Just elseRequires) "inheriting clauses from elseJMLState"
                    | otherwise -> do
-                       --jmlStack1 <- jmlStack <$> get
                        inheritClausesFromInnerState originalStack []
                          (scopeRange,Just $ negate ifRequires) "no clauses to inherit (2)"
-                       {-jmlStack2 <- jmlStack <$> get
-                       throwError $ constructErrorMsg loc "MEOW7" [
-                         ("jmlStack1",show jmlStack1),("jmlStack2",show jmlStack2)]-}
-                       {-get >>= \s -> (throwError $ constructErrorMsg loc "MEOW7" [
-                         ("s",show s)])-}
             -- if body returns nothing, else body returns
             | elseBodyHasReturn -> do
                 inheritClausesFromInnerState originalStack (jmlStack ifJMLState) (scopeRange,Just ifRequires) "inheriting clauses from ifJMLState"
@@ -1401,17 +1402,19 @@ addBehavior sy er = do
         let expr = symExprToExpr jmlState symExpr
         localVars <- localVars <$> get
         m <- method <$> get
+        ers <- getExecutionResults
         let -- a postcondition is not allowed to mention local variables
             -- because they are not defined in specification cases
             substituteLocalVars :: [Expr] = case expr of
-              _ -> [JMLResult expr]{-
+              --_ -> [JMLResult expr]
               _ ->
                 error $ constructErrorMsg (loc ++ ".substituteLocalVars") "TODO1" [
                   ("er",show er),
                   ("localVars",show localVars),
                   ("m",show m),
+                  ("ers",show ers),
                   ("symExpr",show symExpr),
-                  ("expr",show expr)]-}
+                  ("expr",show expr)]
         let inferJMLResult2 = case expr of
               -- an unknown value may be known with help of implications
               -- so far, implications are the child of `ER_LoopSummary`
@@ -1486,7 +1489,7 @@ Implication (JMLBin (JMLInt 0) Lt (JMLVar Int_Type "n"))
           }
           ER_ReturnVoid -> NormalBehavior {
             behaviorScopeRange = Nothing,
-            requires = Nothing,--maybeArrAccessed,MEOW5
+            requires = Nothing,
             assignable = [],
             vars = [],
             hasSideEffect = False,
@@ -1736,12 +1739,7 @@ Implication (JMLBin (JMLInt 0) Lt (JMLVar Int_Type "n"))
             [cond] -> Just cond
             [oldCond,newCond] -> let
               nubbed2 = nubPreConditions $ fromJust combined2
-              combined2 = combinePreconditions (Just oldCond) (Just newCond){- in
-              error $ constructErrorMsg loc "MEOW8" [
-                ("oldCond",show oldCond),
-                ("newCond",show newCond),
-                ("combined2",show combined2),
-                ("nubbed2",show nubbed2)]-}
+              combined2 = combinePreconditions (Just oldCond) (Just newCond)
               in combined2 in do
           incrementLogEnumeration
           incrementLogDepth
@@ -2226,7 +2224,7 @@ type JMLMonad =
   ExceptT String (ReaderT (Map.Map String SYT.SymbolicExecution)
                           (WriterT [Log.Log] (State JMLState)))
  -}
-runMonad :: Map.Map String (CFGT.CFG,SYT.SymbolicExecution) -> String -> JMLMonad a -> (Either String a,[Log.Log],JMLState)
+runMonad :: Map.Map String (CFGT.CFG,SYT.SymbolicExecution,[SYT.ExecutionResult]) -> String -> JMLMonad a -> (Either String a,[Log.Log],JMLState)
 runMonad sys funName runner = let
   initialJMLState :: JMLState
   initialJMLState = JMLState {

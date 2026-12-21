@@ -334,6 +334,6 @@ inferDecreasesTemplates loopSummary = do
 -----------
 -----------
 
-run_inferLoopInvariantTemplates :: Map.Map String (CFGT.CFG,SYT.SymbolicExecution) -> String -> JMLMonad [LoopInvariantTemplate] -> (Either String [LoopInvariantTemplate],[Log.Log],JMLState)
+run_inferLoopInvariantTemplates :: Map.Map String (CFGT.CFG,SYT.SymbolicExecution,[SYT.ExecutionResult]) -> String -> JMLMonad [LoopInvariantTemplate] -> (Either String [LoopInvariantTemplate],[Log.Log],JMLState)
 run_inferLoopInvariantTemplates = runMonad
   

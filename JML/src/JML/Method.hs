@@ -11,6 +11,7 @@ import qualified JML.Logs.Log as Log
 import JML.PrettyPrint (ppBehavior, ppBehaviors)
 import qualified SymbolicExecution.Types as SYT (
   SymStateKey(..), SymExpr(..), LoopSummary(loopExitViaReturnFacts),
+  SymbolicExecutionState, ExecutionResult,
   SymbolicExecution, SymbolicExecutionKey, SymbolicExecutionValue)
 import qualified SymbolicExecution.Internal.Internal as SY (
   getFunName, isGlobalVariable2, hasReturn, isLocalVar, hasFormalParameter,
@@ -280,10 +281,11 @@ visitSymExpr_SIte tu@(key,value@(SYT.SIte cond ifBody maybeElseBody)) = do
 -----------------------------
 -----------------------------
 
-runSE :: Map.Map String (CFGT.CFG,SYT.SymbolicExecution) -> {-SYT.SymbolicExecutionState-}SYT.SymbolicExecution -> (Either String [ExecutionResult],[Log.Log],JMLState)
+runSE :: Map.Map String (CFGT.CFG,SYT.SymbolicExecution,[SYT.ExecutionResult])
+  -> SYT.SymbolicExecution
+  -> (Either String [ExecutionResult],[Log.Log],JMLState)
 runSE sys sy =
   let loc = globalLoc ++ ".runSE"
-      --sy = SYT.env symState
       runner :: JMLMonad [ExecutionResult]
       runner = do
       --visited :: Map.Map SYT.SymbolicExecutionValue ExecutionResult
@@ -328,7 +330,7 @@ runSE sys sy =
         executionResults = []
       }
 
-      run_e :: ReaderT (Map.Map String (CFGT.CFG,SYT.SymbolicExecution)) (WriterT [Log.Log] (State JMLState)) (Either String [ExecutionResult])
+      run_e :: ReaderT (Map.Map String (CFGT.CFG,SYT.SymbolicExecution,[SYT.ExecutionResult])) (WriterT [Log.Log] (State JMLState)) (Either String [ExecutionResult])
       run_e = runExceptT runner
 
       run_r :: WriterT [Log.Log] (State JMLState) (Either String [ExecutionResult])

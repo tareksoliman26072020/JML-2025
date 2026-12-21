@@ -82,7 +82,7 @@ data Kind = If | While | For | Method
 data Node_Coor = Node_Coor
   { varDeclAt :: Int
   , varFrame  :: ScopeRange
-  } deriving (Eq,Show)
+  } deriving (Eq,Ord,Show)
 
 data ScopeRange = SR
   { branchStart :: Int

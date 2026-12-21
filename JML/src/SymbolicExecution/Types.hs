@@ -30,7 +30,7 @@ data SymStateKey = MethodHandle
                  | ScopeRange CFGT.ScopeRange | InheritedScopeRange String CFGT.ScopeRange
                  | LoopFailure
                  | LoopConditions CFGT.ScopeRange | Continue | Break
-                 | Exception | Actions | Return
+                 | Exception | Actions | Return-- CFGT.Node_Coor
                  deriving (Eq,Ord,Show)
 
 type SymStateEnv = Map.Map SymStateKey SymExpr

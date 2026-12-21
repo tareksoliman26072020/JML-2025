@@ -267,11 +267,11 @@ printJMLMethod0 fileName funName withLogs = do
                \2) %s"
                loc funName er-}
 
-      cfgs_ses :: [(CFGT.CFG,SYT.SymbolicExecution)]
+      cfgs_ses :: [(CFGT.CFG,SYT.SymbolicExecution,[SYT.ExecutionResult])]
       cfgs_ses = flip map cfgs $ \cfg ->
-        let (er,logs,_,s) = SYM.runCFG cfgs cfg Nothing Nothing
+        let (er,logs,ers,s) = SYM.runCFG cfgs cfg Nothing Nothing
         in case er of
-             "" -> (cfg,s)
+             "" -> (cfg,s,ers)
              _  -> error $ printf
                "Error2: %s\n\
                \1) funName: %s\n\n\
@@ -279,8 +279,8 @@ printJMLMethod0 fileName funName withLogs = do
                loc funName er
 
       se :: SYT.SymbolicExecution
-      se = case find (\(_,s) -> SY.Internal.getFunName s == funName) cfgs_ses of
-        Just (_,se) -> se
+      se = case find (\(_,s,_) -> SY.Internal.getFunName s == funName) cfgs_ses of
+        Just (_,se,_) -> se
         Nothing -> error $ printf
           "Error2: %s\n\
           \%s not found"
@@ -320,19 +320,19 @@ createTest3 fileName destinationFileName = do
   let parsed :: [AST.Method]
       parsed = fromRight undefined (parse parseDeclList "" unparsed)
             
-      cfgs_ses :: [(CFGT.CFG,SYT.SymbolicExecution)]
+      cfgs_ses :: [(CFGT.CFG,SYT.SymbolicExecution,[SYT.ExecutionResult])]
       cfgs_ses = do
         let cfgs = map CFG1.exec parsed
         cfg <- cfgs
-        let (_,_,_,s) = SYM.runCFG cfgs cfg Nothing Nothing
-        return (cfg,s)
+        let (_,_,ers,s) = SYM.runCFG cfgs cfg Nothing Nothing
+        return (cfg,s,ers)
 
       ses :: [SYT.SymbolicExecution]
-      ses = map snd cfgs_ses
+      ses = map (\(_,x,_) -> x) cfgs_ses
       
       res0 :: [(String,(CFGT.CFG,SYT.SymbolicExecution,[(SYT.LoopSummary,[(SYT.LoopPattern, [SYT.LoopSummaryTag])])],[JMLT.LoopInvariants],String))]
       res0 = [(methodName,(cfg,se,sy_li,loopsInvariants,pp))
-        | (cfg,se) <- cfgs_ses
+        | (cfg,se,ers) <- cfgs_ses
         , let SYT.SMethodHandle _ methodName = se Map.! SYT.MethodHandle
         , let sy_li = Map.foldl' folding_se [] se
         , let (_,_,jmlState) = JML.runSE (JML.Internal.cfg_se_2_map cfgs_ses) se

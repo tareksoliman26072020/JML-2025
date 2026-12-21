@@ -7,7 +7,7 @@ import Methods.JavaMethod (javaMethodInputs)
 import Parser.ParseStmt (parseExtDecl)
 
 import qualified CFG.Types as CFGT (CFG)
-import qualified SymbolicExecution.Types as SYT (SymbolicExecution, SymbolicExecutionValue, SymExpr(..), SymbolicExecutionKey, SymStateKey(..))
+import qualified SymbolicExecution.Types as SYT (SymbolicExecution, SymbolicExecutionValue, SymExpr(..), SymbolicExecutionKey, SymStateKey(..), ExecutionResult)
 import qualified JML.Types as JMLT
 import qualified Data.Map as Map
 
@@ -32,10 +32,10 @@ getSymbolicExecutions = flip map getCFGs $ \(methodName,groupNumber,cfg) -> let
     (_,_,_,symbolicExecution) = runCFG cfgs cfg Nothing Nothing
     in (methodName,groupNumber,symbolicExecution)
 
-get_CFGs_SymbolicExecutions :: [(CFGT.CFG,SYT.SymbolicExecution)]
+get_CFGs_SymbolicExecutions :: [(CFGT.CFG,SYT.SymbolicExecution,[SYT.ExecutionResult])]
 get_CFGs_SymbolicExecutions = flip map getCFGs $ \(methodName,groupNumber,cfg) -> let
-    (_,_,_,symbolicExecution) = runCFG cfgs cfg Nothing Nothing
-    in (cfg,symbolicExecution)
+    (_,_,ers,symbolicExecution) = runCFG cfgs cfg Nothing Nothing
+    in (cfg,symbolicExecution,ers)
 
 getSLoops :: [(String,Int,[SYT.SymbolicExecutionValue])]
 getSLoops = do
@@ -52,5 +52,5 @@ getSLoops = do
 symbolicExecutions :: Map.Map String SYT.SymbolicExecution
 symbolicExecutions = se_2_map $ map thrd getSymbolicExecutions
 
-cfgs_ses :: Map.Map String (CFGT.CFG,SYT.SymbolicExecution)
+cfgs_ses :: Map.Map String (CFGT.CFG,SYT.SymbolicExecution,[SYT.ExecutionResult])
 cfgs_ses = cfg_se_2_map get_CFGs_SymbolicExecutions
