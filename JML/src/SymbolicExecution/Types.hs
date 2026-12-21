@@ -35,6 +35,7 @@ data SymStateKey = MethodHandle
 
 type SymStateEnv = Map.Map SymStateKey SymExpr
 type SymbolicExecution = SymStateEnv
+type SymbolicExecutionState = SymState
 type SymbolicExecutionKey = SymStateKey
 type SymbolicExecutionValue = SymExpr
 

@@ -189,7 +189,6 @@ symExprToExpr jmlState symExpr =
          | otherwise -> res
        SYT.SymArray mElemType mArrSize symExprs ->
          JMLArray (toJMLType <$> mElemType) (symExprToExpr jmlState <$> mArrSize) (map (symExprToExpr jmlState) symExprs)
-
        SYT.SymNum num -> JMLNum num
        SYT.SBin symExpr1 op symExpr2 ->
          JMLBin (symExprToExpr jmlState symExpr1)
@@ -197,6 +196,7 @@ symExprToExpr jmlState symExpr =
                 (symExprToExpr jmlState symExpr2)
        SYT.SymString str -> JMLString str
        SYT.SActions symExprs -> JMLActions $ map (symExprToExpr jmlState) symExprs
+       --SymUnknown ("",SArrayIndexAccess (Array Int) "arr" (["pos"],SymVar Int "pos" [])) [([(If,SR {branchStart = 1, branchEnd = 8}),(If,SR {branchStart = 4, branchEnd = 6})],5)]
        SYT.SymUnknown (vn,symExpr) symReasons -> let
          scopeRanges :: [CFGT.ScopeRange]
          scopeRanges = concatMap SY.Internal.getScopeRangesFromSymReason symReasons
@@ -833,16 +833,20 @@ createExpr_arr_not_null2 :: (JMLType,String) -> Expr
 createExpr_arr_not_null2 (arrType,arrName) = JMLBin
   (JMLVar arrType arrName) Neq (JMLNull arrType)
 
-createExpr_arrIndex_within_range :: (String,[String],Expr) -> Expr
-createExpr_arrIndex_within_range (arrName,indexNames,index) =
+createExpr_arrIndex_within_range :: [String] -> (String,[String],Expr) -> Maybe Expr
+createExpr_arrIndex_within_range locals (arrName,indexNames,index) =
   let indexJMLVar = JMLBin (JMLInt 0) Le . JMLVar Int_Type
       --left = JMLBin (JMLInt 0) Le index
-      left = foldl' (\case
+      maybe_left = foldl' (\case
         Nothing -> Just . indexJMLVar
         Just acc -> \indexName -> Just $
           JMLBin acc NonFlattableAnd (indexJMLVar indexName)) Nothing indexNames
       right = JMLBin index Lt (JMLObjAcc [arrName,"length"])
-  in JMLBin (fromJust left) NonFlattableAnd right 
+  in if arrName `elem` locals
+       then maybe_left
+       else Just $ case maybe_left of
+              Nothing   -> right
+              Just left -> JMLBin left NonFlattableAnd right 
 
 -- This functions gets passed an array name `arrName`
 --     and a jml-expression.
@@ -1016,19 +1020,19 @@ addBehavior sy er = do
               (\l (symType2,arrName2) -> combinePreconditions
                 l (Just $ createExpr_arr_not_null2 (toJMLType symType2,arrName2)))
               (Just $ createExpr_arr_not_null2 (toJMLType symType1,arrName1)) rest
-      let requires_access_indexes_within_range :: Maybe Expr--MEOW4
+      let requires_access_indexes_within_range :: Maybe Expr
           requires_access_indexes_within_range = case [res
             | (_,arrName,indexNames,indexSymExpr) <- nub $ concatMap flatten li
             , let jmlIndex = symExprToExpr jmlState indexSymExpr
             , case indexSymExpr of
                 SYT.SObjAcc [_,"length"] -> False
                 _ -> True
-            , let res = createExpr_arrIndex_within_range (arrName,indexNames,jmlIndex)
+            , let res = createExpr_arrIndex_within_range locals (arrName,indexNames,jmlIndex)
             ] of
             [] -> Nothing
             (first : rest) -> foldl'
-              (\l r -> combinePreconditions l (Just r))
-              (Just first) rest
+              (\l r -> combinePreconditions l r)
+              first rest
       let arrAssignable :: Clause
           arrAssignable = let
             f :: SYT.ArrayAccessionInfo -> [String] = \case
@@ -1116,28 +1120,13 @@ addBehavior sy er = do
       -- to default clause
       do let mNewPreCondition = combinePreconditions
                nonNullableArrays requires_access_indexes_within_range
-         s1 <- get
          case mNewPreCondition of
            Nothing -> return ()
            Just newPreCondition -> do
-             tellingReportTheStack loc "MEOW1" (jmlStack s1)
              incrementLogEnumeration
              incrementLogDepth
              mutateDefaultClause newPreCondition
              decrementLogDepth
-         s2 <- get
-         tellingReportTheStack loc "MEOW2" (jmlStack s2)
-         {-throwError $ constructErrorMsg loc "MEOW3" [
-           ("er",show er),
-           ("nonNullableArrays",show nonNullableArrays),
-           ("requires_access_indexes_within_range",show requires_access_indexes_within_range),
-           ("newPreCondition",show newPreCondition),
-           ("jmlStack1",show $ jmlStack s1),
-           ("jmlStack2",show $ jmlStack s2),
-           ("s1",show s1),
-           ("s2",show s2),
-           ("arrAssignable",show arrAssignable),
-           ("arrIndexesEnsures",show arrIndexesEnsures)]-}
       -- add (arrAssignable) and (arrIndexesEnsures) to default clause
       do incrementLogEnumeration
          incrementLogDepth
@@ -1153,6 +1142,19 @@ addBehavior sy er = do
            ,("requires_access_indexes_within_range",show requires_access_indexes_within_range)
            ,("arrAssignable",show arrAssignable)
            ,("arrIndexesEnsures",show arrIndexesEnsures)]
+      {-case requires_access_indexes_within_range of
+        Nothing -> constructLog innerLoc "summary in the end" $ logContents
+          ++ [("nonNullableArrays",show nonNullableArrays)
+             ,("requires_access_indexes_within_range",show requires_access_indexes_within_range)
+             ,("arrAssignable",show arrAssignable)
+             ,("arrIndexesEnsures",show arrIndexesEnsures)]
+        _ -> throwError $ constructErrorMsg innerLoc "summary in the end" $ logContents
+          ++ [("concatMap flatten li",show $ concatMap flatten li)
+             ,("filteredExtractedArrays",show filteredExtractedArrays)
+             ,("nonNullableArrays",show nonNullableArrays)
+             ,("requires_access_indexes_within_range",show requires_access_indexes_within_range)
+             ,("arrAssignable",show arrAssignable)
+             ,("arrIndexesEnsures",show arrIndexesEnsures)]-}
       return ()
     --
     ER_VarBindings ma -> modify $ \jmlState -> JMLState {
@@ -1320,7 +1322,7 @@ addBehavior sy er = do
                        (scopeRange,Just elseRequires) "inheriting clauses from elseJMLState"
                    | otherwise -> do
                        --jmlStack1 <- jmlStack <$> get
-                       inheritClausesFromInnerState originalStack []--MEOW6
+                       inheritClausesFromInnerState originalStack []
                          (scopeRange,Just $ negate ifRequires) "no clauses to inherit (2)"
                        {-jmlStack2 <- jmlStack <$> get
                        throwError $ constructErrorMsg loc "MEOW7" [
@@ -1397,30 +1399,43 @@ addBehavior sy er = do
         jmlState <- get
         symExec <- getSymbolicExecution
         let expr = symExprToExpr jmlState symExpr
-        let normalizeExpr = case expr of
+        localVars <- localVars <$> get
+        m <- method <$> get
+        let -- a postcondition is not allowed to mention local variables
+            -- because they are not defined in specification cases
+            substituteLocalVars :: [Expr] = case expr of
+              _ -> [JMLResult expr]{-
+              _ ->
+                error $ constructErrorMsg (loc ++ ".substituteLocalVars") "TODO1" [
+                  ("er",show er),
+                  ("localVars",show localVars),
+                  ("m",show m),
+                  ("symExpr",show symExpr),
+                  ("expr",show expr)]-}
+        let inferJMLResult2 = case expr of
               -- an unknown value may be known with help of implications
               -- so far, implications are the child of `ER_LoopSummary`
               JMLVarUnknown _ _ vn1 _ -> let
                 implications = concat [implications
                   | Requires (Nothing,Nothing) vals <- jmlStack jmlState
-                  , let implications = flip mapMaybe vals $ \val -> case val of
+                  , let implications = flip concatMap vals $ \val -> case val of
                           Implication _ (VarAssignment (_,vn2,_))
                             | vn1 == vn2 -> case convertImplication val of
-                                JMLVar _ _ `JMLEquals` expr -> Just $ JMLResult expr
-                            | otherwise -> Nothing
+                                JMLVar _ _ `JMLEquals` expr -> substituteLocalVars--[JMLResult expr]
+                            | otherwise -> []
                           {-
 Implication (JMLBin (JMLInt 0) Lt (JMLVar Int_Type "n"))
             (VarInRange (Int_Type,"i",(JMLVar Int_Type "n",JMLBin (JMLVar Int_Type "n") Add (JMLInt 2))))
                            -}
                           Implication _ (VarInRange (_,vn2,(from,to)))
                             | vn1 == vn2 -> case convertImplication val of
-                                JMLVar _ _ `JMLEquals` expr -> Just $ JMLResult expr
-                            | otherwise -> Nothing
+                                JMLVar _ _ `JMLEquals` expr -> substituteLocalVars--[JMLResult expr]
+                            | otherwise -> []
                   ] in
                 case implications of
-                  [] -> [JMLResult expr]
+                  [] -> substituteLocalVars--[JMLResult expr]
                   _  -> implications
-              _ -> [JMLResult expr]
+              _ -> substituteLocalVars--[JMLResult expr]
         -- Every expression in `accessedArrays` has the form:
         -- JMLBin <JMLVar _ <Array Name>> Neq (JMLNull _)
         accessedArrays :: [Expr] <- do
@@ -1434,15 +1449,24 @@ Implication (JMLBin (JMLInt 0) Lt (JMLVar Int_Type "n"))
         -- the loop invariants that are relevant are `SearchExclusionTemplate`
         let earlyReturnsExprs :: [Expr] = do
               loopInvariantTemplate <- earlyReturnInvariantTemplates
-              concatMap (inferPostMethodClausesViaLoopInvariants2 loopInvariantTemplate) normalizeExpr
+              concatMap (inferPostMethodClausesViaLoopInvariants2 loopInvariantTemplate) inferJMLResult2
         let combineEarlyReturnsExprs :: [Expr] -> Expr
             combineEarlyReturnsExprs (expr : rest) = foldl' combineExprs expr rest
+        let jmlResults = case earlyReturnsExprs of
+              [] -> inferJMLResult2
+              li -> [combineEarlyReturnsExprs li]
         constructLog loc "inferring JMLResult" [
           ("expr",show expr),
-          ("earlyReturnsExprs",show earlyReturnsExprs)]
-        let jmlResults = case earlyReturnsExprs of
-              [] -> normalizeExpr
-              li -> [combineEarlyReturnsExprs li]
+          ("inferJMLResult2",show inferJMLResult2),
+          ("earlyReturnsExprs",show earlyReturnsExprs),
+          ("jmlResults",show jmlResults)]
+        {-s <- get
+        throwError $ constructErrorMsg loc "MEOW" [
+          ("jmlResults",show jmlResults),
+          ("inferJMLResult2",show inferJMLResult2),
+          ("symExpr",show symExpr),
+          ("expr",show expr),
+          ("s",show s)]-}
         return $ (,) jmlResults
                $ case accessedArrays of
                    [] -> Nothing
@@ -1490,7 +1514,7 @@ Implication (JMLBin (JMLInt 0) Lt (JMLVar Int_Type "n"))
       newBehavior2 <- do
         globals <- globalVars <$> get
         formals <- formalParms <$> get
-        let newBehavior2 = omitWrongVars_behavior globals formals newBehavior
+        let newBehavior2 = {-omitWrongVars_behavior globals formals-} newBehavior
         constructLog loc "filtering vars: keep global vars and formal parms and delete all else" [
           ("behavior before filtering",show newBehavior),
           ("behavior after filtering",show newBehavior2)]

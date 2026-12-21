@@ -145,7 +145,15 @@ instance CFGVisitor MethodProcessor where
             let symReason = createSymReason (CFGT.Method,CFGT.varFrame nodeCoor) cfg
                   $ map last returns_coors
             
-            let newSymExpr = SymUnknown ("",symExpr) symReason
+            let newSymExpr = SymUnknown (
+                  case (getVarNames3 symExpr,getVarName symExpr) of
+                    ([x],_) -> x
+                    ([],_)  -> ""
+                    -- getVarNames3 in cases such as in `SArrayIndexAccess`
+                    -- it records not just the array name, but also the index name
+                    -- why not use `getVarName` immediately?
+                    --   because getVarName is sometimes not enough
+                    (_,x)   -> x,symExpr) symReason
                 new_er = ER_Summary nodeCoor $ ER_Return (Just newSymExpr)
             case symReason of
               -- if empty, then there's no previous return statement

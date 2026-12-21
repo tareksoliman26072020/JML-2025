@@ -1514,24 +1514,28 @@ getVarNames2 (symStateKey,symExpr) = (case symStateKey of
     symExpr -> error $ "TODO3:: getVarNames2 ==> " ++ show symExpr
 
 getVarNames3 :: SymExpr -> [String]
-getVarNames3 symExpr = case symExpr of
-  SymVar _ varName _ -> [varName]
-  SBin symExpr1 _ symExpr2 ->
-    getVarNames3 symExpr1 ++ getVarNames3 symExpr2
-  SNot symExpr -> getVarNames3 symExpr
-  SArrayIndexAccess _ s2 (_,s3) -> [s2] ++ getVarNames3 s3
-  SymArray onw two three -> []
-  SymUnknown _ _ -> []
-  SymNull _ -> []
-  SymDouble _ -> []
-  SymInt _ -> []
-  SymString _ -> []
-  SymNum _ -> []
-  SException _ _ _ -> []
-  SObjAcc [arrName,"length"] -> []
-  SymFun _ expr -> getVarNames3 expr
-  SBool _ -> []
-  symExpr -> error $ "TODO:: SymbolicExecution.Internal.getVarNames3 ==> " ++ show symExpr
+getVarNames3 symExpr = let
+  loc = "SymbolicExecution.Internal.Internal.getVarNames3" in
+  case symExpr of
+    SymVar _ varName _ -> [varName]
+    SBin symExpr1 _ symExpr2 ->
+      getVarNames3 symExpr1 ++ getVarNames3 symExpr2
+    SNot symExpr -> getVarNames3 symExpr
+    SArrayIndexAccess _ s2 (_,s3) -> [s2] ++ getVarNames3 s3
+    SymArray onw two three -> []
+    SymUnknown (vn,symExpr2) _
+      | null vn -> error $ constructErrorMsg loc "TODO" [("symExpr",show symExpr)]
+      | otherwise -> [vn]
+    SymNull _ -> []
+    SymDouble _ -> []
+    SymInt _ -> []
+    SymString _ -> []
+    SymNum _ -> []
+    SException _ _ _ -> []
+    SObjAcc [arrName,"length"] -> []
+    SymFun _ expr -> getVarNames3 expr
+    SBool _ -> []
+    symExpr -> error $ "TODO:: SymbolicExecution.Internal.getVarNames3 ==> " ++ show symExpr
 
 -- `getVarNames4` is to be used exclusively on if, for, and other kinds of `SymExpr`s
 -- which cause new branching

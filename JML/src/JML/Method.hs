@@ -280,9 +280,10 @@ visitSymExpr_SIte tu@(key,value@(SYT.SIte cond ifBody maybeElseBody)) = do
 -----------------------------
 -----------------------------
 
-runSE :: Map.Map String (CFGT.CFG,SYT.SymbolicExecution) -> SYT.SymbolicExecution -> (Either String [ExecutionResult],[Log.Log],JMLState)
+runSE :: Map.Map String (CFGT.CFG,SYT.SymbolicExecution) -> {-SYT.SymbolicExecutionState-}SYT.SymbolicExecution -> (Either String [ExecutionResult],[Log.Log],JMLState)
 runSE sys sy =
   let loc = globalLoc ++ ".runSE"
+      --sy = SYT.env symState
       runner :: JMLMonad [ExecutionResult]
       runner = do
       --visited :: Map.Map SYT.SymbolicExecutionValue ExecutionResult

@@ -1616,7 +1616,7 @@ boo28_6_6 = Map.fromList [
               (VarAssignments,SVarAssignments [("x",(SymInt 1,Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 5}})),("x",(SymInt 2,Node_Coor {varDeclAt = 6, varFrame = SR {branchStart = 2, branchEnd = 7}}))]),
               (VarName "i",SymVar SYT.Int "i" []),
               (VarName "x",SymInt 2)]))),
-    (Return,SymUnknown ("",SymUnknown ("x",SymInt 1) [([(If,SR {branchStart = 2, branchEnd = 7})],6)]) [([(If,SR {branchStart = 2, branchEnd = 7})],5)])
+    (Return,SymUnknown ("x",SymUnknown ("x",SymInt 1) [([(If,SR {branchStart = 2, branchEnd = 7})],6)]) [([(If,SR {branchStart = 2, branchEnd = 7})],5)])
   ]
 
 -----------------------------
@@ -1737,7 +1737,7 @@ boo28_6_6_4 = Map.fromList [
               (VarName "i",SymVar SYT.Int "i" []),
               (VarName "x",SymInt 2),
               (VarName "z",SymInt 9)]))),
-    (Return,SymUnknown ("",SymUnknown ("x",SymInt 1) [([(If,SR {branchStart = 2, branchEnd = 8})],7)]) [([(If,SR {branchStart = 2, branchEnd = 8})],5)])
+    (Return,SymUnknown ("x",SymUnknown ("x",SymInt 1) [([(If,SR {branchStart = 2, branchEnd = 8})],7)]) [([(If,SR {branchStart = 2, branchEnd = 8})],5)])
   ]
 
 -----------------------------
@@ -2054,7 +2054,7 @@ elemAt = Map.fromList [
                (Return,SException SYT.Int "Exception" "not found")
              ])
           Nothing),
-    (Return,SymUnknown ("",SArrayIndexAccess (SYT.Array SYT.Int) "arr" (["pos"],SymVar SYT.Int "pos" [])) [([(If,SR {branchStart = 1, branchEnd = 3})],2)])
+    (Return,SymUnknown ("arr",SArrayIndexAccess (SYT.Array SYT.Int) "arr" (["pos"],SymVar SYT.Int "pos" [])) [([(If,SR {branchStart = 1, branchEnd = 3})],2)])
   ]
 
 -----------------------------
@@ -2103,7 +2103,7 @@ elemAt2 = Map.fromList [
                (Return,SException SYT.Int "Exception" "not found")
              ])
           Nothing),
-    (Return,SymUnknown ("",SArrayIndexAccess (SYT.Array SYT.Int) "arr" (["pos"],SymVar SYT.Int "pos" [])) [([(If,SR {branchStart = 2, branchEnd = 4})],3)])
+    (Return,SymUnknown ("arr",SArrayIndexAccess (SYT.Array SYT.Int) "arr" (["pos"],SymVar SYT.Int "pos" [])) [([(If,SR {branchStart = 2, branchEnd = 4})],3)])
   ]
 
 -----------------------------
@@ -2171,7 +2171,7 @@ elemAt3 = Map.fromList [
                         (VarName "arr",SymArray (Just SYT.Int) (Just (SymInt 5)) [SymInt 6,SymInt 5,SymInt 4,SymInt 7,SymInt 8]),
                         (VarName "pos",SymVar SYT.Int "pos" []),
                         (Return,SException SYT.Int "Exception" "not found")]) Nothing),
-              (Return,SymUnknown ("",SArrayIndexAccess (SYT.Array SYT.Int) "arr" (["pos"],SymVar SYT.Int "pos" [])) [([(If,SR {branchStart = 1, branchEnd = 8}),(If,SR {branchStart = 4, branchEnd = 6})],5)])])
+              (Return,SymUnknown ("arr",SArrayIndexAccess (SYT.Array SYT.Int) "arr" (["pos"],SymVar SYT.Int "pos" [])) [([(If,SR {branchStart = 1, branchEnd = 8}),(If,SR {branchStart = 4, branchEnd = 6})],5)])])
           )
     )
   ]
