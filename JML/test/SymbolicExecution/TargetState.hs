@@ -175,7 +175,7 @@ allTargets = [
 boo21 :: SymStateEnv
 boo21 = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "boo21"),
-    (Return,SymInt 5)
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymInt 5)
   ]
 
 -----------------------------
@@ -188,7 +188,7 @@ boo21_2 = Map.fromList [
     (VarBindings,SVarBindings (Map.fromList [
         ("i",Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}})])),
     (VarName "i",SymVar SYT.Int "i" []),
-    (Return,SymInt 5)
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SymInt 5)
   ]
 
 -----------------------------
@@ -198,7 +198,7 @@ boo21_2 = Map.fromList [
 boo22 :: SymStateEnv
 boo22 = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "boo22"),
-    (Return,SymInt 5)
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymInt 5)
   ]
 
 -----------------------------
@@ -213,7 +213,7 @@ boo22_2 = Map.fromList [
     (VarAssignments,SVarAssignments [
         ("x",(SymInt 5,Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}}))]),
     (VarName "x",SymInt 5),
-    (Return,SymInt 5)
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SymInt 5)
   ]
 
 -----------------------------
@@ -228,7 +228,7 @@ boo23_3 = Map.fromList [
     (VarAssignments,SVarAssignments [
         ("x",(SymInt 8,Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}}))]),
     (VarName "x",SymInt 8),
-    (Return,SymInt 5)
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SymInt 5)
   ]
 
 -----------------------------
@@ -238,7 +238,7 @@ boo23_3 = Map.fromList [
 boo23_3_1 :: SymStateEnv
 boo23_3_1 = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "boo23_3_1"),
-    (Return,SymInt 8)
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymInt 8)
   ]
 
 -----------------------------
@@ -248,7 +248,7 @@ boo23_3_1 = Map.fromList [
 boo23_4 :: SymStateEnv
 boo23_4 = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "boo23_4"),
-    (Return,SymInt 8)
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymInt 8)
   ]
 
 -----------------------------
@@ -263,7 +263,7 @@ boo23_9 = Map.fromList [
     (VarAssignments,SVarAssignments [
         ("x",(SymInt 8,Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 3}}))]),
     (VarName "x",SymInt 8),
-    (Return,SymInt 8)
+    (Return (Just (Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 0, branchEnd = 3}})),SymInt 8)
   ]
 
 -----------------------------
@@ -279,7 +279,7 @@ boo33_3 = Map.fromList [
         ("x",(SymDouble 1.0,Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 3}})),
         ("x",(SymDouble 1.1,Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 3}}))]),
     (VarName "x",SymDouble 1.1),
-    (Return,SymDouble 1.1)
+    (Return (Just (Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 0, branchEnd = 3}})),SymDouble 1.1)
   ]
 
 -----------------------------
@@ -295,7 +295,7 @@ boo33_4 = Map.fromList [
         ("x",(SymDouble 1.0,Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 3}})),
         ("x",(SymDouble 1.1,Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 3}}))]),
     (VarName "x",SymDouble 1.1),
-    (Return,SymDouble 1.1)
+    (Return (Just (Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 0, branchEnd = 3}})),SymDouble 1.1)
   ]
 
 -----------------------------
@@ -319,7 +319,7 @@ boo33_5 = Map.fromList [
     (VarName "x",SymDouble 1.1),
     (VarName "y",SymVar SYT.Int "y" []),
     (VarName "z",SymVar SYT.UnknownGlobalVarSymType "t" []),
-    (Return,SymDouble 1.1)
+    (Return (Just (Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 0, branchEnd = 5}})),SymDouble 1.1)
   ]
 
 -----------------------------
@@ -344,7 +344,7 @@ boo33_6 = Map.fromList [
     (VarName "x",SymDouble 1.1),
     (VarName "y",SymVar SYT.Int "y" []),
     (VarName "z",SymNum 1.0),
-    (Return,SymDouble 1.1)
+    (Return (Just (Node_Coor {varDeclAt = 6, varFrame = SR {branchStart = 0, branchEnd = 6}})),SymDouble 1.1)
   ]
 
 -----------------------------
@@ -361,7 +361,7 @@ boo33_7 = Map.fromList [
         ("x",(SymVar SYT.Double "c" [],Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 3}}))]),
     (VarName "c",SymVar SYT.Double "c" []),
     (VarName "x",SymVar SYT.Double "c" []),
-    (Return,SymVar SYT.Double "c" [])
+    (Return (Just (Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 0, branchEnd = 3}})),SymVar SYT.Double "c" [])
   ]
 
 -----------------------------
@@ -373,7 +373,7 @@ boo21_i = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "boo21_i"),
     (FormalParms,SFormalParms ["i"]),
     (VarName "i",SymVar SYT.Int "i" []),
-    (Return,SymVar SYT.Int "i" [])
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymVar SYT.Int "i" [])
   ]
 
 -----------------------------
@@ -387,7 +387,7 @@ boo21_2_i = Map.fromList [
     (VarAssignments,SVarAssignments [
         ("i",(SymInt 5,Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}}))]),
     (VarName "i",SymInt 5),
-    (Return,SymInt 5)
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SymInt 5)
   ]
 
 -----------------------------
@@ -410,7 +410,7 @@ boo33_5_2 = Map.fromList [
     (VarName "x",SymDouble 1.1),
     (VarName "y",SymVar SYT.Int "y" []),
     (VarName "z",SymVar SYT.String "str" []),
-    (Return,SymDouble 1.1)
+    (Return (Just (Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 0, branchEnd = 5}})),SymDouble 1.1)
   ]
 
 -----------------------------
@@ -434,7 +434,7 @@ boo33_5_3 = Map.fromList [
     (VarName "x",SymDouble 1.1),
     (VarName "y",SymVar SYT.Int "y" []),
     (VarName "z",SBin (SymVar SYT.String "str" []) SYT.Add (SymString "1")),
-    (Return,SymDouble 1.1)
+    (Return (Just (Node_Coor {varDeclAt = 6, varFrame = SR {branchStart = 0, branchEnd = 6}})),SymDouble 1.1)
   ]
 
 -----------------------------
@@ -458,7 +458,7 @@ boo33_5_4 = Map.fromList [
     (VarName "x",SymDouble 1.1),
     (VarName "y",SymVar SYT.Int "y" []),
     (VarName "z",SymVar SYT.String "str" []),
-    (Return,SymDouble 1.1)
+    (Return (Just (Node_Coor {varDeclAt = 6, varFrame = SR {branchStart = 0, branchEnd = 6}})),SymDouble 1.1)
   ]
 
 -----------------------------
@@ -472,7 +472,7 @@ boo21_3_i = Map.fromList [
     (VarAssignments,SVarAssignments [
         ("i",(SBin (SymVar SYT.Int "i" []) SYT.Add (SymInt 2),Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}}))]),
     (VarName "i",SBin (SymVar SYT.Int "i" []) SYT.Add (SymInt 2)),
-    (Return,SBin (SymVar SYT.Int "i" []) SYT.Add (SymInt 2))
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SBin (SymVar SYT.Int "i" []) SYT.Add (SymInt 2))
   ]
 
 -----------------------------
@@ -486,7 +486,7 @@ boo21_3_i_1 = Map.fromList [
     (VarAssignments,SVarAssignments [
         ("i",(SBin (SymVar SYT.Int "i" []) SYT.Add (SymInt 2),Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}}))]),
     (VarName "i",SBin (SymVar SYT.Int "i" []) SYT.Add (SymInt 2)),
-    (Return,SBin (SBin (SymInt 2) SYT.Mul (SymVar SYT.Int "i" [])) SYT.Add (SymInt 4))
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SBin (SBin (SymInt 2) SYT.Mul (SymVar SYT.Int "i" [])) SYT.Add (SymInt 4))
   ]
 
 -----------------------------
@@ -504,7 +504,7 @@ boo21_3_i_2 = Map.fromList [
         ("x",(SBin (SBin (SymInt 2) SYT.Mul (SymVar SYT.Int "i" [])) SYT.Add (SymInt 9),Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 3}}))]),
     (VarName "i",SBin (SymVar SYT.Int "i" []) SYT.Add (SymInt 2)),
     (VarName "x",SBin (SBin (SymInt 2) SYT.Mul (SymVar SYT.Int "i" [])) SYT.Add (SymInt 9)),
-    (Return,SBin (SBin (SymInt 2) SYT.Mul (SymVar SYT.Int "i" [])) SYT.Add (SymInt 9))
+    (Return (Just (Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 0, branchEnd = 3}})),SBin (SBin (SymInt 2) SYT.Mul (SymVar SYT.Int "i" [])) SYT.Add (SymInt 9))
   ]
 
 -----------------------------
@@ -522,7 +522,7 @@ boo21_3_i_3 = Map.fromList [
         ("x",(SBin (SBin (SymInt 2) SYT.Mul (SymVar SYT.Int "i" [])) SYT.Add (SymInt 9),Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 3}}))]),
     (VarName "i",SBin (SymVar SYT.Int "i" []) SYT.Add (SymInt 2)),
     (VarName "x",SBin (SBin (SymInt 2) SYT.Mul (SymVar SYT.Int "i" [])) SYT.Add (SymInt 9)),
-    (Return,SBin (SBin (SymInt 5) SYT.Mul (SymVar SYT.Int "i" [])) SYT.Add (SymInt 20))
+    (Return (Just (Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 0, branchEnd = 3}})),SBin (SBin (SymInt 5) SYT.Mul (SymVar SYT.Int "i" [])) SYT.Add (SymInt 20))
   ]
 
 -----------------------------
@@ -538,7 +538,7 @@ boo21_3_i_4 = Map.fromList [
         ("x",(SBin (SymVar SYT.Int "x" []) SYT.Add (SBin (SBin (SymInt 2) SYT.Mul (SymVar SYT.Int "i" [])) SYT.Add (SymInt 2)),Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}}))]),
     (VarName "i",SymVar SYT.Int "i" []),
     (VarName "x",SBin (SymVar SYT.Int "x" []) SYT.Add (SBin (SBin (SymInt 2) SYT.Mul (SymVar SYT.Int "i" [])) SYT.Add (SymInt 2))),
-    (Return,SBin (SymVar SYT.Int "x" []) SYT.Add (SBin (SBin (SymInt 2) SYT.Mul (SymVar SYT.Int "i" [])) SYT.Add (SymInt 2)))
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SBin (SymVar SYT.Int "x" []) SYT.Add (SBin (SBin (SymInt 2) SYT.Mul (SymVar SYT.Int "i" [])) SYT.Add (SymInt 2)))
   ]
 
 -----------------------------
@@ -554,7 +554,7 @@ boo21_3_i_5 = Map.fromList [
         ("x",(SBin (SymVar SYT.Int "x" []) SYT.Add (SBin (SymInt 2) SYT.Sub (SymVar SYT.Int "i" [])),Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}}))]),
     (VarName "i",SymVar SYT.Int "i" []),
     (VarName "x",SBin (SymVar SYT.Int "x" []) SYT.Add (SBin (SymInt 2) SYT.Sub (SymVar SYT.Int "i" []))),
-    (Return,SBin (SymVar SYT.Int "x" []) SYT.Add (SBin (SymInt 2) SYT.Sub (SymVar SYT.Int "i" [])))
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SBin (SymVar SYT.Int "x" []) SYT.Add (SBin (SymInt 2) SYT.Sub (SymVar SYT.Int "i" [])))
   ]
 
 -----------------------------
@@ -570,7 +570,7 @@ boo21_3_i_6 = Map.fromList [
         ("x",(SBin (SymVar SYT.Int "x" []) SYT.Add (SBin (SymInt 2) SYT.Add (SymVar SYT.Int "i" [])),Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}}))]),
     (VarName "i",SymVar SYT.Int "i" []),
     (VarName "x",SBin (SymVar SYT.Int "x" []) SYT.Add (SBin (SymInt 2) SYT.Add (SymVar SYT.Int "i" []))),
-    (Return,SBin (SymVar SYT.Int "x" []) SYT.Add (SBin (SymInt 2) SYT.Add (SymVar SYT.Int "i" [])))
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SBin (SymVar SYT.Int "x" []) SYT.Add (SBin (SymInt 2) SYT.Add (SymVar SYT.Int "i" [])))
   ]
 
 -----------------------------
@@ -586,7 +586,7 @@ boo21_3_i_7 = Map.fromList [
         ("x",(SBin (SymVar SYT.Int "x" []) SYT.Add (SymInt 2),Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}}))]),
     (VarName "i",SymVar SYT.Int "i" []),
     (VarName "x",SBin (SymVar SYT.Int "x" []) SYT.Add (SymInt 2)),
-    (Return,SBin (SymVar SYT.Int "x" []) SYT.Add (SymInt 2))
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SBin (SymVar SYT.Int "x" []) SYT.Add (SymInt 2))
   ]
 
 -----------------------------
@@ -602,7 +602,7 @@ boo21_3_i_8 = Map.fromList [
         ("x",(SBin (SymVar SYT.Int "x" []) SYT.Add (SBin (SymInt 2) SYT.Add (SBin (SymInt 4) SYT.Mul (SymVar SYT.Int "i" []))),Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}}))]),
     (VarName "i",SymVar SYT.Int "i" []),
     (VarName "x",SBin (SymVar SYT.Int "x" []) SYT.Add (SBin (SymInt 2) SYT.Add (SBin (SymInt 4) SYT.Mul (SymVar SYT.Int "i" [])))),
-    (Return,SBin (SymVar SYT.Int "x" []) SYT.Add (SBin (SymInt 2) SYT.Add (SBin (SymInt 4) SYT.Mul (SymVar SYT.Int "i" []))))
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SBin (SymVar SYT.Int "x" []) SYT.Add (SBin (SymInt 2) SYT.Add (SBin (SymInt 4) SYT.Mul (SymVar SYT.Int "i" []))))
   ]
 
 -----------------------------
@@ -616,7 +616,7 @@ boo21_3_i_9 = Map.fromList [
     (VarAssignments,SVarAssignments [
         ("i",(SBin (SymInt 2) SYT.Mul (SymVar SYT.Int "i" []),Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}}))]),
     (VarName "i",SBin (SymInt 2) SYT.Mul (SymVar SYT.Int "i" [])),
-    (Return,SBin (SymInt 2) SYT.Mul (SymVar SYT.Int "i" []))
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SBin (SymInt 2) SYT.Mul (SymVar SYT.Int "i" []))
   ]
 
 -----------------------------
@@ -628,7 +628,7 @@ boo22_i = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "boo22_i"),
     (FormalParms,SFormalParms ["i"]),
     (VarName "i",SymVar SYT.Int "i" []),
-    (Return,SymVar SYT.Int "i" [])
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymVar SYT.Int "i" [])
   ]
 
 -----------------------------
@@ -640,7 +640,7 @@ boo22_i_2 = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "boo22_i_2"),
     (FormalParms,SFormalParms ["i"]),
     (VarName "i",SymVar SYT.Int "i" []),
-    (Return,SBin (SymVar SYT.Int "i" []) SYT.Add (SymInt 5))
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SBin (SymVar SYT.Int "i" []) SYT.Add (SymInt 5))
   ]
 
 -----------------------------
@@ -652,7 +652,7 @@ boo22_i_3 = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "boo22_i_3"),
     (FormalParms,SFormalParms ["i"]),
     (VarName "i",SymVar SYT.Int "i" []),
-    (Return,SBin (SymVar SYT.Int "i" []) SYT.Add (SymInt 2))
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SBin (SymVar SYT.Int "i" []) SYT.Add (SymInt 2))
   ]
 
 -----------------------------
@@ -664,7 +664,7 @@ boo22_i_4 = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "boo22_i_4"),
     (FormalParms,SFormalParms ["i"]),
     (VarName "i",SymVar SYT.Int "i" []),
-    (Return,SBin (SBin (SymVar SYT.Int "i" []) SYT.Add (SymInt 6)) SYT.Mul (SymInt 5))
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SBin (SBin (SymVar SYT.Int "i" []) SYT.Add (SymInt 6)) SYT.Mul (SymInt 5))
   ]
 
 -----------------------------
@@ -678,7 +678,7 @@ boo22_i_5 = Map.fromList [
     (FormalParms,SFormalParms ["i"]),
     (VarName "i",SymVar SYT.Int "i" []),
     (VarName "j",SymVar SYT.Int "j" []),
-    (Return,SBin (SymVar SYT.Int "j" []) SYT.Add (SymInt 2))
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SBin (SymVar SYT.Int "j" []) SYT.Add (SymInt 2))
   ]
 
 -----------------------------
@@ -692,7 +692,7 @@ boo22_i_5_call = Map.fromList [
     (VarAssignments,SVarAssignments [
         ("j",(SymInt 9,Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 5}}))]),
     (VarName "j",SymInt 9),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 0, branchEnd = 5}})),SymReturnVoid),
     (Actions,SActions [
         SymString "9.0\n",
         SymString "11\n",
@@ -713,7 +713,7 @@ boo22_2_i = Map.fromList [
         ("x",(SBin (SymVar SYT.Int "i" []) SYT.Mul (SymInt 2),Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}}))]),
     (VarName "i",SymVar SYT.Int "i" []),
     (VarName "x",SBin (SymVar SYT.Int "i" []) SYT.Mul (SymInt 2)),
-    (Return,SBin (SymVar SYT.Int "i" []) SYT.Mul (SymInt 2))
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SBin (SymVar SYT.Int "i" []) SYT.Mul (SymInt 2))
   ]
 
 -----------------------------
@@ -734,7 +734,7 @@ boo22_2_i_2 = Map.fromList [
     (VarName "i",SymInt 9),
     (VarName "j",SymInt 6),
     (VarName "x",SymInt 18),
-    (Return,SymInt 33)
+    (Return (Just (Node_Coor {varDeclAt = 4, varFrame = SR {branchStart = 0, branchEnd = 4}})),SymInt 33)
   ]
 
 -----------------------------
@@ -751,7 +751,7 @@ boo23_3_i = Map.fromList [
         ("x",(SBin (SymInt 3) SYT.Add (SBin (SymInt 2) SYT.Mul (SymVar SYT.Int "i" [])),Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}}))]),
     (VarName "i",SymVar SYT.Int "i" []),
     (VarName "x",SBin (SymInt 3) SYT.Add (SBin (SymInt 2) SYT.Mul (SymVar SYT.Int "i" []))),
-    (Return,SymInt 5)
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SymInt 5)
   ]
 
 -----------------------------
@@ -769,7 +769,7 @@ boo23_3_i_2 = Map.fromList [
         ("x",(SymInt 11,Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 3}}))]),
     (VarName "i",SymInt 4),
     (VarName "x",SymInt 11),
-    (Return,SymInt 16)
+    (Return (Just (Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 0, branchEnd = 3}})),SymInt 16)
   ]
 
 -----------------------------
@@ -781,7 +781,7 @@ boo23_4_i = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "boo23_4_i"),
     (FormalParms,SFormalParms ["i"]),
     (VarName "i",SymVar SYT.Int "i" []),
-    (Return,SymInt 3)
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymInt 3)
   ]
 
 -----------------------------
@@ -791,7 +791,7 @@ boo23_4_i = Map.fromList [
 boo23_4_i_2 :: SymStateEnv
 boo23_4_i_2 = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "boo23_4_i_2"),
-    (Return,SymInt 10)
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymInt 10)
   ]
 
 -----------------------------
@@ -803,7 +803,7 @@ boo23_4_i_3 = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "boo23_4_i_3"),
     (FormalParms,SFormalParms ["i"]),
     (VarName "i",SymVar SYT.Int "i" []),
-    (Return,SymInt 10)
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymInt 10)
   ]
 
 -----------------------------
@@ -815,7 +815,7 @@ boo23_4_i_4 = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "boo23_4_i_4"),
     (FormalParms,SFormalParms ["i"]),
     (VarName "i",SymVar SYT.Int "i" []),
-    (Return,SBin (SymInt 15) SYT.Mul (SBin (SBin (SymInt 3) SYT.Mul (SymVar SYT.Int "i" [])) SYT.Add (SymInt 2)))
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SBin (SymInt 15) SYT.Mul (SBin (SBin (SymInt 3) SYT.Mul (SymVar SYT.Int "i" [])) SYT.Add (SymInt 2)))
   ]
 
 -----------------------------
@@ -825,7 +825,7 @@ boo23_4_i_4 = Map.fromList [
 boo23_4_i_4_1 :: SymStateEnv
 boo23_4_i_4_1 = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "boo23_4_i_4_1"),
-    (Return,SymInt 255)
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymInt 255)
   ]
 
 -----------------------------
@@ -837,7 +837,7 @@ boo23_4_i_5 = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "boo23_4_i_5"),
     (FormalParms,SFormalParms ["i"]),
     (VarName "i",SymVar SYT.Int "i" []),
-    (Return,SBin (SymInt 15) SYT.Mul (SBin (SymVar SYT.Int "i" []) SYT.Add (SymInt 2)))
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SBin (SymInt 15) SYT.Mul (SBin (SymVar SYT.Int "i" []) SYT.Add (SymInt 2)))
   ]
 
 -----------------------------
@@ -849,7 +849,7 @@ boo23_5_i = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "boo23_5_i"),
     (FormalParms,SFormalParms ["i"]),
     (VarName "i",SymVar SYT.Int "i" []),
-    (Return,SymInt 8)
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymInt 8)
   ]
 
 -----------------------------
@@ -861,7 +861,7 @@ boo23_6_i = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Double "boo23_6_i"),
     (FormalParms,SFormalParms ["i"]),
     (VarName "i",SymVar SYT.Int "i" []),
-    (Return,SymDouble 8.0)
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymDouble 8.0)
   ]
 
 -----------------------------
@@ -873,7 +873,7 @@ boo23_7_i = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Double "boo23_7_i"),
     (FormalParms,SFormalParms ["i"]),
     (VarName "i",SymVar SYT.Double "i" []),
-    (Return,SBin (SymDouble 8.0) SYT.Add (SymVar SYT.Double "i" []))
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SBin (SymDouble 8.0) SYT.Add (SymVar SYT.Double "i" []))
   ]
 
 -----------------------------
@@ -885,7 +885,7 @@ boo23_8_i = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "boo23_8_i"),
     (FormalParms,SFormalParms ["i"]),
     (VarName "i",SymVar SYT.Int "i" []),
-    (Return,SBin (SymInt 3) SYT.Add (SBin (SymInt 5) SYT.Mul (SymVar SYT.Int "i" [])))
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SBin (SymInt 3) SYT.Add (SBin (SymInt 5) SYT.Mul (SymVar SYT.Int "i" [])))
   ]
 
 -----------------------------
@@ -902,7 +902,7 @@ boo23_9_i = Map.fromList [
         ("x",(SymInt 5,Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 3}}))]),
     (VarName "i",SymVar SYT.Int "i" []),
     (VarName "x",SymInt 5),
-    (Return,SymInt 5)
+    (Return (Just (Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 0, branchEnd = 3}})),SymInt 5)
   ]
 
 -----------------------------
@@ -919,7 +919,7 @@ boo23_9_i_2 = Map.fromList [
         ("x",(SBin (SymInt 5) SYT.Sub (SymVar SYT.Int "i" []),Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 3}}))]),
     (VarName "i",SymVar SYT.Int "i" []),
     (VarName "x",SBin (SymInt 5) SYT.Sub (SymVar SYT.Int "i" [])),
-    (Return,SBin (SymInt 5) SYT.Sub (SymVar SYT.Int "i" []))
+    (Return (Just (Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 0, branchEnd = 3}})),SBin (SymInt 5) SYT.Sub (SymVar SYT.Int "i" []))
   ]
 
 -----------------------------
@@ -936,7 +936,7 @@ boo23_10_i = Map.fromList [
         ("x",(SBin (SymInt 8) SYT.Add (SymVar SYT.Int "i" []),Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}}))]),
     (VarName "i",SymVar SYT.Int "i" []),
     (VarName "x",SBin (SymInt 8) SYT.Add (SymVar SYT.Int "i" [])),
-    (Return,SBin (SymInt 8) SYT.Add (SymVar SYT.Int "i" []))
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SBin (SymInt 8) SYT.Add (SymVar SYT.Int "i" []))
   ]
 
 -----------------------------
@@ -953,7 +953,7 @@ boo23_10_i_2 = Map.fromList [
         ("x",(SBin (SymInt 8) SYT.Add (SymVar SYT.Int "i" []),Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}}))]),
     (VarName "i",SymVar SYT.Int "i" []),
     (VarName "x",SBin (SymInt 8) SYT.Add (SymVar SYT.Int "i" [])),
-    (Return,SBin (SymInt 8) SYT.Add (SymVar SYT.Int "i" []))
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SBin (SymInt 8) SYT.Add (SymVar SYT.Int "i" []))
   ]
 
 -----------------------------
@@ -971,7 +971,7 @@ boo23_11_i = Map.fromList [
         ("x",(SymInt 9,Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 3}}))]),
     (VarName "i",SymVar SYT.Int "i" []),
     (VarName "x",SymInt 9),
-    (Return,SBin (SymInt 9) SYT.Mul (SymVar SYT.Int "i" []))
+    (Return (Just (Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 0, branchEnd = 3}})),SBin (SymInt 9) SYT.Mul (SymVar SYT.Int "i" []))
   ]
 
 -----------------------------
@@ -988,7 +988,7 @@ boo23_12_i = Map.fromList [
         ("x",(SBin (SymInt 3) SYT.Add (SymVar SYT.Int "i" []),Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}}))]),
     (VarName "i",SymVar SYT.Int "i" []),
     (VarName "x",SBin (SymInt 3) SYT.Add (SymVar SYT.Int "i" [])),
-    (Return,SBin (SymInt 3) SYT.Add (SymVar SYT.Int "i" []))
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SBin (SymInt 3) SYT.Add (SymVar SYT.Int "i" []))
   ]
 
 -----------------------------
@@ -1006,7 +1006,7 @@ boo33_3_i = Map.fromList [
         ("x",(SBin (SymDouble 1.1) SYT.Add (SymVar SYT.Double "i" []),Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 3}}))]),
     (VarName "i",SymVar SYT.Double "i" []),
     (VarName "x",SBin (SymDouble 1.1) SYT.Add (SymVar SYT.Double "i" [])),
-    (Return,SBin (SymDouble 1.1) SYT.Add (SymVar SYT.Double "i" []))
+    (Return (Just (Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 0, branchEnd = 3}})),SBin (SymDouble 1.1) SYT.Add (SymVar SYT.Double "i" []))
   ]
 
 -----------------------------
@@ -1025,7 +1025,7 @@ boo33_4_i = Map.fromList [
     (VarName "i",SymVar SYT.Double "i" []),
     (VarName "j",SymVar SYT.Double "j" []),
     (VarName "x",SBin (SBin (SymDouble 1.1) SYT.Add (SymVar SYT.Double "i" [])) SYT.Add (SymVar SYT.Double "j" [])),
-    (Return,SBin (SBin (SymDouble 1.1) SYT.Add (SymVar SYT.Double "i" [])) SYT.Add (SymVar SYT.Double "j" []))
+    (Return (Just (Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 0, branchEnd = 3}})),SBin (SBin (SymDouble 1.1) SYT.Add (SymVar SYT.Double "i" [])) SYT.Add (SymVar SYT.Double "j" []))
   ]
 
 -----------------------------
@@ -1040,7 +1040,7 @@ boo33_4_i_call = Map.fromList [
     (VarAssignments,SVarAssignments [
         ("x",(SymDouble 18.5,Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}}))]),
     (VarName "x",SymDouble 18.5),
-    (Return,SymDouble 18.5)
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SymDouble 18.5)
   ]
 
 -----------------------------
@@ -1055,7 +1055,7 @@ boo24 = Map.fromList [
     (VarAssignments,SVarAssignments [
         ("x",(SymInt 9,Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}}))]),
     (VarName "x",SymInt 9),
-    (Return,SymInt 9)
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SymInt 9)
   ]
 
 -----------------------------
@@ -1070,7 +1070,7 @@ boo24_2 = Map.fromList [
     (VarAssignments,SVarAssignments [
         ("x",(SException SYT.Int "Exception" "meow",Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}}))]),
     (VarName "x",SException SYT.Int "Exception" "meow"),
-    (Return,SException SYT.Int "Exception" "meow"),
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SException SYT.Int "Exception" "meow"),
     (Actions,SActions [SymString "Oopsie\n"])
   ]
 
@@ -1081,7 +1081,7 @@ boo24_2 = Map.fromList [
 exceptionFun :: SymStateEnv
 exceptionFun = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "exceptionFun"),
-    (Return,SException SYT.Int "Exception" "thee")
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SException SYT.Int "Exception" "thee")
   ]
 
 -----------------------------
@@ -1101,13 +1101,13 @@ boo25 = Map.fromList [
               (MethodHandle,SMethodHandle SYT.Int "boo25"),
               (FormalParms,SFormalParms ["i"]),
               (VarName "i",SymVar SYT.Int "i" []),
-              (Return,SException SYT.Int "Exception" "meow"),
+              (Return (Just (Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 1, branchEnd = 5}})),SException SYT.Int "Exception" "meow"),
               (Actions,SActions [SymString "Oopsie\n"])])
           (Just (Map.fromList [
               (MethodHandle,SMethodHandle SYT.Int "boo25"),
               (FormalParms,SFormalParms ["i"]),
               (VarName "i",SymVar SYT.Int "i" []),
-              (Return,SymInt 6)])))
+              (Return (Just (Node_Coor {varDeclAt = 4, varFrame = SR {branchStart = 1, branchEnd = 5}})),SymInt 6)])))
   ]
 
 -----------------------------
@@ -1117,7 +1117,7 @@ boo25 = Map.fromList [
 boo26_2 :: SymStateEnv
 boo26_2 = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "boo26_2"),
-    (Return,SymInt 5)
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymInt 5)
   ]
 
 -----------------------------
@@ -1137,7 +1137,7 @@ boo27 = Map.fromList [
               (MethodHandle,SMethodHandle SYT.Int "boo27"),
               (FormalParms,SFormalParms ["i"]),
               (VarName "i",SymVar SYT.Int "i" []),
-              (Return,SymVar SYT.Int "i" [])])
+              (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 1, branchEnd = 5}})),SymVar SYT.Int "i" [])])
           (Just (Map.fromList [
               (MethodHandle,SMethodHandle SYT.Int "boo27"),
               (FormalParms,SFormalParms ["i"]),
@@ -1147,7 +1147,7 @@ boo27 = Map.fromList [
                   ("res",(SBin (SymInt (-1)) SYT.Mul (SymVar SYT.Int "i" []),Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 1, branchEnd = 5}}))]),
               (VarName "i",SymVar SYT.Int "i" []),
               (VarName "res",SBin (SymInt (-1)) SYT.Mul (SymVar SYT.Int "i" [])),
-              (Return,SBin (SymInt (-1)) SYT.Mul (SymVar SYT.Int "i" []))])))
+              (Return (Just (Node_Coor {varDeclAt = 4, varFrame = SR {branchStart = 1, branchEnd = 5}})),SBin (SymInt (-1)) SYT.Mul (SymVar SYT.Int "i" []))])))
   ]
 
 -----------------------------
@@ -1157,7 +1157,7 @@ boo27 = Map.fromList [
 boo27_2 :: SymStateEnv
 boo27_2 = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "boo27_2"),
-    (Return,SymInt 5)
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymInt 5)
   ]
 
 -----------------------------
@@ -1188,9 +1188,9 @@ boo28 = Map.fromList [
                   ("x",(SymInt 2,Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 2, branchEnd = 5}}))]),
               (VarName "i",SymVar SYT.Int "i" []),
               (VarName "x",SymInt 2),
-              (Return,SymVar SYT.Int "i" [])])
+              (Return (Just (Node_Coor {varDeclAt = 4, varFrame = SR {branchStart = 2, branchEnd = 5}})),SymVar SYT.Int "i" [])])
           Nothing),
-    (Return,SymUnknown ("",SymInt 5) [([(If,SR {branchStart = 2, branchEnd = 5})],4)])
+    (Return (Just (Node_Coor {varDeclAt = 6, varFrame = SR {branchStart = 0, branchEnd = 4}})),SymUnknown ("",SymInt 5) [([(If,SR {branchStart = 2, branchEnd = 5})],4)])
   ]
 
 -----------------------------
@@ -1206,7 +1206,7 @@ boo282 = Map.fromList [
         ("x",(SymInt 1,Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 4}})),
         ("x",(SymInt 2,Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 2, branchEnd = 5}}))]),
     (VarName "x",SymInt 2),
-    (Return,SymInt 2),
+    (Return (Just (Node_Coor {varDeclAt = 4, varFrame = SR {branchStart = 2, branchEnd = 5}})),SymInt 2),
     (Actions,SActions [])
   ]
 
@@ -1222,7 +1222,7 @@ boo283 = Map.fromList [
     (VarAssignments,SVarAssignments [
         ("x",(SymInt 1,Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 4}}))]),
     (VarName "x",SymInt 1),
-    (Return,SymInt 5)
+    (Return (Just (Node_Coor {varDeclAt = 6, varFrame = SR {branchStart = 0, branchEnd = 4}})),SymInt 5)
   ]
 
 -----------------------------
@@ -1232,7 +1232,7 @@ boo283 = Map.fromList [
 boo28_p :: SymStateEnv
 boo28_p = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "boo28_p"),
-    (Return,SymInt 10)
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymInt 10)
   ]
 
 -----------------------------
@@ -1242,7 +1242,7 @@ boo28_p = Map.fromList [
 boo28_m :: SymStateEnv
 boo28_m = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "boo28_m"),
-    (Return,SymInt 5)
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymInt 5)
   ]
 
 -----------------------------
@@ -1276,9 +1276,9 @@ boo28_2 = Map.fromList [
               (VarName "i",SymVar SYT.Int "i" []),
               (VarName "x",SymInt 2),
               (VarName "y",SymInt 0),
-              (Return,SymVar SYT.Int "i" [])])
+              (Return (Just (Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 2, branchEnd = 6}})),SymVar SYT.Int "i" [])])
           Nothing),
-    (Return,SymUnknown ("",SymInt 5) [([(If,SR {branchStart = 2, branchEnd = 6})],5)])
+    (Return (Just (Node_Coor {varDeclAt = 7, varFrame = SR {branchStart = 0, branchEnd = 5}})),SymUnknown ("",SymInt 5) [([(If,SR {branchStart = 2, branchEnd = 6})],5)])
   ]
 
 -----------------------------
@@ -1295,7 +1295,7 @@ boo28_2_1 = Map.fromList [
         ("x",(SymInt 2,Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 2, branchEnd = 6}})),
         ("y",(SymInt 0,Node_Coor {varDeclAt = 4, varFrame = SR {branchStart = 2, branchEnd = 6}}))]),
     (VarName "x",SymInt 2),
-    (Return,SymInt 4),
+    (Return (Just (Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 2, branchEnd = 6}})),SymInt 4),
     (Actions,SActions [])
   ]
 
@@ -1328,7 +1328,7 @@ boo28_4 = Map.fromList [
               (VarName "i",SymVar SYT.Int "i" []),
               (VarName "x",SymInt 1),
               (VarName "y",SymInt 0),
-              (Return,SymVar SYT.Int "i" [])])
+              (Return (Just (Node_Coor {varDeclAt = 4, varFrame = SR {branchStart = 2, branchEnd = 6}})),SymVar SYT.Int "i" [])])
           (Just (Map.fromList [
               (MethodHandle,SMethodHandle SYT.Int "boo28_4"),
               (FormalParms,SFormalParms ["i"]),
@@ -1339,7 +1339,7 @@ boo28_4 = Map.fromList [
                   ("x",(SymInt 2,Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 2, branchEnd = 6}}))]),
               (VarName "i",SymVar SYT.Int "i" []),
               (VarName "x",SymInt 2)]))),
-    (Return,SymUnknown ("",SymInt 5) [([(If,SR {branchStart = 2, branchEnd = 6})],4)])
+    (Return (Just (Node_Coor {varDeclAt = 7, varFrame = SR {branchStart = 0, branchEnd = 4}})),SymUnknown ("",SymInt 5) [([(If,SR {branchStart = 2, branchEnd = 6})],4)])
   ]
 
 -----------------------------
@@ -1357,7 +1357,7 @@ boo28_4_1 = Map.fromList [
         ("y",(SymInt 0,Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 2, branchEnd = 6}}))]),
     (VarName "i",SymVar SYT.Int "i" []),
     (VarName "x",SymInt 1),
-    (Return,SymVar SYT.Int "i" []),
+    (Return (Just (Node_Coor {varDeclAt = 4, varFrame = SR {branchStart = 2, branchEnd = 6}})),SymVar SYT.Int "i" []),
     (Actions,SActions [])
   ]
 
@@ -1376,7 +1376,7 @@ boo28_4_2 = Map.fromList [
         ("x",(SymInt 2,Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 2, branchEnd = 6}}))]),
     (VarName "i",SymVar SYT.Int "i" []),
     (VarName "x",SymInt 2),
-    (Return,SymInt 5),
+    (Return (Just (Node_Coor {varDeclAt = 7, varFrame = SR {branchStart = 0, branchEnd = 4}})),SymInt 5),
     (Actions,SActions [])
   ]
 
@@ -1387,7 +1387,7 @@ boo28_4_2 = Map.fromList [
 boo28_4_p :: SymStateEnv
 boo28_4_p = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "boo28_4_p"),
-    (Return,SymInt 10)
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymInt 10)
   ]
 
 -----------------------------
@@ -1397,7 +1397,7 @@ boo28_4_p = Map.fromList [
 boo28_4_m :: SymStateEnv
 boo28_4_m = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "boo28_4_m"),
-    (Return,SymInt 5)
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymInt 5)
   ]
 
 -----------------------------
@@ -1431,7 +1431,7 @@ boo28_5 = Map.fromList [
               (VarName "i",SymVar SYT.Int "i" []),
               (VarName "x",SymInt 1),
               (VarName "y",SymInt 1),
-              (Return,SBin (SymVar SYT.Int "i" []) SYT.Add (SymInt 1))])
+              (Return (Just (Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 2, branchEnd = 7}})),SBin (SymVar SYT.Int "i" []) SYT.Add (SymInt 1))])
           (Just (Map.fromList [
               (MethodHandle,SMethodHandle SYT.Int "boo28_5"),
               (FormalParms,SFormalParms ["i"]),
@@ -1442,7 +1442,7 @@ boo28_5 = Map.fromList [
                   ("x",(SymInt 2,Node_Coor {varDeclAt = 6, varFrame = SR {branchStart = 2, branchEnd = 7}}))]),
               (VarName "i",SymVar SYT.Int "i" []),
               (VarName "x",SymInt 2)]))),
-    (Return,SymUnknown ("",SymInt 5) [([(If,SR {branchStart = 2, branchEnd = 7})],5)])
+    (Return (Just (Node_Coor {varDeclAt = 8, varFrame = SR {branchStart = 0, branchEnd = 5}})),SymUnknown ("",SymInt 5) [([(If,SR {branchStart = 2, branchEnd = 7})],5)])
   ]
 
 -----------------------------
@@ -1479,7 +1479,7 @@ boo28_6 = Map.fromList [
               (VarName "i",SymVar SYT.Int "i" []),
               (VarName "x",SymInt 1),
               (VarName "y",SymInt 1),
-              (Return,SBin (SymVar SYT.Int "i" []) SYT.Add (SymInt 1))])
+              (Return (Just (Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 2, branchEnd = 7}})),SBin (SymVar SYT.Int "i" []) SYT.Add (SymInt 1))])
           (Just (Map.fromList [
               (MethodHandle,SMethodHandle SYT.Int "boo28_6"),
               (FormalParms,SFormalParms ["i"]),
@@ -1490,7 +1490,7 @@ boo28_6 = Map.fromList [
                   ("x",(SymInt 2,Node_Coor {varDeclAt = 6, varFrame = SR {branchStart = 2, branchEnd = 7}}))]),
               (VarName "i",SymVar SYT.Int "i" []),
               (VarName "x",SymInt 2)]))),
-    (Return,SymUnknown ("",SymInt 7) [([(If,SR {branchStart = 2, branchEnd = 7})],5)])
+    (Return (Just (Node_Coor {varDeclAt = 9, varFrame = SR {branchStart = 0, branchEnd = 5}})),SymUnknown ("",SymInt 7) [([(If,SR {branchStart = 2, branchEnd = 7})],5)])
   ]
 
 -----------------------------
@@ -1509,7 +1509,7 @@ boo28_6_2 = Map.fromList [
         ("y",(SymInt 1,Node_Coor {varDeclAt = 4, varFrame = SR {branchStart = 2, branchEnd = 7}}))]),
     (VarName "i",SymVar SYT.Int "i" []),
     (VarName "x",SymInt 1),
-    (Return,SBin (SymVar SYT.Int "i" []) SYT.Add (SymInt 1)),
+    (Return (Just (Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 2, branchEnd = 7}})),SBin (SymVar SYT.Int "i" []) SYT.Add (SymInt 1)),
     (Actions,SActions [])
   ]
 
@@ -1532,7 +1532,7 @@ boo28_6_3 = Map.fromList [
     (VarName "i",SymVar SYT.Int "i" []),
     (VarName "x",SymInt 1),
     (VarName "y",SymInt 2),
-    (Return,SymInt 7),
+    (Return (Just (Node_Coor {varDeclAt = 8, varFrame = SR {branchStart = 0, branchEnd = 8}})),SymInt 7),
     (Actions,SActions [])
   ]
 
@@ -1554,7 +1554,7 @@ boo28_6_4 = Map.fromList [
     (VarName "i",SymVar SYT.Int "i" []),
     (VarName "x",SymInt 2),
     (VarName "y",SymInt 2),
-    (Return,SymInt 7),
+    (Return (Just (Node_Coor {varDeclAt = 8, varFrame = SR {branchStart = 0, branchEnd = 8}})),SymInt 7),
     (Actions,SActions [])
   ]
 
@@ -1573,7 +1573,7 @@ boo28_6_5 = Map.fromList [
         ("x",(SymInt 2,Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 2, branchEnd = 6}}))]),
     (VarName "i",SymVar SYT.Int "i" []),
     (VarName "x",SymInt 2),
-    (Return,SymInt 2),
+    (Return (Just (Node_Coor {varDeclAt = 7, varFrame = SR {branchStart = 0, branchEnd = 7}})),SymInt 2),
     (Actions,SActions [])
   ]
 
@@ -1608,7 +1608,7 @@ boo28_6_6 = Map.fromList [
               (VarName "i",SymVar SYT.Int "i" []),
               (VarName "x",SymInt 1),
               (VarName "y",SymInt 1),
-              (Return,SBin (SymVar SYT.Int "i" []) SYT.Add (SymInt 1))])
+              (Return (Just (Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 2, branchEnd = 7}})),SBin (SymVar SYT.Int "i" []) SYT.Add (SymInt 1))])
           (Just (Map.fromList [
               (MethodHandle,SMethodHandle SYT.Int "boo28_6_6"),
               (FormalParms,SFormalParms ["i"]),
@@ -1616,7 +1616,7 @@ boo28_6_6 = Map.fromList [
               (VarAssignments,SVarAssignments [("x",(SymInt 1,Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 5}})),("x",(SymInt 2,Node_Coor {varDeclAt = 6, varFrame = SR {branchStart = 2, branchEnd = 7}}))]),
               (VarName "i",SymVar SYT.Int "i" []),
               (VarName "x",SymInt 2)]))),
-    (Return,SymUnknown ("x",SymUnknown ("x",SymInt 1) [([(If,SR {branchStart = 2, branchEnd = 7})],6)]) [([(If,SR {branchStart = 2, branchEnd = 7})],5)])
+    (Return (Just (Node_Coor {varDeclAt = 8, varFrame = SR {branchStart = 0, branchEnd = 5}})),SymUnknown ("x",SymUnknown ("x",SymInt 1) [([(If,SR {branchStart = 2, branchEnd = 7})],6)]) [([(If,SR {branchStart = 2, branchEnd = 7})],5)])
   ]
 
 -----------------------------
@@ -1652,7 +1652,7 @@ boo28_6_6_2 = Map.fromList [
               (VarAssignments,SVarAssignments [("x",(SymInt 1,Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 6}})),("x",(SymInt 2,Node_Coor {varDeclAt = 4, varFrame = SR {branchStart = 2, branchEnd = 5}}))]),
               (VarName "i",SymVar SYT.Int "i" []),
               (VarName "x",SymInt 2)]))),
-    (Return,SBin (SymVar SYT.Int "i" []) SYT.Add (SymUnknown ("x",SymInt 1) [([(If,SR {branchStart = 2, branchEnd = 5})],3),([(If,SR {branchStart = 2, branchEnd = 5})],4)]))
+    (Return (Just (Node_Coor {varDeclAt = 6, varFrame = SR {branchStart = 0, branchEnd = 6}})),SBin (SymVar SYT.Int "i" []) SYT.Add (SymUnknown ("x",SymInt 1) [([(If,SR {branchStart = 2, branchEnd = 5})],3),([(If,SR {branchStart = 2, branchEnd = 5})],4)]))
   ]
 
 -----------------------------
@@ -1699,7 +1699,7 @@ boo28_6_6_3 = Map.fromList [
               (VarName "i",SymVar SYT.Int "i" []),
               (VarName "x",SymInt 2),
               (VarName "y",SBool False)]))),
-    (Return,SBin (SymVar SYT.Int "i" []) SYT.Add (SymUnknown ("x",SymInt 1) [([(If,SR {branchStart = 2, branchEnd = 7})],3),([(If,SR {branchStart = 2, branchEnd = 7})],5)]))
+    (Return (Just (Node_Coor {varDeclAt = 8, varFrame = SR {branchStart = 0, branchEnd = 8}})),SBin (SymVar SYT.Int "i" []) SYT.Add (SymUnknown ("x",SymInt 1) [([(If,SR {branchStart = 2, branchEnd = 7})],3),([(If,SR {branchStart = 2, branchEnd = 7})],5)]))
   ]
 
 -----------------------------
@@ -1728,7 +1728,7 @@ boo28_6_6_4 = Map.fromList [
               (VarName "i",SymVar SYT.Int "i" []),
               (VarName "x",SymInt 1),
               (VarName "y",SymInt 1),
-              (Return,SBin (SymVar SYT.Int "i" []) SYT.Add (SymInt 1))])
+              (Return (Just (Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 2, branchEnd = 8}})),SBin (SymVar SYT.Int "i" []) SYT.Add (SymInt 1))])
           (Just (Map.fromList [
               (MethodHandle,SMethodHandle SYT.Int "boo28_6_6_4"),
               (FormalParms,SFormalParms ["i"]),
@@ -1737,7 +1737,7 @@ boo28_6_6_4 = Map.fromList [
               (VarName "i",SymVar SYT.Int "i" []),
               (VarName "x",SymInt 2),
               (VarName "z",SymInt 9)]))),
-    (Return,SymUnknown ("x",SymUnknown ("x",SymInt 1) [([(If,SR {branchStart = 2, branchEnd = 8})],7)]) [([(If,SR {branchStart = 2, branchEnd = 8})],5)])
+    (Return (Just (Node_Coor {varDeclAt = 9, varFrame = SR {branchStart = 0, branchEnd = 5}})),SymUnknown ("x",SymUnknown ("x",SymInt 1) [([(If,SR {branchStart = 2, branchEnd = 8})],7)]) [([(If,SR {branchStart = 2, branchEnd = 8})],5)])
   ]
 
 -----------------------------
@@ -1772,7 +1772,7 @@ boo28_6_7 = Map.fromList [
               (VarName "i",SymVar SYT.Int "i" []),
               (VarName "x",SymInt 1),
               (VarName "y",SymInt 1),
-              (Return,SBin (SymVar SYT.Int "i" []) SYT.Add (SymInt 1))])
+              (Return (Just (Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 2, branchEnd = 7}})),SBin (SymVar SYT.Int "i" []) SYT.Add (SymInt 1))])
           (Just (Map.fromList [
               (MethodHandle,SMethodHandle SYT.Int "boo28_6_7"),
               (FormalParms,SFormalParms ["i"]),
@@ -1783,7 +1783,7 @@ boo28_6_7 = Map.fromList [
                   ("x",(SymInt 2,Node_Coor {varDeclAt = 6, varFrame = SR {branchStart = 2, branchEnd = 7}}))]),
               (VarName "i",SymVar SYT.Int "i" []),
               (VarName "x",SymInt 2)]))),
-    (Return,SymUnknown ("",SymInt 5) [([(If,SR {branchStart = 2, branchEnd = 7})],5)])
+    (Return (Just (Node_Coor {varDeclAt = 9, varFrame = SR {branchStart = 0, branchEnd = 5}})),SymUnknown ("",SymInt 5) [([(If,SR {branchStart = 2, branchEnd = 7})],5)])
   ]
 
 -----------------------------
@@ -1813,7 +1813,7 @@ boo28_6_8 = Map.fromList [
    SIte (SBin (SBin (SymVar SYT.Int "i" []) SYT.Mod (SymInt 3)) SYT.Eq (SymInt 0))
         (Map.fromList [(MethodHandle,SMethodHandle SYT.Int "boo28_6_8"),(GlobalVars,SGlobalVars []),(FormalParms,SFormalParms ["i"]),(VarBindings,SVarBindings (Map.fromList [("res",Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 8}})])),(VarAssignments,SVarAssignments [("res",(SymInt 0,Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 8}})),("res",(SymInt 1,Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 2, branchEnd = 4}})),("res",(SBin (SymUnknown ("res",SymInt 0) [([(If,SR {branchStart = 2, branchEnd = 4})],3)]) SYT.Mul (SymInt 3),Node_Coor {varDeclAt = 6, varFrame = SR {branchStart = 5, branchEnd = 7}}))]),(VarName "i",SymVar SYT.Int "i" []),(VarName "res",SBin (SymUnknown ("res",SymInt 0) [([(If,SR {branchStart = 2, branchEnd = 4})],3)]) SYT.Mul (SymInt 3)),(ScopeRange (SR {branchStart = 2, branchEnd = 4}),SIte (SBin (SBin (SymVar SYT.Int "i" []) SYT.Mod (SymInt 2)) SYT.Eq (SymInt 0)) (Map.fromList [(MethodHandle,SMethodHandle SYT.Int "boo28_6_8"),(FormalParms,SFormalParms ["i"]),(VarBindings,SVarBindings (Map.fromList [("res",Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 8}})])),(VarAssignments,SVarAssignments [("res",(SymInt 0,Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 8}})),("res",(SymInt 1,Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 2, branchEnd = 4}}))]),(VarName "i",SymVar SYT.Int "i" []),(VarName "res",SymInt 1)]) Nothing)])
         Nothing),
-  (Return,SymUnknown ("res",SymInt 0) [
+  (Return (Just (Node_Coor {varDeclAt = 8, varFrame = SR {branchStart = 0, branchEnd = 8}})),SymUnknown ("res",SymInt 0) [
     ([(If,SR {branchStart = 2, branchEnd = 4})],3),
     ([(If,SR {branchStart = 5, branchEnd = 7})],6)])
   ]
@@ -1826,7 +1826,7 @@ boo28_6_8_call :: SymStateEnv
 boo28_6_8_call = Map.fromList [
   (MethodHandle,SMethodHandle SYT.Void "boo28_6_8_call"),
   (Actions,SActions [SymString "0\n",SymString "1\n",SymString "3\n"]),
-  (Return,SymReturnVoid)
+  (Return (Just (Node_Coor {varDeclAt = 4, varFrame = SR {branchStart = 0, branchEnd = 4}})),SymReturnVoid)
   ]
 
 -----------------------------
@@ -1836,7 +1836,7 @@ boo28_6_8_call = Map.fromList [
 boo28_6_p :: SymStateEnv
 boo28_6_p = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "boo28_6_p"),
-    (Return,SymInt 11)
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymInt 11)
   ]
 
 -----------------------------
@@ -1846,7 +1846,7 @@ boo28_6_p = Map.fromList [
 boo29 :: SymStateEnv
 boo29 = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Bool "boo29"),
-    (Return,SBool False),
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 1, branchEnd = 4}})),SBool False),
     (Actions,SActions [])
   ]
 
@@ -1901,7 +1901,7 @@ boo30 = Map.fromList [
               (VarName "y1",SymNum 0.0),
               (VarName "y2",SymNum 0.0),
               (VarName "z",SymVar SYT.Int "z" []),
-              (Return,SymInt 7)
+              (Return (Just (Node_Coor {varDeclAt = 8, varFrame = SR {branchStart = 6, branchEnd = 11}})),SymInt 7)
           ])
           (Just (Map.fromList [
               (MethodHandle,SMethodHandle SYT.Int "boo30"),
@@ -1924,7 +1924,7 @@ boo30 = Map.fromList [
               (VarName "y1",SymNum 0.0),
               (VarName "y2",SymNum 0.0),
               (VarName "z",SymVar SYT.Int "z" []),
-              (Return,SymInt 17)
+              (Return (Just (Node_Coor {varDeclAt = 10, varFrame = SR {branchStart = 6, branchEnd = 11}})),SymInt 17)
           ])))
   ]
 
@@ -1942,7 +1942,7 @@ boo31 = Map.fromList [
         ("x",(SymInt 0,Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 3}}))]),
     (VarName "x",SymInt 0),
     (VarName "z",SymInt 0),
-    (Return,SymInt 0)
+    (Return (Just (Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 0, branchEnd = 3}})),SymInt 0)
   ]
 
 -----------------------------
@@ -1964,7 +1964,7 @@ boo31_2 = Map.fromList [
     (VarName "y1",SymNum 0.0),
     (VarName "y2",SymNum 0.0),
     (VarName "z",SymInt 0),
-    (Return,SymInt 7)
+    (Return (Just (Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 0, branchEnd = 3}})),SymInt 7)
   ]
 
 -----------------------------
@@ -1985,7 +1985,7 @@ boo31_3 = Map.fromList [
     (VarName "y1",SymNum 0.0),
     (VarName "y2",SymNum 0.0),
     (VarName "z",SymInt 0),
-    (Return,SymInt 0)
+    (Return (Just (Node_Coor {varDeclAt = 4, varFrame = SR {branchStart = 0, branchEnd = 4}})),SymInt 0)
   ]
 
 -----------------------------
@@ -2003,7 +2003,7 @@ boo32 = Map.fromList [
     (VarName "y1",SymVar SYT.Int "y1" []),
     (VarName "y2",SymVar SYT.Int "y2" []),
     (VarName "y3",SymVar SYT.Int "y3" []),
-    (Return,SBin (SBin (SymVar SYT.Int "y1" []) SYT.Add (SymVar SYT.Int "y2" [])) SYT.Add (SymVar SYT.Int "y3" []))
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SBin (SBin (SymVar SYT.Int "y1" []) SYT.Add (SymVar SYT.Int "y2" [])) SYT.Add (SymVar SYT.Int "y3" []))
   ]
 
 -----------------------------
@@ -2021,7 +2021,7 @@ boo32Call = Map.fromList [
     (VarName "y1",SymNum 1.0),
     (VarName "y2",SymNum 2.0),
     (VarName "y3",SymNum 3.0),
-    (Return,SymInt 6)
+    (Return (Just (Node_Coor {varDeclAt = 4, varFrame = SR {branchStart = 0, branchEnd = 4}})),SymInt 6)
   ]
 
 -----------------------------
@@ -2051,10 +2051,10 @@ elemAt = Map.fromList [
                     AccessionViaObject (SObjAcc ["arr","length"]))]),
                (VarName "arr",SymVar (SYT.Array SYT.Int) "arr" []),
                (VarName "pos",SymVar SYT.Int "pos" []),
-               (Return,SException SYT.Int "Exception" "not found")
+               (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 1, branchEnd = 3}})),SException SYT.Int "Exception" "not found")
              ])
           Nothing),
-    (Return,SymUnknown ("arr",SArrayIndexAccess (SYT.Array SYT.Int) "arr" (["pos"],SymVar SYT.Int "pos" [])) [([(If,SR {branchStart = 1, branchEnd = 3})],2)])
+    (Return (Just (Node_Coor {varDeclAt = 4, varFrame = SR {branchStart = 0, branchEnd = 2}})),SymUnknown ("arr",SArrayIndexAccess (SYT.Array SYT.Int) "arr" (["pos"],SymVar SYT.Int "pos" [])) [([(If,SR {branchStart = 1, branchEnd = 3})],2)])
   ]
 
 -----------------------------
@@ -2064,7 +2064,7 @@ elemAt = Map.fromList [
 elemAtCall :: SymStateEnv
 elemAtCall = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "elemAtCall"),
-    (Return,SymInt 4)
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymInt 4)
   ]
 
 -----------------------------
@@ -2100,10 +2100,10 @@ elemAt2 = Map.fromList [
                    (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 3}},AccessionViaObject (SObjAcc ["arr","length"]))]),
                (VarName "arr",SymArray (Just SYT.Int) (Just $ SymInt 5) [SymInt 6,SymInt 5,SymInt 4,SymInt 7,SymInt 8]),
                (VarName "pos",SymVar SYT.Int "pos" []),
-               (Return,SException SYT.Int "Exception" "not found")
+               (Return (Just (Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 2, branchEnd = 4}})),SException SYT.Int "Exception" "not found")
              ])
           Nothing),
-    (Return,SymUnknown ("arr",SArrayIndexAccess (SYT.Array SYT.Int) "arr" (["pos"],SymVar SYT.Int "pos" [])) [([(If,SR {branchStart = 2, branchEnd = 4})],3)])
+    (Return (Just (Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 0, branchEnd = 3}})),SymUnknown ("arr",SArrayIndexAccess (SYT.Array SYT.Int) "arr" (["pos"],SymVar SYT.Int "pos" [])) [([(If,SR {branchStart = 2, branchEnd = 4})],3)])
   ]
 
 -----------------------------
@@ -2113,7 +2113,7 @@ elemAt2 = Map.fromList [
 elemAt2Call :: SymStateEnv
 elemAt2Call = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "elemAt2Call"),
-    (Return,SymInt 4)
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymInt 4)
   ]
 
 -----------------------------
@@ -2123,7 +2123,7 @@ elemAt2Call = Map.fromList [
 elemAt2Call2 :: SymStateEnv
 elemAt2Call2 = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "elemAt2Call2"),
-    (Return,SException SYT.Int "Exception" "not found")
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SException SYT.Int "Exception" "not found")
   ]
 
 -----------------------------
@@ -2144,7 +2144,7 @@ elemAt3 = Map.fromList [
     (VarName "pos",SymVar SYT.Int "pos" []),
     (ScopeRange (SR {branchStart = 1, branchEnd = 8}),
      SIte (SBin (SymVar SYT.Int "pos" []) SYT.Lt (SymInt 0))
-          (Map.fromList [(MethodHandle,SMethodHandle SYT.Int "elemAt3"),(FormalParms,SFormalParms ["pos"]),(VarName "pos",SymVar SYT.Int "pos" []),(Return,SException SYT.Int "Exception" "too small")]) 
+          (Map.fromList [(MethodHandle,SMethodHandle SYT.Int "elemAt3"),(FormalParms,SFormalParms ["pos"]),(VarName "pos",SymVar SYT.Int "pos" []),(Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 1, branchEnd = 8}})),SException SYT.Int "Exception" "too small")]) 
           (Just (Map.fromList [
               (MethodHandle,SMethodHandle SYT.Int "elemAt3"),
               (GlobalVars,SGlobalVars []),
@@ -2170,8 +2170,8 @@ elemAt3 = Map.fromList [
                              AccessionViaObject (SObjAcc ["arr","length"]))]),
                         (VarName "arr",SymArray (Just SYT.Int) (Just (SymInt 5)) [SymInt 6,SymInt 5,SymInt 4,SymInt 7,SymInt 8]),
                         (VarName "pos",SymVar SYT.Int "pos" []),
-                        (Return,SException SYT.Int "Exception" "not found")]) Nothing),
-              (Return,SymUnknown ("arr",SArrayIndexAccess (SYT.Array SYT.Int) "arr" (["pos"],SymVar SYT.Int "pos" [])) [([(If,SR {branchStart = 1, branchEnd = 8}),(If,SR {branchStart = 4, branchEnd = 6})],5)])])
+                        (Return (Just (Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 4, branchEnd = 2}})),SException SYT.Int "Exception" "not found")]) Nothing),
+              (Return (Just (Node_Coor {varDeclAt = 7, varFrame = SR {branchStart = 1, branchEnd = 8}})),SymUnknown ("arr",SArrayIndexAccess (SYT.Array SYT.Int) "arr" (["pos"],SymVar SYT.Int "pos" [])) [([(If,SR {branchStart = 1, branchEnd = 8}),(If,SR {branchStart = 4, branchEnd = 6})],5)])])
           )
     )
   ]
@@ -2190,7 +2190,7 @@ elemAt4 = Map.fromList [
         (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}},
          ViaConstantIndex (SYT.Array SYT.Int,"arr",([],SymInt 3)))]),
     (VarName "arr",SymArray (Just SYT.Int) (Just $ SymInt 5) [SymInt 6,SymInt 5,SymInt 4,SymInt 7,SymInt 8]),
-    (Return,SymInt 7)
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SymInt 7)
   ]
 
 -----------------------------
@@ -2206,7 +2206,7 @@ strFun = Map.fromList [
         ("lastName",(SymString "Soliman",Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 3}}))]),
     (VarName "firstName",SymString "Tarek"),
     (VarName "lastName",SymString "Soliman"),
-    (Return,SymString "Tarek Soliman")
+    (Return (Just (Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 0, branchEnd = 3}})),SymString "Tarek Soliman")
   ]
 
 -----------------------------
@@ -2216,7 +2216,7 @@ strFun = Map.fromList [
 voidFun1 :: SymStateEnv
 voidFun1 = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Void "voidFun1"),
-    (Return,SymReturnVoid)
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymReturnVoid)
   ]
 
 -----------------------------
@@ -2226,7 +2226,7 @@ voidFun1 = Map.fromList [
 voidFun2 :: SymStateEnv
 voidFun2 = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Void "voidFun2"),
-    (Return,SymReturnVoid)
+    (Return Nothing,SymReturnVoid)
   ]
 
 -----------------------------
@@ -2286,7 +2286,7 @@ voidFun3 = Map.fromList [
               (VarName "y",SymString "is one"),
               (VarName "y2",SymString "is not one"),
               (VarName "z",SBin (SBin (SymFun ToString (SBin (SymInt 1) SYT.Add (SymVar SYT.Int "n" []))) SYT.Add (SymString " ")) SYT.Add (SymString "is not one"))]))),
-    (Return,SymReturnVoid)
+    (Return (Just (Node_Coor {varDeclAt = 10, varFrame = SR {branchStart = 0, branchEnd = 10}})),SymReturnVoid)
   ]
 
 -----------------------------
@@ -2299,7 +2299,7 @@ voidFun3Call = Map.fromList [
     (GlobalVars,SGlobalVars ["y2","z"]),
     (VarName "y2",SymString "is not one"),
     (VarName "z",SymString "11 is not one"),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 0, branchEnd = 3}})),SymReturnVoid),
     (Actions,SActions [SymString "11 is not one\n"])
   ]
 
@@ -2322,7 +2322,7 @@ voidFun4 = Map.fromList [
     (VarName "y",SymString "is one"),
     (VarName "z",SymString "1 is one"),
     (Actions,SActions [SymString "1 is one\n"]),
-    (Return,SymReturnVoid)
+    (Return (Just (Node_Coor {varDeclAt = 7, varFrame = SR {branchStart = 0, branchEnd = 7}})),SymReturnVoid)
   ]
 
 -----------------------------
@@ -2333,7 +2333,7 @@ voidFun5 :: SymStateEnv
 voidFun5 = Map.fromList [
   (MethodHandle,SMethodHandle SYT.Void "voidFun5"),
   (Actions,SActions [SymString "Before\n",SymString "1 is one\n",SymString "After\n"]),
-  (Return,SymReturnVoid)
+  (Return (Just (Node_Coor {varDeclAt = 4, varFrame = SR {branchStart = 0, branchEnd = 4}})),SymReturnVoid)
   ]
 
 -----------------------------
@@ -2354,7 +2354,7 @@ voidFun6 = Map.fromList [
         SymFun Println (SymFun ToString (SymVar SYT.Int "n" [])),
         SymFun Println (SymFun ToString (SBin (SymVar SYT.Int "n" []) SYT.Add (SymInt 1))),
         SymFun Println (SymFun ToString (SBin (SymVar SYT.Int "n" []) SYT.Add (SymInt 1)))]),
-    (Return,SymReturnVoid)
+    (Return (Just (Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 0, branchEnd = 5}})),SymReturnVoid)
   ]
 
 -----------------------------
@@ -2378,7 +2378,7 @@ manyArrs = Map.fromList [
          ReAssignment (Right (ViaConstantIndex (SYT.Array SYT.Int,"numbers",([],SymInt 1))),
                        Left (SymNum 5.0)))]),
     (VarName "numbers",SymArray (Just SYT.Int) (Just $ SymInt 2) [SymInt 99,SymInt 5]),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 0, branchEnd = 5}})),SymReturnVoid),
     (Actions,SActions [SymString "[99, 5]\n"])
   ]
 
@@ -2478,7 +2478,7 @@ manyArrs2 = Map.fromList [
     (VarName "numbers2",SymArray (Just SYT.Int) (Just $ SymInt 5) [SymInt 51,SymInt 84,SymInt 92,SymInt 87,SymInt 81]),
     (VarName "numbers3",SymArray (Just SYT.Int) (Just $ SymInt 5) [SymInt 5,SymInt 75,SymInt 34,SymInt 10,SymInt 6]),
     (VarName "strs",SymArray (Just SYT.String) (Just $ SymInt 3) [SymNull SYT.String,SymString "meow",SymNull SYT.String]),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 29, varFrame = SR {branchStart = 0, branchEnd = 29}})),SymReturnVoid),
     (Actions,SActions [SymString "[86, 57, 80, 34, 50, 48, 94]\n",SymString "[51, 84, 92, 87, 81]\n",SymString "[5, 75, 34, 10, 6]\n"])
   ]
 
@@ -2502,7 +2502,7 @@ manyArrs3 = Map.fromList [
          ReAssignment (Right (ViaConstantIndex (SYT.Array SYT.Int,"numbers",([],SymInt 1))),
                        Left (SymNum 5.0)))]),
     (VarName "numbers",SymArray (Just SYT.Int) (Just $ SymInt 2) [SymInt 99,SymInt 5]),
-    (Return,SymArray (Just SYT.Int) (Just $ SymInt 2) [SymInt 99,SymInt 5])
+    (Return (Just (Node_Coor {varDeclAt = 4, varFrame = SR {branchStart = 0, branchEnd = 4}})),SymArray (Just SYT.Int) (Just $ SymInt 2) [SymInt 99,SymInt 5])
   ]
 
 -----------------------------
@@ -2521,7 +2521,7 @@ manyArrs4 = Map.fromList [
          ReAssignment (Right (ViaConstantIndex (SYT.Array SYT.Int,"numbers",([],SymInt 0))),
                        Left (SymNum 99.0)))]),
     (VarName "numbers",SymArray (Just SYT.Int) (Just $ SymInt 2) [SymInt 99,SymNull SYT.Int]),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 4, varFrame = SR {branchStart = 0, branchEnd = 4}})),SymReturnVoid),
     (Actions,SActions [SymString "[99, 0]\n"])
   ]
 
@@ -2567,7 +2567,7 @@ manyArrs5 = Map.fromList [
          Map.fromList [("brand.length",SymInt 5),("i",SymInt 2)],
          Map.fromList [("brand.length",SymInt 5),("i",SymInt 3)],
          Map.fromList [("brand.length",SymInt 5),("i",SymInt 4)]]),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 8, varFrame = SR {branchStart = 0, branchEnd = 8}})),SymReturnVoid),
     (Actions,SActions [SymString "[1. Toyota, 2. Mercedes, 3. BMW, 4. Volkswagen, 5. Skoda]\n"])
   ]
 
@@ -2603,7 +2603,7 @@ manyArrs6 = Map.fromList [
          Map.fromList [("brand.length",SymInt 5),("i",SymInt 2)],
          Map.fromList [("brand.length",SymInt 5),("i",SymInt 3)],
          Map.fromList [("brand.length",SymInt 5),("i",SymInt 4)]]),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 8, varFrame = SR {branchStart = 0, branchEnd = 8}})),SymReturnVoid),
     (Actions,
      SActions [
          SymString "1. Toyota\n",
@@ -2639,7 +2639,7 @@ manyArrs7 = Map.fromList [
            [Node {id = 3, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = ArrayCallExpr {arrName = VarExpr {varType = Nothing, varObj = [], varName = "brand"}, index = Just (VarExpr {varType = Nothing, varObj = [], varName = "i"})}, assEright = BinOpExpr {expr1 = BinOpExpr {expr1 = FunCallExpr {funName = VarExpr {varType = Nothing, varObj = [], varName = "toString"}, funArgs = [BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Plus, expr2 = NumberLiteral 1.0}]}, binOp = Plus, expr2 = StringLiteral ". "}, binOp = Plus, expr2 = ArrayCallExpr {arrName = VarExpr {varType = Nothing, varObj = [], varName = "brand"}, index = Just (VarExpr {varType = Nothing, varObj = [], varName = "i"})}}}}), parent = 1},Node {id = 4, nodeData = ForStep (Just (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "i"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Plus, expr2 = NumberLiteral 1.0}}})), parent = 1}]
            Nothing
            []),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 7, varFrame = SR {branchStart = 0, branchEnd = 7}})),SymReturnVoid),
     (Actions,SActions [SymFun Println (SymVar (SYT.Array SYT.String) "brand" [])])
   ]
 
@@ -2650,7 +2650,7 @@ manyArrs7 = Map.fromList [
 manyArrs7Call1 :: SymStateEnv
 manyArrs7Call1 = Map.fromList [
  (MethodHandle,SMethodHandle SYT.Void "manyArrs7Call1"),
- (Return,SymReturnVoid),
+ (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SymReturnVoid),
  (Actions,SActions [SymString "[1. Toyota, 2. Mercedes, 3. BMW, 4. Volkswagen, 5. Skoda]\n"])
   ]
 
@@ -2666,7 +2666,7 @@ manyArrs7Call2 = Map.fromList [
   (VarName "brand",SymArray (Just SYT.String) (Just $ SymInt 5) [
      SymString "1. Toyota",SymString "2. Mercedes",SymString "3. BMW",
      SymString "4. Volkswagen",SymString "5. Skoda"]),
-  (Return,SymReturnVoid),
+  (Return (Just (Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 0, branchEnd = 3}})),SymReturnVoid),
   (Actions,SActions [SymString "[1. Toyota, 2. Mercedes, 3. BMW, 4. Volkswagen, 5. Skoda]\n"])
   ]
 
@@ -2706,7 +2706,7 @@ ifFun = Map.fromList [
               (VarName "n",SymVar SYT.Int "n" []),
               (VarName "res",SymVar SYT.Int "n" []),
               (VarName "x",SymInt 1)]) Nothing),
-    (Return,SBin (SymUnknown ("res",SymInt 0) [([(If,SR {branchStart = 4, branchEnd = 7})],5)]) SYT.Add (SymInt 1))
+    (Return (Just (Node_Coor {varDeclAt = 8, varFrame = SR {branchStart = 0, branchEnd = 8}})),SBin (SymUnknown ("res",SymInt 0) [([(If,SR {branchStart = 4, branchEnd = 7})],5)]) SYT.Add (SymInt 1))
   ]
 
 -----------------------------
@@ -2716,7 +2716,7 @@ ifFun = Map.fromList [
 ifFunCall :: SymStateEnv
 ifFunCall = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "ifFunCall"),
-    (Return,SymInt 8)
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymInt 8)
   ]
 
 -----------------------------
@@ -2758,7 +2758,7 @@ ifFun2 = Map.fromList [
               (VarName "res",SBin (SymVar SYT.Int "y" []) SYT.Add (SymVar SYT.Int "n" [])),
               (VarName "x",SymInt 1),
               (VarName "y",SymVar SYT.Int "y" [])]) Nothing),
-    (Return,SBin (SymUnknown ("res",SymVar SYT.Int "y" []) [([(If,SR {branchStart = 4, branchEnd = 7})],5)]) SYT.Add (SymInt 1))
+    (Return (Just (Node_Coor {varDeclAt = 8, varFrame = SR {branchStart = 0, branchEnd = 8}})),SBin (SymUnknown ("res",SymVar SYT.Int "y" []) [([(If,SR {branchStart = 4, branchEnd = 7})],5)]) SYT.Add (SymInt 1))
   ]
 
 -----------------------------
@@ -2770,7 +2770,7 @@ ifFun2Call = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "ifFun2Call"),
     (GlobalVars,SGlobalVars ["y"]),
     (VarName "y",SymVar SYT.Int "y" []),
-    (Return,SBin (SymVar SYT.Int "y" []) SYT.Add (SymInt 11))
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SBin (SymVar SYT.Int "y" []) SYT.Add (SymInt 11))
   ]
 
 -----------------------------
@@ -2782,7 +2782,7 @@ ifFun2Call2 = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "ifFun2Call2"),
     (GlobalVars,SGlobalVars ["y"]),
     (VarName "y",SymVar SYT.Int "y" []),
-    (Return,SBin (SymVar SYT.Int "y" []) SYT.Add (SymInt 1))
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SBin (SymVar SYT.Int "y" []) SYT.Add (SymInt 1))
   ]
 
 -----------------------------
@@ -2824,7 +2824,7 @@ ifFun3 = Map.fromList [
               (VarName "res",SymVar SYT.Int "n" []),
               (VarName "x",SymInt 1),
               (VarName "y",SymVar SYT.UnknownNumSymType "y" [])]) Nothing),
-    (Return,SBin (SymUnknown ("res",SymInt 0) [([(If,SR {branchStart = 4, branchEnd = 7})],5)]) SYT.Add (SymInt 1))
+    (Return (Just (Node_Coor {varDeclAt = 8, varFrame = SR {branchStart = 0, branchEnd = 8}})),SBin (SymUnknown ("res",SymInt 0) [([(If,SR {branchStart = 4, branchEnd = 7})],5)]) SYT.Add (SymInt 1))
   ]
 
 -----------------------------
@@ -2852,7 +2852,7 @@ ifFun4 = Map.fromList [
               (VarName "n",SymVar SYT.Int "n" []),
               (VarName "y",SBin (SymVar SYT.Int "y" []) SYT.Add (SymVar SYT.Int "n" []))])
           Nothing),
-    (Return,SymUnknown ("y",SymVar SYT.Int "y" []) [
+    (Return (Just (Node_Coor {varDeclAt = 4, varFrame = SR {branchStart = 0, branchEnd = 4}})),SymUnknown ("y",SymVar SYT.Int "y" []) [
         ([(If,SR {branchStart = 1, branchEnd = 3})],2)])
   ]
 
@@ -2873,7 +2873,7 @@ ifFun4Call = Map.fromList [
         ("z",(SymInt 12,Node_Coor {varDeclAt = 10, varFrame = SR {branchStart = 0, branchEnd = 13}}))]),
     (VarName "y",SymInt 12),
     (VarName "z",SymInt 12),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 13, varFrame = SR {branchStart = 0, branchEnd = 13}})),SymReturnVoid),
     (Actions,SActions [SymString "3\n",SymString "3\n",SymString "-1\n",SymString "-1\n",SymString "12\n",SymString "12\n"])
   ]
 
@@ -2902,7 +2902,7 @@ ifFun5 = Map.fromList [
                   ("y",(SBin (SymInt 2) SYT.Mul (SymVar SYT.Int "n" []),Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 2, branchEnd = 4}}))]),
               (VarName "n",SymVar SYT.Int "n" []),
               (VarName "y",SBin (SymInt 2) SYT.Mul (SymVar SYT.Int "n" []))]) Nothing),
-    (Return,SymUnknown ("y",SymVar SYT.Int "n" []) [([(If,SR {branchStart = 2, branchEnd = 4})],3)])]
+    (Return (Just (Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 0, branchEnd = 5}})),SymUnknown ("y",SymVar SYT.Int "n" []) [([(If,SR {branchStart = 2, branchEnd = 4})],3)])]
 
 -----------------------------
 -----------------------------
@@ -2913,7 +2913,7 @@ ifFun5Call1 = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "ifFun5Call1"),
     (GlobalVars,SGlobalVars ["y"]),
     (VarName "y",SymInt 20),
-    (Return,SymInt 20)
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymInt 20)
   ]
 
 -----------------------------
@@ -2925,7 +2925,7 @@ ifFun5Call2 = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "ifFun5Call2"),
     (GlobalVars,SGlobalVars ["y"]),
     (VarName "y",SymInt (-10)),
-    (Return,SymInt (-10))
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymInt (-10))
   ]
 
 -----------------------------
@@ -2958,7 +2958,7 @@ ifFun6 = Map.fromList [
               (VarName "m",SBin (SymVar SYT.Int "m" []) SYT.Add (SymVar SYT.Int "n" [])),
               (VarName "n",SymVar SYT.Int "n" []),
               (VarName "y",SBin (SymNum (-1.0)) SYT.Mul (SymVar SYT.UnknownNumSymType "y" []))]) Nothing),
-    (Return,SymVar SYT.String "c" [])
+    (Return (Just (Node_Coor {varDeclAt = 6, varFrame = SR {branchStart = 0, branchEnd = 6}})),SymVar SYT.String "c" [])
   ]
 
 -----------------------------
@@ -2977,7 +2977,7 @@ ifFun6Call = Map.fromList [
     (VarName "m",SymInt 11),
     (VarName "s",SymString "something"),
     (VarName "y",SymInt (-5)),
-    (Return,SymString "6.0 dangerous something6")
+    (Return (Just (Node_Coor {varDeclAt = 4, varFrame = SR {branchStart = 0, branchEnd = 4}})),SymString "6.0 dangerous something6")
   ]
 
 -----------------------------
@@ -2996,7 +2996,7 @@ ifFun6Call2 = Map.fromList [
     (VarName "m",SymInt 11),
     (VarName "s",SymString "something"),
     (VarName "y",SymNum (-5.0)),
-    (Return,SymString "dangerous 11")
+    (Return (Just (Node_Coor {varDeclAt = 4, varFrame = SR {branchStart = 0, branchEnd = 4}})),SymString "dangerous 11")
   ]
 
 -----------------------------
@@ -3032,7 +3032,7 @@ ifFun7 = Map.fromList [
             (VarAssignments,SVarAssignments [("w",(SymString "bye",Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 1, branchEnd = 4}}))]),
             (VarName "n",SymVar SYT.Int "n" []),
             (VarName "w",SymString "bye")]))),
-            (Return,SymReturnVoid)
+            (Return (Just (Node_Coor {varDeclAt = 6, varFrame = SR {branchStart = 0, branchEnd = 6}})),SymReturnVoid)
   ]
 
 -----------------------------
@@ -3045,7 +3045,7 @@ ifFun7Call = Map.fromList [
   (GlobalVars,SGlobalVars ["v","s"]),
   (VarName "s",SymString "something"),
   (VarName "v",SymString "hi"),
-  (Return,SymReturnVoid)]
+  (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SymReturnVoid)]
 
 -----------------------------
 -----------------------------
@@ -3058,7 +3058,7 @@ ifFun7Call2 = Map.fromList [
   (VarName "s",SymString "something"),
   (VarName "v",SymString "hi"),
   (VarName "w",SymString "bye"),
-  (Return,SymReturnVoid)]
+  (Return (Just (Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 0, branchEnd = 3}})),SymReturnVoid)]
 
 -----------------------------
 -----------------------------
@@ -3094,7 +3094,7 @@ ifFun7Call3 = Map.fromList [
               (VarName "n",SymVar SYT.Int "t" []),
               (VarName "t",SymVar SYT.Int "t" []),
               (VarName "w",SymString "bye")]))),
-    (Return,SymReturnVoid)]
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SymReturnVoid)]
 
 -----------------------------
 -----------------------------
@@ -3131,7 +3131,7 @@ ifFun8 = Map.fromList [
                   (VarName "n",SymVar SYT.Int "n" []),
                   (VarName "w",SymString "bye"),
                   (Actions,SActions [SymString "bye\n"])]))),
-    (Return,SymReturnVoid)
+    (Return (Just (Node_Coor {varDeclAt = 7, varFrame = SR {branchStart = 0, branchEnd = 7}})),SymReturnVoid)
   ]
 
 -----------------------------
@@ -3144,7 +3144,7 @@ ifFun8Call = Map.fromList [
     (GlobalVars,SGlobalVars ["v","w"]),
     (VarName "v",SymString "hi"),
     (VarName "w",SymString "bye"),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 4, varFrame = SR {branchStart = 0, branchEnd = 4}})),SymReturnVoid),
     (Actions,SActions [SymString "hi\n",SymString "bye\n",SymString "hi\n"])
   ]
 
@@ -3189,7 +3189,7 @@ ifFun9 = Map.fromList [
                   ("w",(SymString "bye",Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 1, branchEnd = 6}}))]),
               (VarName "n",SymVar SYT.Int "n" []),
               (VarName "w",SymString "bye")]))),
-    (Return,SymReturnVoid)
+    (Return (Just (Node_Coor {varDeclAt = 7, varFrame = SR {branchStart = 0, branchEnd = 7}})),SymReturnVoid)
   ]
 
 -----------------------------
@@ -3227,7 +3227,7 @@ ifFun10 = Map.fromList [
                   ("v",(SymString "zuzu",Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 2, branchEnd = 6}}))]),
               (VarName "res",SymInt 1),
               (VarName "v",SymString "zuzu")]) Nothing),
-    (Return,SymInt 0)
+    (Return (Just (Node_Coor {varDeclAt = 9, varFrame = SR {branchStart = 0, branchEnd = 9}})),SymInt 0)
   ]
 
 -----------------------------
@@ -3241,7 +3241,7 @@ ifFun11 = Map.fromList [
     (VarAssignments,SVarAssignments [
         ("res",(SymInt 0,Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 5}}))]),
     (VarName "res",SymInt 0),
-    (Return,SymInt 0)
+    (Return (Just (Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 0, branchEnd = 5}})),SymInt 0)
   ]
 
 -----------------------------
@@ -3270,7 +3270,7 @@ ifFun12 = Map.fromList [
                   ("res",(SymInt 1,Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 2, branchEnd = 4}}))]),
               (VarName "n",SymVar SYT.Int "n" []),
               (VarName "res",SymInt 1)]) Nothing),
-    (Return,SymUnknown ("res",SymInt 0) [([(If,SR {branchStart = 2, branchEnd = 4})],3)])]
+    (Return (Just (Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 0, branchEnd = 5}})),SymUnknown ("res",SymInt 0) [([(If,SR {branchStart = 2, branchEnd = 4})],3)])]
 
 -----------------------------
 -----------------------------
@@ -3305,7 +3305,7 @@ ifFun13 = Map.fromList [
                   ("w",(SymString "bye",Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 1, branchEnd = 4}}))]),
               (VarName "t",SymVar SYT.UnknownNumSymType "t" []),
               (VarName "w",SymString "bye")]))),
-    (Return,SymReturnVoid)
+    (Return (Just (Node_Coor {varDeclAt = 6, varFrame = SR {branchStart = 0, branchEnd = 6}})),SymReturnVoid)
   ]
 
 -----------------------------
@@ -3339,7 +3339,7 @@ ifFun13Call = Map.fromList [
                   ("w",(SymString "bye",Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 1, branchEnd = 4}}))]),
               (VarName "t",SymVar SYT.UnknownNumSymType "t" []),
               (VarName "w",SymString "bye")]))),
-    (Return,SymReturnVoid)
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SymReturnVoid)
   ]
 
 -----------------------------
@@ -3353,7 +3353,7 @@ succFun = Map.fromList [
     (VarAssignments,SVarAssignments [
         ("i",(SBin (SymVar SYT.Int "i" []) SYT.Add (SymInt 1),Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}}))]),
     (VarName "i",SBin (SymVar SYT.Int "i" []) SYT.Add (SymInt 1)),
-    (Return,SymReturnVoid)
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SymReturnVoid)
   ]
 
 -----------------------------
@@ -3368,7 +3368,7 @@ succFunCall = Map.fromList [
    (VarAssignments,SVarAssignments [
        ("n",(SymInt 2,Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 4}}))]),
    (VarName "n",SymInt 2),
-   (Return,SymReturnVoid),
+   (Return (Just (Node_Coor {varDeclAt = 4, varFrame = SR {branchStart = 0, branchEnd = 4}})),SymReturnVoid),
    (Actions,SActions [SymString "2\n"])
   ]
 
@@ -3381,7 +3381,7 @@ callSuccFun = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "callSuccFun"),
     (FormalParms,SFormalParms ["n"]),
     (VarName "n",SymVar SYT.Int "n" []),
-    (Return,SymVar SYT.Int "n" [])
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SymVar SYT.Int "n" [])
   ]
 
 -----------------------------
@@ -3391,7 +3391,7 @@ callSuccFun = Map.fromList [
 callCallSuccFun :: SymStateEnv
 callCallSuccFun = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "callCallSuccFun"),
-    (Return,SymInt 5)
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymInt 5)
   ]
 
 -----------------------------
@@ -3418,7 +3418,7 @@ wrongSum1 = Map.fromList [
     (VarName "t",SymUnknown ("t",SymVar SYT.Int "t" []) [([(For,SR {branchStart = 3, branchEnd = 12})],9)]),
     (VarName "w",SymVar SYT.Int "w" []),
     (ScopeRange (SR {branchStart = 3, branchEnd = 12}),SLoop (Just (Node {id = 3, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Just (BuiltInType Int), varObj = [], varName = "i"}, assEright = VarExpr {varType = Nothing, varObj = [], varName = "n"}}}), parent = 0})) (Just (BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Greater, expr2 = NumberLiteral 0.0})) [Node {id = 5, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "res"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "res"}, binOp = Plus, expr2 = VarExpr {varType = Nothing, varObj = [], varName = "i"}}}}), parent = 3},Node {id = 6, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Just (BuiltInType Int), varObj = [], varName = "z"}, assEright = NumberLiteral 9.0}}), parent = 3},Node {id = 7, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "z"}, assEright = VarExpr {varType = Nothing, varObj = [], varName = "i"}}}), parent = 3},Node {id = 8, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "res"}, assEright = NumberLiteral 0.0}}), parent = 3},Node {id = 9, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "t"}, assEright = VarExpr {varType = Nothing, varObj = [], varName = "i"}}}), parent = 3},Node {id = 10, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "j"}, assEright = VarExpr {varType = Nothing, varObj = [], varName = "c"}}}), parent = 3},Node {id = 11, nodeData = ForStep (Just (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "i"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Minus, expr2 = NumberLiteral 1.0}}})), parent = 3}] Nothing []),
-    (Return,SymInt 0)
+    (Return (Just (Node_Coor {varDeclAt = 13, varFrame = SR {branchStart = 0, branchEnd = 13}})),SymInt 0)
   ]
 
 -----------------------------
@@ -3447,7 +3447,7 @@ wrongSum2 = Map.fromList [
         ([(For,SR {branchStart = 2, branchEnd = 15}),(If,SR {branchStart = 7, branchEnd = 11})],8),
         ([(For,SR {branchStart = 2, branchEnd = 15}),(If,SR {branchStart = 7, branchEnd = 11})],10)]),
     (ScopeRange (SR {branchStart = 2, branchEnd = 15}),SLoop (Just (Node {id = 2, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Just (BuiltInType Int), varObj = [], varName = "i"}, assEright = VarExpr {varType = Nothing, varObj = [], varName = "n"}}}), parent = 0})) (Just (BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Greater, expr2 = NumberLiteral 0.0})) [Node {id = 4, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "res"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "res"}, binOp = Plus, expr2 = VarExpr {varType = Nothing, varObj = [], varName = "i"}}}}), parent = 2},Node {id = 5, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Just (BuiltInType Int), varObj = [], varName = "z"}, assEright = NumberLiteral 9.0}}), parent = 2},Node {id = 6, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "z"}, assEright = VarExpr {varType = Nothing, varObj = [], varName = "i"}}}), parent = 2},Node {id = 7, nodeData = BooleanExpression If (Just (BoolLiteral True)), parent = 2},Node {id = 12, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "res"}, assEright = NumberLiteral 0.0}}), parent = 2},Node {id = 13, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "t"}, assEright = VarExpr {varType = Nothing, varObj = [], varName = "i"}}}), parent = 2},Node {id = 14, nodeData = ForStep (Just (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "i"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Minus, expr2 = NumberLiteral 1.0}}})), parent = 2}] Nothing []),
-    (Return,SymInt 0)
+    (Return (Just (Node_Coor {varDeclAt = 16, varFrame = SR {branchStart = 0, branchEnd = 16}})),SymInt 0)
   ]
 
 -----------------------------
@@ -3470,7 +3470,7 @@ wrongSum3 = Map.fromList [
     (VarName "res",SymInt 0),
     (VarName "t",SymUnknown ("t",SymVar SYT.Int "t" []) [([(For,SR {branchStart = 2, branchEnd = 15})],13)]),
     (ScopeRange (SR {branchStart = 2, branchEnd = 15}),SLoop (Just (Node {id = 2, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Just (BuiltInType Int), varObj = [], varName = "i"}, assEright = VarExpr {varType = Nothing, varObj = [], varName = "n"}}}), parent = 0})) (Just (BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Greater, expr2 = NumberLiteral 0.0})) [Node {id = 4, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "res"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "res"}, binOp = Plus, expr2 = VarExpr {varType = Nothing, varObj = [], varName = "i"}}}}), parent = 2},Node {id = 5, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Just (BuiltInType Int), varObj = [], varName = "z"}, assEright = NumberLiteral 9.0}}), parent = 2},Node {id = 6, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "z"}, assEright = VarExpr {varType = Nothing, varObj = [], varName = "i"}}}), parent = 2},Node {id = 7, nodeData = BooleanExpression If (Just (BoolLiteral False)), parent = 2},Node {id = 12, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "res"}, assEright = NumberLiteral 0.0}}), parent = 2},Node {id = 13, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "t"}, assEright = VarExpr {varType = Nothing, varObj = [], varName = "i"}}}), parent = 2},Node {id = 14, nodeData = ForStep (Just (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "i"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Minus, expr2 = NumberLiteral 1.0}}})), parent = 2}] Nothing []),
-    (Return,SymInt 0)
+    (Return (Just (Node_Coor {varDeclAt = 16, varFrame = SR {branchStart = 0, branchEnd = 16}})),SymInt 0)
   ]
 
 -----------------------------
@@ -3499,7 +3499,7 @@ wrongSum4 = Map.fromList [
       ([(For,SR {branchStart = 2, branchEnd = 15}),(If,SR {branchStart = 7, branchEnd = 11})],8),
       ([(For,SR {branchStart = 2, branchEnd = 15}),(If,SR {branchStart = 7, branchEnd = 11})],10)]),
     (ScopeRange (SR {branchStart = 2, branchEnd = 15}),SLoop (Just (Node {id = 2, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Just (BuiltInType Int), varObj = [], varName = "i"}, assEright = VarExpr {varType = Nothing, varObj = [], varName = "n"}}}), parent = 0})) (Just (BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Greater, expr2 = NumberLiteral 0.0})) [Node {id = 4, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "res"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "res"}, binOp = Plus, expr2 = VarExpr {varType = Nothing, varObj = [], varName = "i"}}}}), parent = 2},Node {id = 5, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Just (BuiltInType Int), varObj = [], varName = "z"}, assEright = NumberLiteral 9.0}}), parent = 2},Node {id = 6, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "z"}, assEright = VarExpr {varType = Nothing, varObj = [], varName = "i"}}}), parent = 2},Node {id = 7, nodeData = BooleanExpression If (Just (BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "v"}, binOp = Eq, expr2 = StringLiteral "bye"})), parent = 2},Node {id = 12, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "res"}, assEright = NumberLiteral 0.0}}), parent = 2},Node {id = 13, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "t"}, assEright = VarExpr {varType = Nothing, varObj = [], varName = "i"}}}), parent = 2},Node {id = 14, nodeData = ForStep (Just (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "i"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Minus, expr2 = NumberLiteral 1.0}}})), parent = 2}] Nothing []),
-    (Return,SymInt 0)
+    (Return (Just (Node_Coor {varDeclAt = 16, varFrame = SR {branchStart = 0, branchEnd = 16}})),SymInt 0)
   ]
 
 -----------------------------
@@ -3529,7 +3529,7 @@ wrongSum5 = Map.fromList [
         ([(For,SR {branchStart = 2, branchEnd = 14}),(If,SR {branchStart = 7, branchEnd = 11})],8),
         ([(For,SR {branchStart = 2, branchEnd = 14}),(If,SR {branchStart = 7, branchEnd = 11})],10)]),
     (ScopeRange (SR {branchStart = 2, branchEnd = 14}),SLoop (Just (Node {id = 2, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Just (BuiltInType Int), varObj = [], varName = "i"}, assEright = VarExpr {varType = Nothing, varObj = [], varName = "n"}}}), parent = 0})) (Just (BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Greater, expr2 = NumberLiteral 0.0})) [Node {id = 4, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "res"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "res"}, binOp = Plus, expr2 = VarExpr {varType = Nothing, varObj = [], varName = "i"}}}}), parent = 2},Node {id = 5, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Just (BuiltInType Int), varObj = [], varName = "z"}, assEright = NumberLiteral 9.0}}), parent = 2},Node {id = 6, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "z"}, assEright = VarExpr {varType = Nothing, varObj = [], varName = "i"}}}), parent = 2},Node {id = 7, nodeData = BooleanExpression If (Just (BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "v"}, binOp = Eq, expr2 = StringLiteral "bye"})), parent = 2},Node {id = 12, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "t"}, assEright = VarExpr {varType = Nothing, varObj = [], varName = "i"}}}), parent = 2},Node {id = 13, nodeData = ForStep (Just (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "i"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Minus, expr2 = NumberLiteral 1.0}}})), parent = 2}] Nothing []),
-    (Return,SymUnknown ("res",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 14})],4),([(For,SR {branchStart = 2, branchEnd = 14}),(If,SR {branchStart = 7, branchEnd = 11})],9)])
+    (Return (Just (Node_Coor {varDeclAt = 15, varFrame = SR {branchStart = 0, branchEnd = 15}})),SymUnknown ("res",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 14})],4),([(For,SR {branchStart = 2, branchEnd = 14}),(If,SR {branchStart = 7, branchEnd = 11})],9)])
   ]
 
 -----------------------------
@@ -3548,7 +3548,7 @@ for1 = Map.fromList [
     (VarName "n",SymVar SYT.Int "n" []),
     (VarName "res",SymInt 0),
     (ScopeRange (SR {branchStart = 2, branchEnd = 5}),SLoop (Just (Node {id = 2, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Just (BuiltInType Int), varObj = [], varName = "i"}, assEright = VarExpr {varType = Nothing, varObj = [], varName = "n"}}}), parent = 0})) (Just (BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Greater, expr2 = NumberLiteral 0.0})) [Node {id = 4, nodeData = ForStep (Just (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "i"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Minus, expr2 = NumberLiteral 1.0}}})), parent = 2}] Nothing []),
-    (Return,SymInt 0)]
+    (Return (Just (Node_Coor {varDeclAt = 6, varFrame = SR {branchStart = 0, branchEnd = 6}})),SymInt 0)]
 
 -----------------------------
 -----------------------------
@@ -3590,7 +3590,7 @@ for2 = Map.fromList [
                 (VarName "n",SymVar SYT.Int "n" []),
                 (VarName "res",SBin (SymUnknown ("res",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 8}),(If,SR {branchStart = 4, branchEnd = 6})],5)]) SYT.Mul (SymInt 3)),
                 (ScopeRange (SR {branchStart = 2, branchEnd = 8}),SLoop (Just (Node {id = 2, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Just (BuiltInType Int), varObj = [], varName = "i"}, assEright = VarExpr {varType = Nothing, varObj = [], varName = "n"}}}), parent = 0})) (Just (BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Greater, expr2 = NumberLiteral 0.0})) [Node {id = 4, nodeData = BooleanExpression If (Just (BinOpExpr {expr1 = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Mod, expr2 = NumberLiteral 2.0}, binOp = Eq, expr2 = NumberLiteral 0.0})), parent = 2},Node {id = 7, nodeData = ForStep (Just (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "i"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Minus, expr2 = NumberLiteral 1.0}}})), parent = 2}] Nothing [])]) Nothing),
-    (Return,SymUnknown ("res",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 8}),(If,SR {branchStart = 4, branchEnd = 6})],5),([(If,SR {branchStart = 9, branchEnd = 11})],10)])]
+    (Return (Just (Node_Coor {varDeclAt = 12, varFrame = SR {branchStart = 0, branchEnd = 12}})),SymUnknown ("res",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 8}),(If,SR {branchStart = 4, branchEnd = 6})],5),([(If,SR {branchStart = 9, branchEnd = 11})],10)])]
 
 -----------------------------
 -----------------------------
@@ -3618,7 +3618,7 @@ for3 = Map.fromList [
     (ScopeRange (SR {branchStart = 2, branchEnd = 5}),SIte (SBin (SBin (SymVar SYT.Int "n" []) SYT.Mod (SymInt 2)) SYT.Eq (SymInt 0)) (Map.fromList [(MethodHandle,SMethodHandle SYT.Int "for3"),(FormalParms,SFormalParms ["n"]),(VarBindings,SVarBindings (Map.fromList [("a",Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 16}})])),(VarAssignments,SVarAssignments [("a",(SymInt 10,Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 2, branchEnd = 5}}))]),(VarName "a",SymInt 10),(VarName "n",SymVar SYT.Int "n" [])]) (Just (Map.fromList [(MethodHandle,SMethodHandle SYT.Int "for3"),(FormalParms,SFormalParms ["n"]),(VarBindings,SVarBindings (Map.fromList [("a",Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 16}})])),(VarAssignments,SVarAssignments [("a",(SymInt 20,Node_Coor {varDeclAt = 4, varFrame = SR {branchStart = 2, branchEnd = 5}}))]),(VarName "a",SymInt 20),(VarName "n",SymVar SYT.Int "n" [])]))),
     (ScopeRange (SR {branchStart = 6, branchEnd = 12}),SLoop (Just (Node {id = 6, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Just (BuiltInType Int), varObj = [], varName = "i"}, assEright = VarExpr {varType = Nothing, varObj = [], varName = "n"}}}), parent = 0})) (Just (BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Greater, expr2 = NumberLiteral 0.0})) [Node {id = 8, nodeData = BooleanExpression If (Just (BinOpExpr {expr1 = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Mod, expr2 = NumberLiteral 2.0}, binOp = Eq, expr2 = NumberLiteral 0.0})), parent = 6},Node {id = 11, nodeData = ForStep (Just (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "i"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Minus, expr2 = NumberLiteral 1.0}}})), parent = 6}] Nothing []),
     (ScopeRange (SR {branchStart = 13, branchEnd = 15}),SIte (SBin (SBin (SymUnknown ("a",SymVar SYT.Int "a" []) [([(If,SR {branchStart = 2, branchEnd = 5})],3),([(If,SR {branchStart = 2, branchEnd = 5})],4),([(For,SR {branchStart = 6, branchEnd = 12}),(If,SR {branchStart = 8, branchEnd = 10})],9)]) SYT.Mod (SymInt 3)) SYT.Eq (SymInt 0)) (Map.fromList [(MethodHandle,SMethodHandle SYT.Int "for3"),(GlobalVars,SGlobalVars []),(FormalParms,SFormalParms ["n"]),(VarBindings,SVarBindings (Map.fromList [("a",Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 16}})])),(VarAssignments,SVarAssignments [("i",(SymVar SYT.Int "i" [ForAccumulator (SR {branchStart = 6, branchEnd = 12}) (SymVar SYT.Int "n" [])],Node_Coor {varDeclAt = 6, varFrame = SR {branchStart = 6, branchEnd = 12}})),("a",(SymInt 10,Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 2, branchEnd = 5}})),("a",(SymInt 20,Node_Coor {varDeclAt = 4, varFrame = SR {branchStart = 2, branchEnd = 5}})),("a",(SBin (SymUnknown ("a",SymVar SYT.Int "a" []) [([(If,SR {branchStart = 2, branchEnd = 5})],3),([(If,SR {branchStart = 2, branchEnd = 5})],4)]) SYT.Add (SymInt 5),Node_Coor {varDeclAt = 9, varFrame = SR {branchStart = 8, branchEnd = 10}})),("a",(SBin (SymUnknown ("a",SymVar SYT.Int "a" []) [([(If,SR {branchStart = 2, branchEnd = 5})],3),([(If,SR {branchStart = 2, branchEnd = 5})],4),([(For,SR {branchStart = 6, branchEnd = 12}),(If,SR {branchStart = 8, branchEnd = 10})],9)]) SYT.Mul (SymInt 3),Node_Coor {varDeclAt = 14, varFrame = SR {branchStart = 13, branchEnd = 15}}))]),(VarName "a",SBin (SymUnknown ("a",SymVar SYT.Int "a" []) [([(If,SR {branchStart = 2, branchEnd = 5})],3),([(If,SR {branchStart = 2, branchEnd = 5})],4),([(For,SR {branchStart = 6, branchEnd = 12}),(If,SR {branchStart = 8, branchEnd = 10})],9)]) SYT.Mul (SymInt 3)),(VarName "n",SymVar SYT.Int "n" []),(ScopeRange (SR {branchStart = 2, branchEnd = 5}),SIte (SBin (SBin (SymVar SYT.Int "n" []) SYT.Mod (SymInt 2)) SYT.Eq (SymInt 0)) (Map.fromList [(MethodHandle,SMethodHandle SYT.Int "for3"),(FormalParms,SFormalParms ["n"]),(VarBindings,SVarBindings (Map.fromList [("a",Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 16}})])),(VarAssignments,SVarAssignments [("a",(SymInt 10,Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 2, branchEnd = 5}}))]),(VarName "a",SymInt 10),(VarName "n",SymVar SYT.Int "n" [])]) (Just (Map.fromList [(MethodHandle,SMethodHandle SYT.Int "for3"),(FormalParms,SFormalParms ["n"]),(VarBindings,SVarBindings (Map.fromList [("a",Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 16}})])),(VarAssignments,SVarAssignments [("a",(SymInt 20,Node_Coor {varDeclAt = 4, varFrame = SR {branchStart = 2, branchEnd = 5}}))]),(VarName "a",SymInt 20),(VarName "n",SymVar SYT.Int "n" [])]))),(ScopeRange (SR {branchStart = 6, branchEnd = 12}),SLoop (Just (Node {id = 6, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Just (BuiltInType Int), varObj = [], varName = "i"}, assEright = VarExpr {varType = Nothing, varObj = [], varName = "n"}}}), parent = 0})) (Just (BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Greater, expr2 = NumberLiteral 0.0})) [Node {id = 8, nodeData = BooleanExpression If (Just (BinOpExpr {expr1 = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Mod, expr2 = NumberLiteral 2.0}, binOp = Eq, expr2 = NumberLiteral 0.0})), parent = 6},Node {id = 11, nodeData = ForStep (Just (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "i"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Minus, expr2 = NumberLiteral 1.0}}})), parent = 6}] Nothing [])]) Nothing),
-    (Return,SymUnknown ("a",SymVar SYT.Int "a" []) [([(If,SR {branchStart = 2, branchEnd = 5})],3),([(If,SR {branchStart = 2, branchEnd = 5})],4),([(For,SR {branchStart = 6, branchEnd = 12}),(If,SR {branchStart = 8, branchEnd = 10})],9),([(If,SR {branchStart = 13, branchEnd = 15})],14)])
+    (Return (Just (Node_Coor {varDeclAt = 16, varFrame = SR {branchStart = 0, branchEnd = 16}})),SymUnknown ("a",SymVar SYT.Int "a" []) [([(If,SR {branchStart = 2, branchEnd = 5})],3),([(If,SR {branchStart = 2, branchEnd = 5})],4),([(For,SR {branchStart = 6, branchEnd = 12}),(If,SR {branchStart = 8, branchEnd = 10})],9),([(If,SR {branchStart = 13, branchEnd = 15})],14)])
   ]
 
 -----------------------------
@@ -3638,7 +3638,7 @@ sum1 = Map.fromList [
     (VarName "n",SymUnknown ("n",SymVar SYT.Int "n" []) [([(For,SR {branchStart = 2, branchEnd = 6})],5)]),
     (VarName "res",SymUnknown ("res",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 6})],4)]),
     (ScopeRange (SR {branchStart = 2, branchEnd = 6}),SLoop Nothing (Just (BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "n"}, binOp = Greater, expr2 = NumberLiteral 0.0})) [Node {id = 4, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "res"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "res"}, binOp = Plus, expr2 = VarExpr {varType = Nothing, varObj = [], varName = "n"}}}}), parent = 2},Node {id = 5, nodeData = ForStep (Just (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "n"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "n"}, binOp = Minus, expr2 = NumberLiteral 1.0}}})), parent = 2}] Nothing []),
-    (Return,SymUnknown ("res",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 6})],4)])]
+    (Return (Just (Node_Coor {varDeclAt = 7, varFrame = SR {branchStart = 0, branchEnd = 7}})),SymUnknown ("res",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 6})],4)])]
 
 -----------------------------
 -----------------------------
@@ -3653,7 +3653,7 @@ sum1Call1 = Map.fromList [
          [Node {id = 4, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "res"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "res"}, binOp = Plus, expr2 = VarExpr {varType = Nothing, varObj = [], varName = "n"}}}}), parent = 2},Node {id = 5, nodeData = ForStep (Just (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "n"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "n"}, binOp = Minus, expr2 = NumberLiteral 1.0}}})), parent = 2}]
          Nothing
          []),
-  (Return,SLoopFailure (SR {branchStart = 2, branchEnd = 6}) 20)
+  (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SLoopFailure (SR {branchStart = 2, branchEnd = 6}) 20)
  ]
 
 -----------------------------
@@ -3671,7 +3671,7 @@ sum1Call2 = Map.fromList [
          [Node {id = 4, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "res"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "res"}, binOp = Plus, expr2 = VarExpr {varType = Nothing, varObj = [], varName = "n"}}}}), parent = 2},Node {id = 5, nodeData = ForStep (Just (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "n"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "n"}, binOp = Minus, expr2 = NumberLiteral 1.0}}})), parent = 2}]
          Nothing
          []),
-  (Return,SymFun ToString (
+  (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymFun ToString (
      (SymUnknown ("res",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 6})],4)])))
   ]
 
@@ -3685,7 +3685,7 @@ sum1Call3 = Map.fromList [
   (GlobalVars,SGlobalVars ["x"]),
   (VarAssignments,SVarAssignments [("x",(SymInt 3,Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}}))]),
   (VarName "x",SymInt 3),
-  (Return,SymString "6")
+  (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SymString "6")
   ]
 
 -----------------------------
@@ -3709,7 +3709,7 @@ sum2 = Map.fromList [
   (VarName "res",SymUnknown ("res",SymInt 0) [([(For,SR {branchStart = 3, branchEnd = 7})],5)]),
   (ScopeRange (SR {branchStart = 3, branchEnd = 7}),SLoop (Just (Node {id = 3, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Just (BuiltInType Int), varObj = [], varName = "i"}, assEright = NumberLiteral 0.0}}), parent = 0})) (Just (BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "n"}, binOp = Greater, expr2 = NumberLiteral 0.0})) [Node {id = 5, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "res"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "res"}, binOp = Plus, expr2 = VarExpr {varType = Nothing, varObj = [], varName = "n"}}}}), parent = 3},Node {id = 6, nodeData = ForStep (Just (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "n"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "n"}, binOp = Minus, expr2 = NumberLiteral 1.0}}})), parent = 3}] Nothing []),
   (LoopFailure,SLoopFailure (SR {branchStart = 3, branchEnd = 7}) 20),
-  (Return,SymUnknown ("res",SymInt 0) [([(For,SR {branchStart = 3, branchEnd = 7})],5)])
+  (Return (Just (Node_Coor {varDeclAt = 8, varFrame = SR {branchStart = 0, branchEnd = 8}})),SymUnknown ("res",SymInt 0) [([(For,SR {branchStart = 3, branchEnd = 7})],5)])
   ]
 
 -----------------------------
@@ -3726,7 +3726,7 @@ sum4 = Map.fromList [
     (VarName "n",SymUnknown ("n",SymVar SYT.Int "n" []) [([(For,SR {branchStart = 2, branchEnd = 7})],5)]),
     (VarName "res",SymUnknown ("res",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 7})],4)]),
     (ScopeRange (SR {branchStart = 2, branchEnd = 7}),SLoop Nothing (Just (BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "n"}, binOp = Greater, expr2 = NumberLiteral 0.0})) [Node {id = 4, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "res"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "res"}, binOp = Plus, expr2 = VarExpr {varType = Nothing, varObj = [], varName = "n"}}}}), parent = 2},Node {id = 5, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "n"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "n"}, binOp = Minus, expr2 = NumberLiteral 1.0}}}), parent = 2},Node {id = 6, nodeData = ForStep Nothing, parent = 2}] Nothing []),
-    (Return,SymUnknown ("res",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 7})],4)])
+    (Return (Just (Node_Coor {varDeclAt = 8, varFrame = SR {branchStart = 0, branchEnd = 8}})),SymUnknown ("res",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 7})],4)])
   ]
 
 -----------------------------
@@ -3736,7 +3736,7 @@ sum4 = Map.fromList [
 sum4Call :: SymStateEnv
 sum4Call = Map.fromList [
    (MethodHandle,SMethodHandle SYT.Int "sum4Call"),
-   (Return,SymInt 6)
+   (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymInt 6)
   ]
 
 -----------------------------
@@ -3753,7 +3753,7 @@ sum1_While = Map.fromList [
     (VarName "n",SymUnknown ("n",SymVar SYT.Int "n" []) [([(For,SR {branchStart = 2, branchEnd = 5})],4)]),
     (VarName "res",SymUnknown ("res",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 5})],3)]),
     (ScopeRange (SR {branchStart = 2, branchEnd = 5}),SLoop Nothing (Just (BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "n"}, binOp = Greater, expr2 = NumberLiteral 0.0})) [Node {id = 3, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "res"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "res"}, binOp = Plus, expr2 = VarExpr {varType = Nothing, varObj = [], varName = "n"}}}}), parent = 2},Node {id = 4, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "n"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "n"}, binOp = Minus, expr2 = NumberLiteral 1.0}}}), parent = 2}] Nothing []),
-    (Return,SymUnknown ("res",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 5})],3)])
+    (Return (Just (Node_Coor {varDeclAt = 6, varFrame = SR {branchStart = 0, branchEnd = 6}})),SymUnknown ("res",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 5})],3)])
   ]
 
 -----------------------------
@@ -3763,7 +3763,7 @@ sum1_While = Map.fromList [
 sum1_WhileCall :: SymStateEnv
 sum1_WhileCall = Map.fromList [
    (MethodHandle,SMethodHandle SYT.Int "sum1_WhileCall"),
-   (Return,SymInt 6)
+   (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymInt 6)
   ]
 
 -----------------------------
@@ -3789,7 +3789,7 @@ sum1_While2 = Map.fromList [
            [Node {id = 3, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "res"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "res"}, binOp = Plus, expr2 = VarExpr {varType = Nothing, varObj = [], varName = "n"}}}}), parent = 2},Node {id = 4, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "n"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "n"}, binOp = Minus, expr2 = NumberLiteral 1.0}}}), parent = 2},Node {id = 5, nodeData = BooleanExpression If (Just (BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "n"}, binOp = LessEq, expr2 = NumberLiteral 0.0})), parent = 2}]
            Nothing
            []),
-    (Return,SymUnknown ("res",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 8})],3)])
+    (Return (Just (Node_Coor {varDeclAt = 9, varFrame = SR {branchStart = 0, branchEnd = 9}})),SymUnknown ("res",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 8})],3)])
   ]
 
 -----------------------------
@@ -3799,7 +3799,7 @@ sum1_While2 = Map.fromList [
 sum1_While2Call1 :: SymStateEnv
 sum1_While2Call1 = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "sum1_While2Call1"),
-    (Return,SymInt 0)
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymInt 0)
   ]
 
 -----------------------------
@@ -3809,7 +3809,7 @@ sum1_While2Call1 = Map.fromList [
 sum1_While2Call2 :: SymStateEnv
 sum1_While2Call2 = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "sum1_While2Call2"),
-    (Return,SymInt 6)
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymInt 6)
   ]
 
 -----------------------------
@@ -3842,7 +3842,7 @@ sumOddNums = Map.fromList [
            [Node {id = 4, nodeData = BooleanExpression If (Just (BinOpExpr {expr1 = BinOpExpr {expr1 = ArrayCallExpr {arrName = VarExpr {varType = Nothing, varObj = [], varName = "nums"}, index = Just (VarExpr {varType = Nothing, varObj = [], varName = "i"})}, binOp = Mod, expr2 = NumberLiteral 2.0}, binOp = Eq, expr2 = NumberLiteral 0.0})), parent = 2},Node {id = 7, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "sum"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "sum"}, binOp = Plus, expr2 = ArrayCallExpr {arrName = VarExpr {varType = Nothing, varObj = [], varName = "nums"}, index = Just (VarExpr {varType = Nothing, varObj = [], varName = "i"})}}}}), parent = 2},Node {id = 8, nodeData = ForStep (Just (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "i"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Plus, expr2 = NumberLiteral 1.0}}})), parent = 2}]
            Nothing
            []),
-    (Return,SymUnknown ("sum",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 9})],7)])
+    (Return (Just (Node_Coor {varDeclAt = 10, varFrame = SR {branchStart = 0, branchEnd = 10}})),SymUnknown ("sum",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 9})],7)])
   ]
 
 -----------------------------
@@ -3857,7 +3857,7 @@ sumOddNumsCall1 = Map.fromList [
     (VarAssignments,SVarAssignments [
         ("x",(SymInt 4,Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}}))]),
     (VarName "x",SymInt 4),
-    (Return,SymInt 4)
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SymInt 4)
   ]
 
 -----------------------------
@@ -3872,7 +3872,7 @@ sumOddNumsCall2 = Map.fromList [
     (VarAssignments,SVarAssignments [
         ("x",(SymInt 4,Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}}))]),
     (VarName "x",SymInt 4),
-    (Return,SymInt 4)
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SymInt 4)
   ]
 
 -----------------------------
@@ -3905,7 +3905,7 @@ sumUntilNegative = Map.fromList [
            [Node {id = 4, nodeData = BooleanExpression If (Just (BinOpExpr {expr1 = ArrayCallExpr {arrName = VarExpr {varType = Nothing, varObj = [], varName = "nums"}, index = Just (VarExpr {varType = Nothing, varObj = [], varName = "i"})}, binOp = Less, expr2 = NumberLiteral 0.0})), parent = 2},Node {id = 7, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "sum"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "sum"}, binOp = Plus, expr2 = ArrayCallExpr {arrName = VarExpr {varType = Nothing, varObj = [], varName = "nums"}, index = Just (VarExpr {varType = Nothing, varObj = [], varName = "i"})}}}}), parent = 2},Node {id = 8, nodeData = ForStep (Just (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "i"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Plus, expr2 = NumberLiteral 1.0}}})), parent = 2}]
            Nothing
            []),
-    (Return,SymUnknown ("sum",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 9})],7)])
+    (Return (Just (Node_Coor {varDeclAt = 10, varFrame = SR {branchStart = 0, branchEnd = 10}})),SymUnknown ("sum",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 9})],7)])
   ]
 
 -----------------------------
@@ -3915,7 +3915,7 @@ sumUntilNegative = Map.fromList [
 sumUntilNegativeCall1 :: SymStateEnv
 sumUntilNegativeCall1 = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "sumUntilNegativeCall1"),
-    (Return,SymInt 0)
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymInt 0)
   ]
 
 -----------------------------
@@ -3925,7 +3925,7 @@ sumUntilNegativeCall1 = Map.fromList [
 sumUntilNegativeCall2 :: SymStateEnv
 sumUntilNegativeCall2 = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "sumUntilNegativeCall2"),
-    (Return,SymInt 5)
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymInt 5)
   ]
 
 -----------------------------
@@ -3963,7 +3963,7 @@ processArray1 = Map.fromList [
            [Node {id = 4, nodeData = BooleanExpression If (Just (BinOpExpr {expr1 = BinOpExpr {expr1 = ArrayCallExpr {arrName = VarExpr {varType = Nothing, varObj = [], varName = "arr"}, index = Just (VarExpr {varType = Nothing, varObj = [], varName = "i"})}, binOp = Mod, expr2 = NumberLiteral 2.0}, binOp = Eq, expr2 = NumberLiteral 0.0})), parent = 2},Node {id = 8, nodeData = ForStep (Just (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "i"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Plus, expr2 = NumberLiteral 1.0}}})), parent = 2}]
            Nothing
            []),
-    (Return,SymUnknown ("sum",SymInt 0) [
+    (Return (Just (Node_Coor {varDeclAt = 10, varFrame = SR {branchStart = 0, branchEnd = 10}})),SymUnknown ("sum",SymInt 0) [
         ([(For,SR {branchStart = 2, branchEnd = 9}),(If,SR {branchStart = 4, branchEnd = 7})],5),
         ([(For,SR {branchStart = 2, branchEnd = 9}),(If,SR {branchStart = 4, branchEnd = 7})],6)])
   ]
@@ -3980,7 +3980,7 @@ processArray1Call = Map.fromList [
     (VarAssignments,SVarAssignments [
         ("x",(SymInt 2,Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}}))]),
     (VarName "x",SymInt 2),
-    (Return,SymInt 2)
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SymInt 2)
   ]
 
 -----------------------------
@@ -3995,7 +3995,7 @@ isEmpty = Map.fromList [
         (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}},
          AccessionViaObject (SObjAcc ["arr","length"]))]),
     (VarName "arr",SymVar (SYT.Array SYT.Int) "arr" []),
-    (Return,SBin (SObjAcc ["arr","length"]) SYT.Eq (SymInt 0))
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SBin (SObjAcc ["arr","length"]) SYT.Eq (SymInt 0))
   ]
 
 -----------------------------
@@ -4005,7 +4005,7 @@ isEmpty = Map.fromList [
 callIsEmpty :: SymStateEnv
 callIsEmpty = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Bool "callIsEmpty"),
-    (Return,SBool True)
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SBool True)
   ]
 
 -----------------------------
@@ -4015,7 +4015,7 @@ callIsEmpty = Map.fromList [
 callIsNotEmpty :: SymStateEnv
 callIsNotEmpty = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Bool "callIsNotEmpty"),
-    (Return,SBool False)
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SBool False)
   ]
 
 -----------------------------
@@ -4046,7 +4046,7 @@ fillArray = Map.fromList [
            [Node {id = 4, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = ArrayCallExpr {arrName = VarExpr {varType = Nothing, varObj = [], varName = "arr"}, index = Just (VarExpr {varType = Nothing, varObj = [], varName = "i"})}, assEright = VarExpr {varType = Nothing, varObj = [], varName = "elem"}}}), parent = 2},Node {id = 5, nodeData = ForStep (Just (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "i"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Plus, expr2 = NumberLiteral 1.0}}})), parent = 2}]
            Nothing
            []),
-    (Return,SymUnknown ("arr",SymArray (Just SYT.Int) (Just (SymVar SYT.Int "size" [])) []) [([(For,SR {branchStart = 2, branchEnd = 6})],4)])
+    (Return (Just (Node_Coor {varDeclAt = 7, varFrame = SR {branchStart = 0, branchEnd = 7}})),SymUnknown ("arr",SymArray (Just SYT.Int) (Just (SymVar SYT.Int "size" [])) []) [([(For,SR {branchStart = 2, branchEnd = 6})],4)])
   ]
 
 -----------------------------
@@ -4056,7 +4056,7 @@ fillArray = Map.fromList [
 fillArrayCall :: SymStateEnv
 fillArrayCall = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Void "fillArrayCall"),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SymReturnVoid),
     (Actions,SActions [SymString "[10, 10, 10, 10, 10]\n"])
   ]
 
@@ -4092,7 +4092,7 @@ sqrtCall1 = Map.fromList [
     (VarAssignments,SVarAssignments [
         ("x",(SymInt 3,Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}}))]),
     (VarName "x",SymInt 3),
-    (Return,SymInt 3)
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SymInt 3)
   ]
 
 -----------------------------
@@ -4107,7 +4107,7 @@ sqrtCall2 = Map.fromList [
     (VarAssignments,SVarAssignments [
         ("x",(SException SYT.Int "Exception" "not found",Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}}))]),
     (VarName "x",SException SYT.Int "Exception" "not found"),
-    (Return,SException SYT.Int "Exception" "not found")
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SException SYT.Int "Exception" "not found")
   ]
 
 -----------------------------
@@ -4161,7 +4161,7 @@ boo34 = Map.fromList [
               (VarName "input",SymVar SYT.String "input" []),
               (VarName "msg",SymString "empty"),
               (VarName "status",SymString "empty")]))),
-              (Return,SymReturnVoid)
+              (Return (Just (Node_Coor {varDeclAt = 7, varFrame = SR {branchStart = 0, branchEnd = 7}})),SymReturnVoid)
   ]
 
 -----------------------------
@@ -4173,7 +4173,7 @@ boo34Call = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Void "boo34Call"),
     (GlobalVars,SGlobalVars ["status"]),
     (VarName "status",SymString "empty"),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 0, branchEnd = 5}})),SymReturnVoid),
     (Actions,SActions [SymString "non-empty\n",SymString "empty\n"])
   ]
 
@@ -4211,7 +4211,7 @@ getMax = Map.fromList [
                   (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}},
                    AccessionViaObject (SObjAcc ["arr","length"]))]),
               (VarName "arr",SymVar (SYT.Array SYT.Int) "arr" []),
-              (Return,SException SYT.Int "Exception" "empty array")]) 
+              (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 1, branchEnd = 12}})),SException SYT.Int "Exception" "empty array")]) 
           (Just (Map.fromList [
               (MethodHandle,SMethodHandle SYT.Int "getMax"),
               (GlobalVars,SGlobalVars []),
@@ -4246,7 +4246,7 @@ getMax = Map.fromList [
                      [Node {id = 6, nodeData = BooleanExpression If (Just (BinOpExpr {expr1 = ArrayCallExpr {arrName = VarExpr {varType = Nothing, varObj = [], varName = "arr"}, index = Just (VarExpr {varType = Nothing, varObj = [], varName = "i"})}, binOp = Greater, expr2 = VarExpr {varType = Nothing, varObj = [], varName = "max"}})), parent = 4},Node {id = 9, nodeData = ForStep (Just (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "i"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Plus, expr2 = NumberLiteral 1.0}}})), parent = 4}]
                      Nothing
                      []),
-              (Return,SymUnknown ("max",SArrayIndexAccess (SYT.Array SYT.Int) "arr" ([],SymInt 0)) [
+              (Return (Just (Node_Coor {varDeclAt = 11, varFrame = SR {branchStart = 1, branchEnd = 12}})),SymUnknown ("max",SArrayIndexAccess (SYT.Array SYT.Int) "arr" ([],SymInt 0)) [
                   ([(If,SR {branchStart = 1, branchEnd = 12}),
                     (For,SR {branchStart = 4, branchEnd = 10}),
                     (If,SR {branchStart = 6, branchEnd = 8})],7)])]))
@@ -4260,7 +4260,7 @@ getMax = Map.fromList [
 getMaxCall :: SymStateEnv
 getMaxCall = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Int "getMaxCall"),
-    (Return,SymInt 9)
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SymInt 9)
   ]
 
 -----------------------------
@@ -4290,7 +4290,7 @@ swap = Map.fromList [
     (VarName "i",SymVar SYT.Int "i" []),
     (VarName "j",SymVar SYT.Int "j" []),
     (VarName "temp",SArrayIndexAccess (SYT.Array SYT.Int) "arr" (["i"],SymVar SYT.Int "i" [])),
-    (Return,SymReturnVoid)
+    (Return (Just (Node_Coor {varDeclAt = 4, varFrame = SR {branchStart = 0, branchEnd = 4}})),SymReturnVoid)
   ]
 
 -----------------------------
@@ -4305,7 +4305,7 @@ swapCall = Map.fromList [
     (VarAssignments,SVarAssignments [
         ("arr",(SymArray (Just SYT.Int) (Just $ SymInt 9) [SymInt 5,SymInt 4,SymInt 6,SymInt 4,SymInt 7,SymInt 8,SymInt 9,SymInt 0,SymInt 1],Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 3}}))]),
     (VarName "arr",SymArray (Just SYT.Int) (Just $ SymInt 9) [SymInt 4,SymInt 5,SymInt 6,SymInt 4,SymInt 7,SymInt 8,SymInt 9,SymInt 0,SymInt 1]),
-    (Return,SymReturnVoid)
+    (Return (Just (Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 0, branchEnd = 3}})),SymReturnVoid)
   ]
 
 -----------------------------
@@ -4337,7 +4337,7 @@ partition = Map.fromList [
     (VarName "low",SymVar SYT.Int "low" []),
     (VarName "pivot",SArrayIndexAccess (SYT.Array SYT.Int) "arr" (["high"],SymVar SYT.Int "high" [])),
     (ScopeRange (SR {branchStart = 3, branchEnd = 10}),SLoop (Just (Node {id = 3, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Just (BuiltInType Int), varObj = [], varName = "j"}, assEright = VarExpr {varType = Nothing, varObj = [], varName = "low"}}}), parent = 0})) (Just (BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "j"}, binOp = Less, expr2 = VarExpr {varType = Nothing, varObj = [], varName = "high"}})) [Node {id = 5, nodeData = BooleanExpression If (Just (BinOpExpr {expr1 = ArrayCallExpr {arrName = VarExpr {varType = Nothing, varObj = [], varName = "arr"}, index = Just (VarExpr {varType = Nothing, varObj = [], varName = "j"})}, binOp = Less, expr2 = VarExpr {varType = Nothing, varObj = [], varName = "pivot"}})), parent = 3},Node {id = 9, nodeData = ForStep (Just (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "j"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "j"}, binOp = Plus, expr2 = NumberLiteral 1.0}}})), parent = 3}] Nothing []),
-    (Return,SBin (SymUnknown ("i",SBin (SymVar SYT.Int "low" []) SYT.Sub (SymInt 1)) [([(For,SR {branchStart = 3, branchEnd = 10}),(If,SR {branchStart = 5, branchEnd = 8})],6)]) SYT.Add (SymInt 1))
+    (Return (Just (Node_Coor {varDeclAt = 12, varFrame = SR {branchStart = 0, branchEnd = 12}})),SBin (SymUnknown ("i",SBin (SymVar SYT.Int "low" []) SYT.Sub (SymInt 1)) [([(For,SR {branchStart = 3, branchEnd = 10}),(If,SR {branchStart = 5, branchEnd = 8})],6)]) SYT.Add (SymInt 1))
   ]
 
 -----------------------------
@@ -4355,7 +4355,7 @@ partitionCall1 = Map.fromList [
         ("x",(SymInt 0,Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 5}}))]),
     (VarName "arr",SymArray (Just SYT.Int) (Just $ SymInt 1) [SymInt 7]),
     (VarName "x",SymInt 0),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 0, branchEnd = 5}})),SymReturnVoid),
     (Actions,SActions [SymString "[7]\n",SymString "0\n"])
   ]
 
@@ -4374,7 +4374,7 @@ partitionCall2 = Map.fromList [
         ("x",(SymInt 0,Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 5}}))]),
     (VarName "arr",SymArray (Just SYT.Int) (Just $ SymInt 2) [SymInt 7,SymInt 9]),
     (VarName "x",SymInt 0),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 0, branchEnd = 5}})),SymReturnVoid),
     (Actions,SActions [SymString "[7, 9]\n",SymString "0\n"])
   ]
 
@@ -4393,7 +4393,7 @@ partitionCall3 = Map.fromList [
         ("x",(SymInt 1,Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 5}}))]),
     (VarName "arr",SymArray (Just SYT.Int) (Just $ SymInt 2) [SymInt 3,SymInt 7]),
     (VarName "x",SymInt 1),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 0, branchEnd = 5}})),SymReturnVoid),
     (Actions,SActions [SymString "[3, 7]\n",SymString "1\n"])
   ]
 
@@ -4412,7 +4412,7 @@ partitionCall4 = Map.fromList [
         ("x",(SymInt 1,Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 5}}))]),
     (VarName "arr",SymArray (Just SYT.Int) (Just $ SymInt 3) [SymInt 3,SymInt 7,SymInt 9]),
     (VarName "x",SymInt 1),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 0, branchEnd = 5}})),SymReturnVoid),
     (Actions,SActions [SymString "[3, 7, 9]\n",SymString "1\n"])
   ]
 
@@ -4431,7 +4431,7 @@ partitionCall5 = Map.fromList [
         ("x",(SymInt 2,Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 5}}))]),
     (VarName "arr",SymArray (Just SYT.Int) (Just $ SymInt 3) [SymInt 1,SymInt 2,SymInt 7]),
     (VarName "x",SymInt 2),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 0, branchEnd = 5}})),SymReturnVoid),
     (Actions,SActions [SymString "[1, 2, 7]\n",SymString "2\n"])
   ]
 
@@ -4450,7 +4450,7 @@ partitionCall6 = Map.fromList [
         ("x",(SymInt 0,Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 5}}))]),
     (VarName "arr",SymArray (Just SYT.Int) (Just $ SymInt 3) [SymInt 7,SymInt 8,SymInt 9]),
     (VarName "x",SymInt 0),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 0, branchEnd = 5}})),SymReturnVoid),
     (Actions,SActions [SymString "[7, 8, 9]\n",SymString "0\n"])
   ]
 
@@ -4485,7 +4485,7 @@ isAscending1 = Map.fromList [
            [Node {id = 4, nodeData = BooleanExpression If (Just (BinOpExpr {expr1 = ArrayCallExpr {arrName = VarExpr {varType = Nothing, varObj = [], varName = "arr"}, index = Just (VarExpr {varType = Nothing, varObj = [], varName = "i"})}, binOp = Greater, expr2 = ArrayCallExpr {arrName = VarExpr {varType = Nothing, varObj = [], varName = "arr"}, index = Just (BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Plus, expr2 = NumberLiteral 1.0})}})), parent = 2},Node {id = 7, nodeData = ForStep (Just (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "i"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Plus, expr2 = NumberLiteral 1.0}}})), parent = 2}]
            Nothing
            []),
-    (Return,SymUnknown ("res",SBool True) [
+    (Return (Just (Node_Coor {varDeclAt = 9, varFrame = SR {branchStart = 0, branchEnd = 9}})),SymUnknown ("res",SBool True) [
         ([(For,SR {branchStart = 2, branchEnd = 8}),(If,SR {branchStart = 4, branchEnd = 6})],5)])
   ]
 
@@ -4504,7 +4504,7 @@ isAscending1Call = Map.fromList [
         ("arr2",(SymArray (Just SYT.Int) (Just $ SymInt 6) [SymInt 1,SymInt 2,SymInt 4,SymInt 7,SymInt 6,SymInt 99],Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 5}}))]),
     (VarName "arr1",SymArray (Just SYT.Int) (Just $ SymInt 6) [SymInt 1,SymInt 2,SymInt 4,SymInt 6,SymInt 7,SymInt 99]),
     (VarName "arr2",SymArray (Just SYT.Int) (Just $ SymInt 6) [SymInt 1,SymInt 2,SymInt 4,SymInt 7,SymInt 6,SymInt 99]),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 0, branchEnd = 5}})),SymReturnVoid),
     (Actions,SActions [SymString "true\n",SymString "false\n"])
   ]
 
@@ -4533,7 +4533,7 @@ isAscending2 = Map.fromList [
            [Node {id = 3, nodeData = BooleanExpression If (Just (BinOpExpr {expr1 = ArrayCallExpr {arrName = VarExpr {varType = Nothing, varObj = [], varName = "arr"}, index = Just (VarExpr {varType = Nothing, varObj = [], varName = "i"})}, binOp = Greater, expr2 = ArrayCallExpr {arrName = VarExpr {varType = Nothing, varObj = [], varName = "arr"}, index = Just (BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Plus, expr2 = NumberLiteral 1.0})}})), parent = 1},Node {id = 6, nodeData = ForStep (Just (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "i"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Plus, expr2 = NumberLiteral 1.0}}})), parent = 1}]
            Nothing
            []),
-    (Return,SBool True)
+    (Return (Just (Node_Coor {varDeclAt = 8, varFrame = SR {branchStart = 0, branchEnd = 4}})),SBool True)
   ]
 
 -----------------------------
@@ -4551,7 +4551,7 @@ isAscending2Call = Map.fromList [
         ("arr2",(SymArray (Just SYT.Int) (Just (SymInt 6)) [SymInt 1,SymInt 2,SymInt 4,SymInt 7,SymInt 6,SymInt 99],Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 5}}))]),
     (VarName "arr1",SymArray (Just SYT.Int) (Just (SymInt 6)) [SymInt 1,SymInt 2,SymInt 4,SymInt 6,SymInt 7,SymInt 99]),
     (VarName "arr2",SymArray (Just SYT.Int) (Just (SymInt 6)) [SymInt 1,SymInt 2,SymInt 4,SymInt 7,SymInt 6,SymInt 99]),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 0, branchEnd = 5}})),SymReturnVoid),
     (Actions,SActions [SymString "true\n",SymString "false\n"])
   ]
 
@@ -4582,7 +4582,7 @@ copyArray = Map.fromList [
            [Node {id = 4, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = ArrayCallExpr {arrName = VarExpr {varType = Nothing, varObj = [], varName = "copy"}, index = Just (VarExpr {varType = Nothing, varObj = [], varName = "i"})}, assEright = ArrayCallExpr {arrName = VarExpr {varType = Nothing, varObj = [], varName = "arr"}, index = Just (VarExpr {varType = Nothing, varObj = [], varName = "i"})}}}), parent = 2},Node {id = 5, nodeData = ForStep (Just (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "i"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Plus, expr2 = NumberLiteral 1.0}}})), parent = 2}]
            Nothing
            []),
-    (Return,SymUnknown ("copy",SymArray (Just SYT.Int) (Just (SObjAcc ["arr","length"])) []) [([(For,SR {branchStart = 2, branchEnd = 6})],4)])
+    (Return (Just (Node_Coor {varDeclAt = 7, varFrame = SR {branchStart = 0, branchEnd = 7}})),SymUnknown ("copy",SymArray (Just SYT.Int) (Just (SObjAcc ["arr","length"])) []) [([(For,SR {branchStart = 2, branchEnd = 6})],4)])
   ]
 
 -----------------------------
@@ -4600,7 +4600,7 @@ copyArrayCall = Map.fromList [
         ("c",(SymArray (Just SYT.Int) (Just (SymInt 4)) [SymInt 1,SymInt 4,SymInt 6,SymInt 8],Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 5}}))]),
     (VarName "arr",SymArray (Just SYT.Int) (Just (SymInt 4)) [SymInt 1,SymInt 4,SymInt 6,SymInt 8]),
     (VarName "c",SymArray (Just SYT.Int) (Just (SymInt 4)) [SymInt 1,SymInt 4,SymInt 6,SymInt 8]),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 0, branchEnd = 5}})),SymReturnVoid),
     (Actions,SActions [SymString "[1, 4, 6, 8]\n",SymString "[1, 4, 6, 8]\n"])
   ]
 
@@ -4640,7 +4640,7 @@ addElemRight = Map.fromList [
            [Node {id = 4, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = ArrayCallExpr {arrName = VarExpr {varType = Nothing, varObj = [], varName = "res"}, index = Just (VarExpr {varType = Nothing, varObj = [], varName = "i"})}, assEright = ArrayCallExpr {arrName = VarExpr {varType = Nothing, varObj = [], varName = "arr"}, index = Just (VarExpr {varType = Nothing, varObj = [], varName = "i"})}}}), parent = 2},Node {id = 5, nodeData = ForStep (Just (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "i"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Plus, expr2 = NumberLiteral 1.0}}})), parent = 2}]
            Nothing
            []),
-    (Return,SymUnknown ("res",SymArray (Just SYT.Int) (Just (SBin (SObjAcc ["arr","length"]) SYT.Add (SymInt 1))) []) [([(For,SR {branchStart = 2, branchEnd = 6})],4)])
+    (Return (Just (Node_Coor {varDeclAt = 8, varFrame = SR {branchStart = 0, branchEnd = 8}})),SymUnknown ("res",SymArray (Just SYT.Int) (Just (SBin (SObjAcc ["arr","length"]) SYT.Add (SymInt 1))) []) [([(For,SR {branchStart = 2, branchEnd = 6})],4)])
   ]
 
 -----------------------------
@@ -4655,7 +4655,7 @@ addElemRightCall = Map.fromList [
     (VarAssignments,SVarAssignments [
         ("arr",(SymArray (Just SYT.Int) (Just (SymInt 4)) [SymInt 1,SymInt 2,SymInt 3,SymInt 4],Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 3}}))]),
     (VarName "arr",SymArray (Just SYT.Int) (Just (SymInt 4)) [SymInt 1,SymInt 2,SymInt 3,SymInt 4]),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 0, branchEnd = 3}})),SymReturnVoid),
     (Actions,SActions [SymString "[1, 2, 3, 4]\n"])
   ]
 
@@ -4696,7 +4696,7 @@ removeAtPos = Map.fromList [
            [Node {id = 5, nodeData = BooleanExpression If (Just (BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Eq, expr2 = VarExpr {varType = Nothing, varObj = [], varName = "pos"}})), parent = 3},Node {id = 8, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = ArrayCallExpr {arrName = VarExpr {varType = Nothing, varObj = [], varName = "res"}, index = Just (VarExpr {varType = Nothing, varObj = [], varName = "j"})}, assEright = ArrayCallExpr {arrName = VarExpr {varType = Nothing, varObj = [], varName = "arr"}, index = Just (VarExpr {varType = Nothing, varObj = [], varName = "i"})}}}), parent = 3},Node {id = 9, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "j"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "j"}, binOp = Plus, expr2 = NumberLiteral 1.0}}}), parent = 3},Node {id = 10, nodeData = ForStep (Just (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "i"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Plus, expr2 = NumberLiteral 1.0}}})), parent = 3}]
            Nothing
            []),
-    (Return,SymUnknown ("res",SymArray (Just SYT.Int) (Just (SBin (SObjAcc ["arr","length"]) SYT.Sub (SymInt 1))) []) [([(For,SR {branchStart = 3, branchEnd = 11})],8)])
+    (Return (Just (Node_Coor {varDeclAt = 12, varFrame = SR {branchStart = 0, branchEnd = 12}})),SymUnknown ("res",SymArray (Just SYT.Int) (Just (SBin (SObjAcc ["arr","length"]) SYT.Sub (SymInt 1))) []) [([(For,SR {branchStart = 3, branchEnd = 11})],8)])
   ]
 
 -----------------------------
@@ -4711,7 +4711,7 @@ removeAtPosCall1 = Map.fromList [
   (VarAssignments,SVarAssignments [
       ("arr",(SymArray (Just SYT.Int) (Just (SymInt 2)) [SymInt 1,SymInt 3],Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 3}}))]),
   (VarName "arr",SymArray (Just SYT.Int) (Just (SymInt 2)) [SymInt 1,SymInt 3]),
-  (Return,SymReturnVoid),
+  (Return (Just (Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 0, branchEnd = 3}})),SymReturnVoid),
   (Actions,SActions [SymString "[1, 3]\n"])
   ]
 
@@ -4727,7 +4727,7 @@ removeAtPosCall2 = Map.fromList [
     (VarAssignments,SVarAssignments [
         ("arr",(SymArray (Just SYT.Int) (Just (SymInt 1)) [SymInt 9],Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 3}}))]),
     (VarName "arr",SymArray (Just SYT.Int) (Just (SymInt 1)) [SymInt 9]),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 3, varFrame = SR {branchStart = 0, branchEnd = 3}})),SymReturnVoid),
     (Actions,SActions [SymString "[9]\n"])
   ]
 
@@ -4759,7 +4759,7 @@ replicate = Map.fromList [
            [Node {id = 5, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "res"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "res"}, binOp = Plus, expr2 = VarExpr {varType = Nothing, varObj = [], varName = "core"}}}}), parent = 3},Node {id = 6, nodeData = ForStep (Just (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "i"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Minus, expr2 = NumberLiteral 1.0}}})), parent = 3}]
            Nothing
            []),
-    (Return,SymUnknown ("res",SymString "") [([(For,SR {branchStart = 3, branchEnd = 7})],5)])
+    (Return (Just (Node_Coor {varDeclAt = 8, varFrame = SR {branchStart = 0, branchEnd = 8}})),SymUnknown ("res",SymString "") [([(For,SR {branchStart = 3, branchEnd = 7})],5)])
   ]
 
 -----------------------------
@@ -4774,7 +4774,7 @@ replicateCall = Map.fromList [
     (VarAssignments,SVarAssignments [
         ("str",(SymString "qwqwqwqwqw",Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}}))]),
     (VarName "str",SymString "qwqwqwqwqw"),
-    (Return,SymString "qwqwqwqwqw")
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SymString "qwqwqwqwqw")
   ]
 
 -----------------------------
@@ -4800,7 +4800,7 @@ sum3 = Map.fromList [
            [Node {id = 4, nodeData = BooleanExpression If (Just (BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "n"}, binOp = LessEq, expr2 = NumberLiteral 0.0})), parent = 2},Node {id = 7, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "res"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "res"}, binOp = Plus, expr2 = VarExpr {varType = Nothing, varObj = [], varName = "n"}}}}), parent = 2},Node {id = 8, nodeData = ForStep (Just (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "n"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "n"}, binOp = Minus, expr2 = NumberLiteral 1.0}}})), parent = 2}]
            Nothing
            []),
-    (Return,SymUnknown ("res",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 9})],7)])
+    (Return (Just (Node_Coor {varDeclAt = 10, varFrame = SR {branchStart = 0, branchEnd = 10}})),SymUnknown ("res",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 9})],7)])
   ]
 
 -----------------------------
@@ -4815,7 +4815,7 @@ sum3Call1 = Map.fromList [
     (VarAssignments,SVarAssignments [
         ("x",(SymInt 0,Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}}))]),
     (VarName "x",SymInt 0),
-    (Return,SymInt 0)
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SymInt 0)
   ]
 
 -----------------------------
@@ -4830,7 +4830,7 @@ sum3Call2 = Map.fromList [
     (VarAssignments,SVarAssignments [
         ("x",(SymInt 6,Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}}))]),
     (VarName "x",SymInt 6),
-    (Return,SymInt 6)
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SymInt 6)
   ]
 
 -----------------------------
@@ -4845,7 +4845,7 @@ arrayBoolean = Map.fromList [
         (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}},
          AccessionViaObject (SObjAcc ["arr","length"]))]),
     (VarName "arr",SymVar (SYT.Array SYT.Int) "arr" []),
-    (Return,SBin (SBin (SymVar (SYT.Array SYT.Int) "arr" []) SYT.Eq (SymNull (SYT.Array SYT.Int)))
+    (Return (Just (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 1}})),SBin (SBin (SymVar (SYT.Array SYT.Int) "arr" []) SYT.Eq (SymNull (SYT.Array SYT.Int)))
                        SYT.Or
                        (SBin (SObjAcc ["arr","length"]) SYT.Le (SymInt 1)))
   ]
@@ -4857,7 +4857,7 @@ arrayBoolean = Map.fromList [
 arrayBooleanCall :: SymStateEnv
 arrayBooleanCall = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Void "arrayBooleanCall"),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 4, varFrame = SR {branchStart = 0, branchEnd = 4}})),SymReturnVoid),
     (Actions,SActions [SymString "true\n",SymString "false\n",SymString "true\n"])
   ]
 
@@ -4892,7 +4892,7 @@ tail = Map.fromList [
                   (Node_Coor {varDeclAt = 1, varFrame = SR {branchStart = 0, branchEnd = 2}},
                    AccessionViaObject (SObjAcc ["arr","length"]))]),
               (VarName "arr",SymVar (SYT.Array SYT.Int) "arr" []),
-              (Return,SException (SYT.Array SYT.Int) "Exception" "array is too small")])
+              (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 1, branchEnd = 12}})),SException (SYT.Array SYT.Int) "Exception" "array is too small")])
           (Just (Map.fromList [
               (MethodHandle,SMethodHandle (SYT.Array SYT.Int) "tail"),
               (GlobalVars,SGlobalVars []),
@@ -4926,7 +4926,7 @@ tail = Map.fromList [
                      [Node {id = 7, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = ArrayCallExpr {arrName = VarExpr {varType = Nothing, varObj = [], varName = "arr2"}, index = Just (VarExpr {varType = Nothing, varObj = [], varName = "j"})}, assEright = ArrayCallExpr {arrName = VarExpr {varType = Nothing, varObj = [], varName = "arr"}, index = Just (VarExpr {varType = Nothing, varObj = [], varName = "i"})}}}), parent = 5},Node {id = 8, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "j"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "j"}, binOp = Plus, expr2 = NumberLiteral 1.0}}}), parent = 5},Node {id = 9, nodeData = ForStep (Just (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "i"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Plus, expr2 = NumberLiteral 1.0}}})), parent = 5}]
                      Nothing
                      []),
-    (Return,SymUnknown ("arr2",SymArray (Just SYT.Int) (Just (SBin (SObjAcc ["arr","length"]) SYT.Sub (SymInt 1))) []) [
+    (Return (Just (Node_Coor {varDeclAt = 11, varFrame = SR {branchStart = 1, branchEnd = 12}})),SymUnknown ("arr2",SymArray (Just SYT.Int) (Just (SBin (SObjAcc ["arr","length"]) SYT.Sub (SymInt 1))) []) [
         ([(If,SR {branchStart = 1, branchEnd = 12}),(For,SR {branchStart = 5, branchEnd = 10})],7)])])))
   ]
 
@@ -4937,7 +4937,7 @@ tail = Map.fromList [
 tailCall1 :: SymStateEnv
 tailCall1 = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Void "tailCall1"),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SymReturnVoid),
     (Actions,SActions [SException (SYT.Array SYT.Int) "Exception" "array is too small"])
   ]
 
@@ -4948,7 +4948,7 @@ tailCall1 = Map.fromList [
 tailCall2 :: SymStateEnv
 tailCall2 = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Void "tailCall2"),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SymReturnVoid),
     (Actions,SActions [SException (SYT.Array SYT.Int) "Exception" "array is too small"])
   ]
 
@@ -4959,7 +4959,7 @@ tailCall2 = Map.fromList [
 tailCall3 :: SymStateEnv
 tailCall3 = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Void "tailCall3"),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SymReturnVoid),
     (Actions,SActions [SymString "[9]\n"])
   ]
 
@@ -4970,7 +4970,7 @@ tailCall3 = Map.fromList [
 tailCall4 :: SymStateEnv
 tailCall4 = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Void "tailCall4"),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SymReturnVoid),
     (Actions,SActions [SymString "[9, 2]\n"])
   ]
 
@@ -5002,7 +5002,7 @@ doubleArrayElems = Map.fromList [
            [Node {id = 3, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Just (BuiltInType Int), varObj = [], varName = "x"}, assEright = ArrayCallExpr {arrName = VarExpr {varType = Nothing, varObj = [], varName = "arr"}, index = Just (VarExpr {varType = Nothing, varObj = [], varName = "i"})}}}), parent = 1},Node {id = 4, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = ArrayCallExpr {arrName = VarExpr {varType = Nothing, varObj = [], varName = "arr"}, index = Just (VarExpr {varType = Nothing, varObj = [], varName = "i"})}, assEright = BinOpExpr {expr1 = ArrayCallExpr {arrName = VarExpr {varType = Nothing, varObj = [], varName = "arr"}, index = Just (VarExpr {varType = Nothing, varObj = [], varName = "i"})}, binOp = Plus, expr2 = VarExpr {varType = Nothing, varObj = [], varName = "x"}}}}), parent = 1},Node {id = 5, nodeData = ForStep (Just (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "i"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Plus, expr2 = NumberLiteral 1.0}}})), parent = 1}]
            Nothing
            []),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 8, varFrame = SR {branchStart = 0, branchEnd = 8}})),SymReturnVoid),
     (Actions,SActions [SymFun Println (SymVar (SYT.Array SYT.Int) "arr" [])])
   ]
 
@@ -5013,7 +5013,7 @@ doubleArrayElems = Map.fromList [
 doubleArrayElemsCall :: SymStateEnv
 doubleArrayElemsCall = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Void "doubleArrayElemsCall"),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SymReturnVoid),
     (Actions,SActions [SymString "[2, 4, 6]\n"])
   ]
 
@@ -5049,7 +5049,7 @@ doubleArrayElems2 = Map.fromList [
            [Node {id = 3, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Just (BuiltInType Int), varObj = [], varName = "x"}, assEright = ArrayCallExpr {arrName = VarExpr {varType = Nothing, varObj = [], varName = "arr"}, index = Just (VarExpr {varType = Nothing, varObj = [], varName = "i"})}}}), parent = 2},Node {id = 4, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = ArrayCallExpr {arrName = VarExpr {varType = Nothing, varObj = [], varName = "arr"}, index = Just (VarExpr {varType = Nothing, varObj = [], varName = "i"})}, assEright = BinOpExpr {expr1 = ArrayCallExpr {arrName = VarExpr {varType = Nothing, varObj = [], varName = "arr"}, index = Just (VarExpr {varType = Nothing, varObj = [], varName = "i"})}, binOp = Plus, expr2 = VarExpr {varType = Nothing, varObj = [], varName = "x"}}}}), parent = 2},Node {id = 5, nodeData = Statement (AssignStmt {varModifier = [], assign = AssignExpr {assEleft = VarExpr {varType = Nothing, varObj = [], varName = "i"}, assEright = BinOpExpr {expr1 = VarExpr {varType = Nothing, varObj = [], varName = "i"}, binOp = Plus, expr2 = NumberLiteral 1.0}}}), parent = 2}]
            Nothing
            []),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 8, varFrame = SR {branchStart = 0, branchEnd = 8}})),SymReturnVoid),
     (Actions,SActions [SymFun Println (SymVar (SYT.Array SYT.Int) "arr" [])])
   ]
 
@@ -5060,7 +5060,7 @@ doubleArrayElems2 = Map.fromList [
 doubleArrayElems2Call :: SymStateEnv
 doubleArrayElems2Call = Map.fromList [
     (MethodHandle,SMethodHandle SYT.Void "doubleArrayElems2Call"),
-    (Return,SymReturnVoid),
+    (Return (Just (Node_Coor {varDeclAt = 2, varFrame = SR {branchStart = 0, branchEnd = 2}})),SymReturnVoid),
     (Actions,SActions [SymString "[2, 4, 6]\n"])
   ]
 
@@ -5118,7 +5118,7 @@ idByLoop = Map.fromList [
              ]
             )
            ]),
-    (Return,SymUnknown ("i",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 4})],3)])
+    (Return (Just (Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 0, branchEnd = 5}})),SymUnknown ("i",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 4})],3)])
   ]
 
 -----------------------------
@@ -5176,7 +5176,7 @@ idByLoopStride3 = Map.fromList [
            ,LoopReadOnlyVars
            ])
          ]),
-  (Return,SymUnknown ("i",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 4})],3)])
+  (Return (Just (Node_Coor {varDeclAt = 5, varFrame = SR {branchStart = 0, branchEnd = 5}})),SymUnknown ("i",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 4})],3)])
   ]
 
 -----------------------------
@@ -5248,7 +5248,7 @@ idByLoop2 = Map.fromList [
           ),
           (ControlFlowPattern (BreakExit (SBin (SymVar SYT.Int "i" []) SYT.Ge (SymVar SYT.Int "n" []))),
            [LoopExitViaBreakFacts])]),
-  (Return,SymUnknown ("i",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 7})],6)])
+  (Return (Just (Node_Coor {varDeclAt = 8, varFrame = SR {branchStart = 0, branchEnd = 8}})),SymUnknown ("i",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 7})],6)])
   ]
 
 -----------------------------
@@ -5306,7 +5306,7 @@ halving = Map.fromList [
            [LoopFrameTargets,LoopBoundStabilityFacts]
           )
          ]),
-  (Return,SymUnknown ("i",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 5})],4)])
+  (Return (Just (Node_Coor {varDeclAt = 6, varFrame = SR {branchStart = 0, branchEnd = 6}})),SymUnknown ("i",SymInt 0) [([(For,SR {branchStart = 2, branchEnd = 5})],4)])
   ]
 
 -----------------------------
@@ -5392,7 +5392,7 @@ contains = Map.fromList [
            [LoopExitViaReturnFacts]
           )
          ]),
-  (Return,SBool False)
+  (Return (Just (Node_Coor {varDeclAt = 8, varFrame = SR {branchStart = 0, branchEnd = 4}})),SBool False)
   ]
 
 -----------------------------
