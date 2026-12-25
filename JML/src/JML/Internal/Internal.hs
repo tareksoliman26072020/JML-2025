@@ -333,6 +333,22 @@ convertImplication val = let
       in left `JMLEquals` right
     _ -> error $ constructErrorMsg loc "TODO" [("val",show val)]
 
+isAtomic :: Expr -> Bool
+isAtomic expr = let
+  loc = "JML.Internal.Internal.isAtomic"
+  logContents = [("expr",show expr)] in
+  case expr of
+    JMLBin _ _ _ -> False
+    JMLVar _ _ -> True
+    JMLObjAcc _ -> True
+    JMLInt _ -> True
+    JMLDouble _ -> True
+    JMLNum _ -> True
+    JMLBool _ -> True
+    JMLString _ -> True
+    JMLNull _ -> True
+    _ -> error $ constructErrorMsg loc "TODO" logContents
+
 -- omit vars from expressions in preconditions and postconditions
 -- that are not global variables or formal parameters
 omitWrongVars_behavior :: [String] -> [String] -> Behavior -> Behavior
@@ -403,21 +419,6 @@ omitWrongVars_expr globalVars formalParms expr = let
       | otherwise -> err "TODO2"
     _ -> error $ constructErrorMsg loc "TODO3" logContents
   where
-  isAtomic :: Expr -> Bool
-  isAtomic expr = let
-    loc = "JML.Internal.Internal.omitWrongVars_expr.isAtomic"
-    logContents = [("expr",show expr)] in
-    case expr of
-      JMLBin _ _ _ -> False
-      JMLVar _ _ -> True
-      JMLObjAcc _ -> True
-      JMLInt _ -> True
-      JMLDouble _ -> True
-      JMLNum _ -> True
-      JMLBool _ -> True
-      JMLString _ -> True
-      JMLNull _ -> True
-      _ -> error $ constructErrorMsg loc "TODO" logContents
   getVarName :: Expr -> Maybe String
   getVarName expr = let
     loc = "JML.Internal.Internal.omitWrongVars_expr.getVarName"
@@ -1417,7 +1418,15 @@ addBehavior sy er = do
                     (CFG.Internal.getEdge cfg (CFGT.branchStart $ CFGT.varFrame nodeCoor))
                     symExec
                   varNameExpr = case Map.lookup (SYT.VarName varName) relevantScope of
-                    Nothing -> error $ constructErrorMsg (loc ++ ".substituteLocalVars") "won't happen" []
+                    Nothing
+                      | isAtomic outdatedExpr -> outdatedExpr
+                      | otherwise -> error $ constructErrorMsg (loc ++ ".substituteLocalVars")
+                          "won't happen"
+                          [("symExec",show symExec),
+                           ("cfg",show cfg),
+                           ("expr",show expr),
+                           ("varName",varName),
+                           ("relevantScope",show relevantScope)]
                     Just val -> symExprToExpr jmlState val
                   extractExprFromOutdatedExpr = \case
                     JMLOld ex -> extractExprFromOutdatedExpr ex
@@ -1435,15 +1444,16 @@ addBehavior sy er = do
                                 `JMLImplies`
                                   JMLResult element
                       ]
-                  in res{-
-                  error $ constructErrorMsg (loc ++ ".substituteLocalVars") "TODO2" [
+                    _ -> [JMLResult varNameExpr]
+                  in res
+                  {-error $ constructErrorMsg (loc ++ ".substituteLocalVars") "TODO2" [
                     ("er",show er),
                     ("symExpr",show symExpr),
                     ("expr",show expr),
                     ("nodeCoor",show nodeCoor),
                     ("relevantScope",show relevantScope),
                     ("varNameExpr",show varNameExpr),
-                    ("extractExprFromOutdatedExpr",show extractExprFromOutdatedExpr)]-}
+                    ("res",show res)]-}
                 _ -> [JMLResult expr]{-
                 _ ->
                   error $ constructErrorMsg (loc ++ ".substituteLocalVars") "TODO2" [

@@ -3154,7 +3154,11 @@ public int elemAt2Call2() {
   @ normal_behavior
   @   requires (5 > pos) && (pos >= 0);
   @   assignable \nothing;
-  @   ensures \result == arr[pos];
+  @   ensures (pos == 0 ==> \result == 6);
+  @   ensures (pos == 1 ==> \result == 5);
+  @   ensures (pos == 2 ==> \result == 4);
+  @   ensures (pos == 3 ==> \result == 7);
+  @   ensures (pos == 4 ==> \result == 8);
   @*/
 public int elemAt3(int pos) throws Exception {
   if(pos<0) {
