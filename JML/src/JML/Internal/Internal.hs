@@ -1431,22 +1431,23 @@ addBehavior sy er = do
                   extractExprFromOutdatedExpr = \case
                     JMLOld ex -> extractExprFromOutdatedExpr ex
                     ex        -> ex
-                  res = case varNameExpr of
-                    JMLArray _ _ elements -> [res
-                      | (pos,element) <- zip [0::Int ..] elements
-                      , let indexName = case extractExprFromOutdatedExpr outdatedExpr of
-                              JMLArrayIndexAccess _ _ ([indexName],_) -> indexName
-                              _ -> error $ constructErrorMsg (loc ++ ".substituteLocalVars") "TODO1"
-                                     [("outdatedExpr",show outdatedExpr),
-                                      ("normalized",show $ extractExprFromOutdatedExpr outdatedExpr)]
-                      , let res =
-                              JMLVar Int_Type indexName `JMLEquals` JMLInt pos
-                                `JMLImplies`
-                                  JMLResult element
-                      ]
-                    _ -> [JMLResult varNameExpr]
-                  in res
-                  {-error $ constructErrorMsg (loc ++ ".substituteLocalVars") "TODO2" [
+                  res
+                    | SY.Internal.isLocalVar varName relevantScope = case varNameExpr of
+                        JMLArray _ _ elements -> [res
+                          | (pos,element) <- zip [0::Int ..] elements
+                          , let indexName = case extractExprFromOutdatedExpr outdatedExpr of
+                                  JMLArrayIndexAccess _ _ ([indexName],_) -> indexName
+                                  _ -> error $ constructErrorMsg (loc ++ ".substituteLocalVars") "TODO1"
+                                         [("outdatedExpr",show outdatedExpr),
+                                          ("normalized",show $ extractExprFromOutdatedExpr outdatedExpr)]
+                          , let res =
+                                  JMLVar Int_Type indexName `JMLEquals` JMLInt pos
+                                    `JMLImplies`
+                                      JMLResult element
+                          ]
+                        _ -> [JMLResult varNameExpr]
+                    | otherwise = [JMLResult expr]
+                  in res{-error $ constructErrorMsg (loc ++ ".substituteLocalVars") "TODO3" [
                     ("er",show er),
                     ("symExpr",show symExpr),
                     ("expr",show expr),
@@ -1454,13 +1455,7 @@ addBehavior sy er = do
                     ("relevantScope",show relevantScope),
                     ("varNameExpr",show varNameExpr),
                     ("res",show res)]-}
-                _ -> [JMLResult expr]{-
-                _ ->
-                  error $ constructErrorMsg (loc ++ ".substituteLocalVars") "TODO2" [
-                    ("er",show er),
-                    ("symExpr",show symExpr),
-                    ("expr",show expr),
-                    ("nodeCoor",show nodeCoor)]-}
+                _ -> [JMLResult expr]
           return substituteLocalVars
         let inferJMLResult2 = case expr of
               -- an unknown value may be known with help of implications
